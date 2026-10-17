@@ -99,6 +99,7 @@ const playfair = Playfair_Display({
 });
 
 import NetworkStatusListener from "./components/NetworkStatusListener";
+import QueryProvider from "./providers/QueryProvider";
 
 export default function RootLayout({
   children,
@@ -111,10 +112,10 @@ export default function RootLayout({
         className={`${poppins.variable} ${playfair.variable} antialiased`}
         suppressHydrationWarning
       >
-
-        <NetworkStatusListener />
-        {children}
-         <ToastContainer
+        <QueryProvider>
+          <NetworkStatusListener />
+          {children}
+          <ToastContainer
             position="top-right"
             autoClose={3000}
             hideProgressBar={false}
@@ -127,6 +128,7 @@ export default function RootLayout({
             theme="light"
             limit={1}
           />
+        </QueryProvider>
       </body>
     </html>
   );

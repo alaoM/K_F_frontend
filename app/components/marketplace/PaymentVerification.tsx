@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
 
 type PaymentMethod = 'paystack' | 'flutterwave'
 
@@ -17,53 +19,50 @@ const PaymentVerificationModal = ({ gateway = 'paystack' }: Props) => {
     const searchParams = useSearchParams()
     const reference = searchParams.get('reference')
     const { clearCart } = useCartStore()
+    const queryClient = useQueryClient()
 
-    type PaymentStatus = 'idle' | 'loading' | 'success' | 'error'
-    const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('idle')
-    const [errorMessage, setErrorMessage] = useState('')
-    const [resolvedOrderId, setResolvedOrderId] = useState<string | null>(null)
+    const { data, isLoading, isError, error, refetch } = useQuery({
+        queryKey: ['payments', 'verify', reference, gateway],
+        queryFn: async () => {
+            const res = await fetch(
+                `/api/payments/verify?reference=${reference}&gateway=${gateway}`
+            )
+            const json = await res.json()
+            if (!res.ok || !json.success) {
+                throw new Error(json.message || 'Payment could not be verified')
+            }
+            return json
+        },
+        enabled: Boolean(reference),
+        retry: 1,
+    })
 
     useEffect(() => {
-        if (!reference) return
-
-        const verifyPayment = async () => {
-            setPaymentStatus('loading')
-            try {
-                const res = await fetch(
-                    `/api/payments/verify?reference=${reference}&gateway=${gateway}`
-                )
-                const data = await res.json()
-
-                if (data.success) {
-                    setPaymentStatus('success')
-                    setResolvedOrderId(data.orderId ?? null)
-                    clearCart()
-                    setTimeout(() => {
-                        const params = new URLSearchParams(searchParams.toString())
-                        params.delete('reference')
-                        params.delete('gateway')
-                        router.replace(`${pathname}?${params.toString()}`)
-                    }, 3000)
-                } else {
-                    setPaymentStatus('error')
-                    setErrorMessage(data.message || 'Payment could not be verified')
-                }
-            } catch {
-                setPaymentStatus('error')
-                setErrorMessage('Network error. Please check your orders page.')
-            }
+        if (data?.success) {
+            clearCart()
+            queryClient.invalidateQueries({ queryKey: queryKeys.orders.all })
+            const timer = setTimeout(() => {
+                const params = new URLSearchParams(searchParams.toString())
+                params.delete('reference')
+                params.delete('gateway')
+                router.replace(`${pathname}?${params.toString()}`)
+            }, 3000)
+            return () => clearTimeout(timer)
         }
-
-        verifyPayment()
-    }, [reference])
+    }, [data, searchParams, pathname, router, clearCart, queryClient])
 
     if (!reference) return null
+
+    const resolvedOrderId = data?.orderId ?? null
+    const errorMessage = (error as Error)?.message || data?.message || 'Payment could not be verified'
+    const isSuccess = Boolean(data?.success)
+    const isFailed = Boolean(isError || (!isLoading && data && !data.success))
 
     return (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-none p-8 max-w-sm w-full text-center space-y-4 shadow-2xl border border-gray-200">
 
-                {paymentStatus === 'loading' && (
+                {isLoading && (
                     <>
                         <Loader2 className="animate-spin mx-auto text-[#111111]" size={40} />
                         <h2 className="text-lg font-black uppercase text-[#111111]">Verifying Payment...</h2>
@@ -71,7 +70,7 @@ const PaymentVerificationModal = ({ gateway = 'paystack' }: Props) => {
                     </>
                 )}
 
-                {paymentStatus === 'success' && (
+                {isSuccess && (
                     <>
                         <div className="w-16 h-16 bg-green-100 text-green-700 rounded-none flex items-center justify-center mx-auto text-2xl font-black">✓</div>
                         <h2 className="text-xl font-black uppercase text-[#111111]">Payment Successful!</h2>
@@ -89,14 +88,14 @@ const PaymentVerificationModal = ({ gateway = 'paystack' }: Props) => {
                     </>
                 )}
 
-                {paymentStatus === 'error' && (
+                {isFailed && (
                     <>
                         <div className="w-16 h-16 bg-red-100 text-red-600 rounded-none flex items-center justify-center mx-auto text-2xl font-black">✕</div>
                         <h2 className="text-xl font-black uppercase text-[#111111]">Verification Failed</h2>
                         <p className="text-xs text-gray-500">{errorMessage}</p>
                         <div className="flex flex-col gap-2 mt-4">
                             <button
-                                onClick={() => window.location.reload()}
+                                onClick={() => refetch()}
                                 className="w-full border border-[#111111] text-[#111111] hover:bg-gray-100 py-3 rounded-none font-black uppercase tracking-widest text-xs"
                             >
                                 Retry Verification

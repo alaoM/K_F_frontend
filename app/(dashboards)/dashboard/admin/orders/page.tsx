@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import {
   Eye,
   Printer,
@@ -17,6 +17,8 @@ import { formatCurrency } from '@/helpers/functions'
 import OrderPreviewModal from '@/app/components/DashboardComponents/OrderPreviewModal'
 import { useApi } from '@/hooks/useApi'
 import { toast } from 'react-toastify'
+import { useQuery } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
 
 
 
@@ -42,23 +44,17 @@ const getPaymentStyles = (status: string) => {
 
 export default function OrderList() {
   const fetcher = useApi()
-  const [sales, setSales] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
   const [previewOrder, setPreviewOrder] = useState<any>(null)
   const [search, setSearch] = useState('')
 
-  const fetchSales = async () => {
-    try {
+  const { data: sales = [], isLoading: loading } = useQuery({
+    queryKey: queryKeys.orders.admin(),
+    queryFn: async () => {
       const res = await fetcher('/api/admin/orders');
-      setSales(res || []);
-    } catch (err) {
-      toast.error("Failed to load incoming orders");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchSales(); }, []);
+      return (res || []) as any[];
+    },
+    staleTime: 30 * 1000,
+  });
 
   const filteredSales = sales.filter((sale) => {
     if (!search) return true;

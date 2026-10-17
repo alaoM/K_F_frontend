@@ -7,6 +7,8 @@ import { useAuth } from '@/context/AuthContext'
 import { useApi } from '@/hooks/useApi'
 import { toast } from 'react-toastify'
 import Image from 'next/image'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
 
 type ProfileForm = {
     fullName: string
@@ -19,8 +21,8 @@ type ProfileForm = {
 const GeneralSettings = ({ user }: { user: any }) => {
     const { refreshUserData } = useAuth()
     const fetcher = useApi()
+    const queryClient = useQueryClient()
 
-    const [loadingProfile, setLoadingProfile] = useState(false)
     const [uploading, setUploading] = useState(false)
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
 
@@ -41,31 +43,35 @@ const GeneralSettings = ({ user }: { user: any }) => {
         });
     }, [user]);
 
-    // PROFILE UPDATE
-    const updateProfile = async (data: ProfileForm) => {
-        setLoadingProfile(true);
-
-        try {
-            const payload = {
-                fullName: data.fullName,
-                email: data.email,
-                phoneNumber: data.phoneNumber,
-                address: data.address,
-                userAvatar: data.userAvatar,
-            };
-
-            await fetcher('/api/users/profile', {
+    // PROFILE UPDATE MUTATION
+    const updateProfileMutation = useMutation({
+        mutationFn: async (payload: any) => {
+            return fetcher('/api/users/profile', {
                 method: 'PATCH',
                 body: JSON.stringify(payload),
             });
-
+        },
+        onSuccess: () => {
             toast.success("Profile updated");
             refreshUserData();
-        } catch {
+            queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+        },
+        onError: () => {
             toast.error("Failed to update profile");
-        } finally {
-            setLoadingProfile(false);
-        }
+        },
+    });
+
+    const loadingProfile = updateProfileMutation.isPending;
+
+    const updateProfile = (data: ProfileForm) => {
+        const payload = {
+            fullName: data.fullName,
+            email: data.email,
+            phoneNumber: data.phoneNumber,
+            address: data.address,
+            userAvatar: data.userAvatar,
+        };
+        updateProfileMutation.mutate(payload);
     };
 
     const avatarSrc = avatarPreview ?? user?.userAvatar ?? null;

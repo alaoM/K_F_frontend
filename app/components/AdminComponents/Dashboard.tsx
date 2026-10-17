@@ -23,6 +23,8 @@ import {
 } from 'recharts';
 import { useApi } from '@/hooks/useApi';
 import { useAuth } from '@/context/AuthContext';
+import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 import { formatCurrency } from '@/helpers/functions';
 import StoreSetupWizard from '../Seller/StoreSetupWizard';
 
@@ -63,24 +65,17 @@ const StatCard: React.FC<{
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const fetcher = useApi();
-  const [stats, setStats] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const getStats = async () => {
-      try {
-        const endpoint = user?.role === 'admin' ? '/api/admin/stats' : '/api/sellers/stats';
-        const result = await fetcher(endpoint);
-        setStats(result.data);
-      } catch (error) {
-        console.error("Dashboard Load Error:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (user) getStats();
-  }, [fetcher, user]);
+  const { data: stats, isLoading: loading } = useQuery({
+    queryKey: user?.role === 'admin' ? queryKeys.dashboard.adminStats() : queryKeys.dashboard.sellerStats(),
+    queryFn: async () => {
+      const endpoint = user?.role === 'admin' ? '/api/admin/stats' : '/api/sellers/stats';
+      const result = await fetcher(endpoint);
+      return result?.data ?? null;
+    },
+    enabled: Boolean(user),
+    staleTime: 60 * 1000,
+  });
 
   const safeStats = {
     revenue: stats?.revenue ?? 0,

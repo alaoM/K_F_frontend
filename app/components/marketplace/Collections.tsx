@@ -2,12 +2,15 @@
 import { Box, ChevronDown, Filter } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import ProductCard from './ProductCard'
 import { ProductSkeleton } from '../Loaders'
 import QuickViewModal from './QuickViewModal'
 import CartDrawer from './CartDrawer'
+import { useQuery } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
+import { useCategories } from '@/hooks/useCategories'
 
 // Dynamic fallback category banner images
 const CATEGORY_BANNERS: Record<string, string> = {
@@ -28,51 +31,31 @@ const Collections = () => {
     const categoryQuery = searchParams.get('category')
     const searchParamQuery = searchParams.get('search') || ''
     
-    const [products, setProducts] = useState<any[]>([])
-    const [categories, setCategories] = useState<any[]>([])
-    const [loading, setLoading] = useState(true)
     const [filterToggle, setFilterToggle] = useState(false)
     const [sortBy, setSortBy] = useState('Best Selling')
     const [quickView, setQuickView] = useState<any>(null)
     const [cartOpen, setCartOpen] = useState(false)
 
-    // Fetch categories list from cached client helper
-    useEffect(() => {
-        let isSubscribed = true
-        import('@/helpers/clientCategories').then(({ fetchClientCategories }) => {
-            fetchClientCategories().then((filtered) => {
-                if (isSubscribed && filtered) {
-                    setCategories(filtered)
-                }
-            })
-        })
-        return () => {
-            isSubscribed = false
-        }
-    }, [])
+    // Fetch categories using TanStack Query
+    const { data: categoryData } = useCategories()
+    const categories = useMemo(() => categoryData || [], [categoryData])
 
-    // Fetch products based on category and search params from navbar
-    const fetchProducts = useCallback(async () => {
-        setLoading(true)
-        try {
+    // Fetch products using TanStack Query
+    const { data: rawProducts, isLoading: loading } = useQuery({
+        queryKey: queryKeys.products.list({ category: categoryQuery, search: searchParamQuery }),
+        queryFn: async () => {
             const params = new URLSearchParams()
             if (categoryQuery) params.append('category', categoryQuery)
             if (searchParamQuery.trim()) params.append('search', searchParamQuery.trim())
             
             const res = await fetch(`/api/marketplace?${params.toString()}`)
             const data = await res.json()
-            setProducts(Array.isArray(data) ? data : data.products || [])
-        } catch (err) {
-            console.error(err)
-            setProducts([])
-        } finally {
-            setLoading(false)
-        }
-    }, [categoryQuery, searchParamQuery])
+            return Array.isArray(data) ? data : data.products || []
+        },
+        staleTime: 60 * 1000,
+    })
 
-    useEffect(() => {
-        fetchProducts()
-    }, [fetchProducts])
+    const products = useMemo<any[]>(() => (Array.isArray(rawProducts) ? rawProducts : []), [rawProducts])
 
     // Determine dynamic banner image based on selected category
     const getDynamicBannerImage = (): string => {

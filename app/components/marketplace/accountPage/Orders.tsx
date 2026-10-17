@@ -2,7 +2,7 @@
 
 import { useApi } from "@/hooks/useApi"
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import { toast } from "react-toastify"
 import DisputeModal from "./DisputeModal"
 import { formatCurrency } from "@/helpers/functions"
@@ -12,6 +12,8 @@ import { usePathname, useSearchParams } from "next/navigation"
 import PaymentVerificationModal from "../PaymentVerification"
 import { useRouter } from "next/navigation"
 import ConfirmModal from "../../ConfirmModal"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { queryKeys } from "@/lib/queryKeys"
 
 type PaymentMethod = 'paystack' | 'flutterwave'
 
@@ -123,10 +125,7 @@ export default function Orders({
     const reference = searchParams.get('reference')
     const gatewayParam = searchParams.get('gateway') as PaymentMethod ?? 'paystack'
 
-    const [orders, setOrders] = useState<ApiOrder[]>([])
-    const [loading, setLoading] = useState(true)
-    const [confirmingId, setConfirmingId] = useState<string | null>(null)
-    const [retryingId, setRetryingId] = useState<string | null>(null)
+    const queryClient = useQueryClient()
     const [isDisputeOpen, setIsDisputeOpen] = useState(false)
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
 
@@ -134,22 +133,21 @@ export default function Orders({
     const [currentPage, setCurrentPage] = useState(1)
     const [filter, setFilter] = useState<FilterValue>('all')
 
-    const fetchOrders = async () => {
-        try {
+    // TanStack Query for orders
+    const { data: rawOrders, isLoading: loading, refetch } = useQuery({
+        queryKey: queryKeys.orders.myOrders(),
+        queryFn: async () => {
             const result = await fetcher('/api/orders/my-orders')
-            const data: ApiOrder[] = result.data || []
-            setTotalOrders(data.length)
-            setOrders(data)
-        } catch {
-            toast.error('Failed to load orders')
-        } finally {
-            setLoading(false)
-        }
-    }
+            return (result.data || []) as ApiOrder[]
+        },
+        staleTime: 30 * 1000,
+    })
+
+    const orders = useMemo(() => rawOrders || [], [rawOrders])
 
     useEffect(() => {
-        fetchOrders()
-    }, [])
+        setTotalOrders(orders.length)
+    }, [orders.length, setTotalOrders])
 
     // ✅ Reset to page 1 when filter changes
     useEffect(() => {
@@ -157,9 +155,11 @@ export default function Orders({
     }, [filter])
 
     // ✅ Filter derived from actual paymentStatus values
-    const filteredOrders = orders.filter(order =>
-        filter === 'all' ? true : order.paymentStatus === filter
-    )
+    const filteredOrders = useMemo(() => {
+        return orders.filter(order =>
+            filter === 'all' ? true : order.paymentStatus === filter
+        )
+    }, [orders, filter])
 
     const totalPages = Math.ceil(filteredOrders.length / ITEMS_PER_PAGE)
     const paginatedOrders = filteredOrders.slice(
@@ -169,39 +169,53 @@ export default function Orders({
 
     const [confirmDeliveryOrderId, setConfirmDeliveryOrderId] = useState<string | null>(null);
 
-    const handleConfirmDelivery = async (orderId: string) => {
-        setConfirmingId(orderId)
-        try {
+    // Confirm delivery mutation
+    const confirmDeliveryMutation = useMutation({
+        mutationFn: async (orderId: string) => {
             const res = await fetch(`/api/orders/${orderId}/confirm`, { method: 'PATCH' })
             const result = await res.json()
-            if (res.ok) {
-                toast.success('Payment released to seller.')
-                fetchOrders()
-            } else {
-                toast.error(result.message || 'Action failed')
-            }
-        } catch {
-            toast.error('Action failed')
-        } finally {
-            setConfirmingId(null)
-        }
+            if (!res.ok) throw new Error(result.message || 'Action failed')
+            return result
+        },
+        onSuccess: () => {
+            toast.success('Payment released to seller.')
+            queryClient.invalidateQueries({ queryKey: queryKeys.orders.all })
+        },
+        onError: (err: any) => {
+            toast.error(err.message || 'Action failed')
+        },
+    })
+
+    const confirmingId = confirmDeliveryMutation.isPending ? confirmDeliveryMutation.variables : null
+
+    const handleConfirmDelivery = (orderId: string) => {
+        confirmDeliveryMutation.mutate(orderId)
     }
 
-    const handleRetryPayment = async (orderId: string) => {
-        setRetryingId(orderId)
-        try {
+    // Retry payment mutation
+    const retryPaymentMutation = useMutation({
+        mutationFn: async (orderId: string) => {
             const res = await fetch(`/api/orders/${orderId}/retry-payment`, { method: 'POST' })
             const data = await res.json()
+            if (!res.ok) throw new Error(data.message || 'Retry failed')
+            return data
+        },
+        onSuccess: (data) => {
             if (data.checkoutUrl) {
                 window.location.href = data.checkoutUrl
             } else {
                 toast.error('No payment link returned')
             }
-        } catch {
-            toast.error('Retry failed')
-        } finally {
-            setRetryingId(null)
-        }
+        },
+        onError: (err: any) => {
+            toast.error(err.message || 'Retry failed')
+        },
+    })
+
+    const retryingId = retryPaymentMutation.isPending ? retryPaymentMutation.variables : null
+
+    const handleRetryPayment = (orderId: string) => {
+        retryPaymentMutation.mutate(orderId)
     }
 
     const handleReorder = async (order: ApiOrder) => {
@@ -443,7 +457,7 @@ export default function Orders({
                 orderId={selectedOrderId}
                 isOpen={isDisputeOpen}
                 onClose={() => setIsDisputeOpen(false)}
-                onSuccess={fetchOrders}
+                onSuccess={refetch}
             />
 
             <ConfirmModal

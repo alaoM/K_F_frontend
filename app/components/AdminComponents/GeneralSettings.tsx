@@ -6,6 +6,8 @@ import { useForm } from 'react-hook-form'
 import { useAuth } from '@/context/AuthContext'
 import { useApi } from '@/hooks/useApi'
 import { toast } from 'react-toastify'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
 import Image from 'next/image'
 
 type ProfileForm = {
@@ -32,9 +34,8 @@ type SellerForm = {
 const GeneralSettings = () => {
     const { user, refreshUserData } = useAuth()
     const fetcher = useApi()
+    const queryClient = useQueryClient()
 
-    const [loadingProfile, setLoadingProfile] = useState(false)
-    const [loadingSeller, setLoadingSeller] = useState(false)
     const [uploading, setUploading] = useState(false)
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
 
@@ -51,37 +52,46 @@ const GeneralSettings = () => {
     const profileForm = useForm<ProfileForm>()
     const sellerForm = useForm<SellerForm>()
 
-    // ✅ Global Commission State for Admin
+    // ✅ Global Commission Query & State for Admin
     const [globalCommission, setGlobalCommission] = useState<number>(5);
-    const [loadingCommission, setLoadingCommission] = useState<boolean>(false);
+
+    const { data: systemSettings } = useQuery({
+        queryKey: queryKeys.settings.general(),
+        queryFn: async () => {
+            return await fetcher('/api/system-settings');
+        },
+        enabled: user?.role === 'admin',
+        staleTime: 60 * 1000,
+    });
 
     useEffect(() => {
-        if (user?.role === 'admin') {
-            fetcher('/api/system-settings')
-                .then((data: any) => {
-                    if (data && data.COMMISSION_PERCENT != null) {
-                        const parsed = parseFloat(data.COMMISSION_PERCENT);
-                        setGlobalCommission(parsed < 1 ? parsed * 100 : parsed);
-                    }
-                })
-                .catch(() => {});
+        if (systemSettings && systemSettings.COMMISSION_PERCENT != null) {
+            const parsed = parseFloat(systemSettings.COMMISSION_PERCENT);
+            setGlobalCommission(parsed < 1 ? parsed * 100 : parsed);
         }
-    }, [user, fetcher]);
+    }, [systemSettings]);
 
-    const handleSaveCommission = async () => {
-        setLoadingCommission(true);
-        try {
-            const decimalVal = globalCommission > 1 ? globalCommission / 100 : globalCommission;
-            await fetcher('/api/system-settings', {
+    const commissionMutation = useMutation({
+        mutationFn: async (percent: number) => {
+            const decimalVal = percent > 1 ? percent / 100 : percent;
+            return await fetcher('/api/system-settings', {
                 method: 'POST',
                 body: JSON.stringify({ COMMISSION_PERCENT: decimalVal }),
             });
+        },
+        onSuccess: () => {
             toast.success("Global Commission Rate updated successfully!");
-        } catch {
+            queryClient.invalidateQueries({ queryKey: queryKeys.settings.general() });
+        },
+        onError: () => {
             toast.error("Failed to update commission rate");
-        } finally {
-            setLoadingCommission(false);
-        }
+        },
+    });
+
+    const loadingCommission = commissionMutation.isPending;
+
+    const handleSaveCommission = () => {
+        commissionMutation.mutate(globalCommission);
     };
 
     // ✅ Populate forms
@@ -113,11 +123,9 @@ const GeneralSettings = () => {
         setBannerPreview(user.sellerProfile?.banner ?? null)
     }, [user]);
 
-    // ✅ PROFILE UPDATE
-    const updateProfile = async (data: ProfileForm) => {
-        setLoadingProfile(true);
-
-        try {
+    // ✅ PROFILE UPDATE MUTATION
+    const profileMutation = useMutation({
+        mutationFn: async (data: ProfileForm) => {
             const payload = {
                 fullName: data.fullName,
                 email: data.email,
@@ -126,25 +134,30 @@ const GeneralSettings = () => {
                 userAvatar: data.userAvatar,
             };
 
-            await fetcher('/api/users/profile', {
+            return await fetcher('/api/users/profile', {
                 method: 'PATCH',
                 body: JSON.stringify(payload),
             });
-
+        },
+        onSuccess: () => {
             toast.success("Profile updated");
+            queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
             refreshUserData();
-        } catch {
+        },
+        onError: () => {
             toast.error("Failed to update profile");
-        } finally {
-            setLoadingProfile(false);
-        }
+        },
+    });
+
+    const loadingProfile = profileMutation.isPending;
+
+    const updateProfile = (data: ProfileForm) => {
+        profileMutation.mutate(data);
     };
 
-    // ✅ SELLER UPDATE / CREATE
-    const updateSeller = async (data: SellerForm) => {
-        setLoadingSeller(true);
-
-        try {
+    // ✅ SELLER UPDATE / CREATE MUTATION
+    const sellerMutation = useMutation({
+        mutationFn: async (data: SellerForm) => {
             const payload = {
                 businessName: data.businessName,
                 businessEmail: data.businessEmail,
@@ -158,24 +171,27 @@ const GeneralSettings = () => {
                 banner: data.banner ?? '',
             };
 
-           
-
-            const endpoint = user?.hasCreatedStore
-                ? '/api/sellers/store'
-                : '/api/sellers/store';
-
-            await fetcher(endpoint, {
+            const endpoint = '/api/sellers/store';
+            return await fetcher(endpoint, {
                 method: user?.hasCreatedStore ? 'PATCH' : 'POST',
                 body: JSON.stringify(payload),
             });
-
+        },
+        onSuccess: () => {
             toast.success("Store updated");
+            queryClient.invalidateQueries({ queryKey: queryKeys.shops.all });
+            queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
             refreshUserData();
-        } catch {
+        },
+        onError: () => {
             toast.error("Failed to update store");
-        } finally {
-            setLoadingSeller(false);
-        }
+        },
+    });
+
+    const loadingSeller = sellerMutation.isPending;
+
+    const updateSeller = (data: SellerForm) => {
+        sellerMutation.mutate(data);
     };
     const uploadImage = async (
         file: File,

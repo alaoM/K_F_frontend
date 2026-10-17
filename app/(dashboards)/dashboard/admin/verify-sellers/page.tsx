@@ -1,20 +1,19 @@
 'use client';
 
 export const dynamic = 'force-dynamic';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { 
   MapPin, CheckCircle, XCircle, Loader2, Phone, Mail, Building, UserCheck, X, Eye, CreditCard, ShieldCheck, ShieldAlert, Store, ExternalLink
 } from 'lucide-react';
 import { useApi } from '@/hooks/useApi';
 import { toast } from 'react-toastify';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 import Image from 'next/image';
 
 export default function VerificationQueuePage() {
   const fetcher = useApi();
-  const [queue, setQueue] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [approveLoading, setApproveLoading] = useState(false);
-  const [rejectLoading, setRejectLoading] = useState(false);
+  const queryClient = useQueryClient();
   const [processingId, setProcessingId] = useState<string | null>(null);
 
   // Seller Details Modal State
@@ -24,41 +23,73 @@ export default function VerificationQueuePage() {
   const [rejectTarget, setRejectTarget] = useState<{ id: string; name: string } | null>(null);
   const [rejectReason, setRejectReason] = useState('');
 
-  const loadQueue = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetcher('/api/admin/verify/verify-queue'); 
-      setQueue(res?.data || []);
-    } catch (e) {
-      toast.error("Failed to load verification queue"); 
-    } finally {
-      setLoading(false); 
-    }
-  }, [fetcher]);
+  // --- QUERY QUEUE ---
+  const { data: queue = [], isLoading: loading, refetch: loadQueue } = useQuery({
+    queryKey: queryKeys.users.verifyQueue(),
+    queryFn: async () => {
+      const res = await fetcher('/api/admin/verify/verify-queue');
+      return (res?.data || []) as any[];
+    },
+    staleTime: 30 * 1000,
+  });
 
-  useEffect(() => { 
-    loadQueue(); 
-  }, [loadQueue]);
-
-  const handleApprove = async (id: string) => {
-    setProcessingId(id);
-    setApproveLoading(true);
-    try {
-      await fetcher(`/api/admin/verify/${id}`, { method: 'PATCH' });
+  // --- APPROVE MUTATION ---
+  const approveMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await fetcher(`/api/admin/verify/${id}`, { method: 'PATCH' });
+    },
+    onSuccess: (_, id) => {
       toast.success("Seller approved & verified successfully!");
       if (selectedSeller?.id === id) {
         setSelectedSeller(null);
       }
-      loadQueue();
-    } catch (err: any) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.verifyQueue() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.shops.all });
+    },
+    onError: (err: any) => {
       toast.error(err.message || "Failed to approve seller");
-    } finally {
+    },
+    onSettled: () => {
       setProcessingId(null);
-      setApproveLoading(false);
-    }
+    },
+  });
+
+  const approveLoading = approveMutation.isPending;
+
+  const handleApprove = (id: string) => {
+    setProcessingId(id);
+    approveMutation.mutate(id);
   };
 
-  const handleRejectSubmit = async () => {
+  // --- REJECT MUTATION ---
+  const rejectMutation = useMutation({
+    mutationFn: async ({ id, reason }: { id: string; reason: string }) => {
+      return await fetcher(`/api/admin/verify/${id}/reject`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+    },
+    onSuccess: (_, { id }) => {
+      toast.warn("Seller application rejected and notified.");
+      if (selectedSeller?.id === id) {
+        setSelectedSeller(null);
+      }
+      setRejectTarget(null);
+      setRejectReason('');
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.verifyQueue() });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "Failed to reject seller");
+    },
+    onSettled: () => {
+      setProcessingId(null);
+    },
+  });
+
+  const rejectLoading = rejectMutation.isPending;
+
+  const handleRejectSubmit = () => {
     if (!rejectTarget) return;
     if (!rejectReason.trim()) {
       toast.warning("Please provide a reason for rejection");
@@ -66,26 +97,10 @@ export default function VerificationQueuePage() {
     }
 
     setProcessingId(rejectTarget.id);
-    setRejectLoading(true);
-    try {
-      await fetcher(`/api/admin/verify/${rejectTarget.id}/reject`, { 
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: rejectReason.trim() }) 
-      });
-      toast.warn("Seller application rejected and notified.");
-      if (selectedSeller?.id === rejectTarget.id) {
-        setSelectedSeller(null);
-      }
-      setRejectTarget(null);
-      setRejectReason('');
-      loadQueue();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to reject seller");
-    } finally {
-      setProcessingId(null);
-      setRejectLoading(false);
-    }
+    rejectMutation.mutate({
+      id: rejectTarget.id,
+      reason: rejectReason.trim(),
+    });
   };
 
   return (

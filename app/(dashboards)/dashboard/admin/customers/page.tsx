@@ -9,6 +9,8 @@ import AdminUserDeleteModal from '@/app/components/AdminComponents/AdminDeleteMo
 import Link from 'next/link';
 import AdminUserDetailModal from '@/app/components/AdminComponents/AdminDetailsModal';
 import { formatCurrency } from '@/helpers/functions';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 export interface UserData {
   id: string;
@@ -36,8 +38,7 @@ export interface UserData {
 }
 
 const CustomerList: React.FC = () => {
-  const [users, setUsers] = useState<UserData[]>([]);
-  const [total, setTotal] = useState(0);
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
 
@@ -48,74 +49,93 @@ const CustomerList: React.FC = () => {
 
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [deleteUser, setDeleteUser] = useState<UserData | null>(null);
-  const [loading, setLoading] = useState(false);
 
-  const fetchUsers = useCallback(async () => {
-    setLoading(true);
-    try {
+  // --- QUERY CUSTOMERS ---
+  const { data: customerData, isLoading: loading, refetch: fetchUsers } = useQuery({
+    queryKey: queryKeys.users.adminCustomers({ page, limit, search: debouncedSearch, role, status }),
+    queryFn: async () => {
       const res = await fetch(
-        `/api/admin/customers?page=${page}&limit=${limit}&search=${debouncedSearch}&role=${role || ''}&status=${status || ''}`
+        `/api/admin/customers?page=${page}&limit=${limit}&search=${encodeURIComponent(debouncedSearch)}&role=${role || ''}&status=${status || ''}`
       );
       if (!res.ok) throw new Error('Failed to fetch customers');
 
       const result = await res.json();
-      setUsers(result.data || []);
-      setTotal(result.total || 0);
-    } catch (err: any) {
-      toast.error(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [debouncedSearch, page, role, status]);
+      return {
+        users: (result.data || []) as UserData[],
+        total: (result.total || 0) as number,
+      };
+    },
+    staleTime: 30 * 1000,
+  });
 
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+  const users: UserData[] = customerData?.users || [];
+  const total: number = customerData?.total || 0;
 
-  const updateUserStatus = async (id: string, action: 'suspend' | 'activate' | 'delete') => {
-    try {
+  // --- MUTATIONS ---
+  const statusMutation = useMutation({
+    mutationFn: async ({ id, action }: { id: string; action: 'suspend' | 'activate' | 'delete' }) => {
       const res = await fetch(`/api/admin/customers/?id=${id}&action=${action}`, {
         method: 'PATCH',
       });
       if (!res.ok) throw new Error('Action failed');
+      return { id, action };
+    },
+    onSuccess: ({ action }) => {
       toast.success(`User ${action}d successfully`);
-      fetchUsers();
-    } catch (err: any) {
-      toast.error(err.message);
-    }
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Action failed');
+    },
+  });
+
+  const updateUserStatus = (id: string, action: 'suspend' | 'activate' | 'delete') => {
+    statusMutation.mutate({ id, action });
   };
 
-  const softDeleteUser = async (id: string, reason: string) => {
-    try {
+  const softDeleteMutation = useMutation({
+    mutationFn: async ({ id, reason }: { id: string; reason: string }) => {
       const res = await fetch(`/api/admin/customers/${id}/delete`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason }),
       });
-
       if (!res.ok) throw new Error('Delete failed');
-
+      return id;
+    },
+    onSuccess: () => {
       toast.success('User account deleted');
       setDeleteUser(null);
-      fetchUsers();
-    } catch (err: any) {
-      toast.error(err.message);
-    }
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Delete failed');
+    },
+  });
+
+  const softDeleteUser = (id: string, reason: string) => {
+    softDeleteMutation.mutate({ id, reason });
   };
 
-  const restoreUser = async (id: string) => {
-    try {
+  const restoreMutation = useMutation({
+    mutationFn: async (id: string) => {
       const res = await fetch(`/api/admin/customers/${id}/restore`, {
         method: 'PATCH',
       });
-
       if (!res.ok) throw new Error('Restore failed');
-
+      return id;
+    },
+    onSuccess: () => {
       toast.success('User restored successfully');
-      fetchUsers();
-    } catch (err: any) {
-      toast.error(err.message);
-    }
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Restore failed');
+    },
+  });
+
+  const restoreUser = (id: string) => {
+    restoreMutation.mutate(id);
   };
 
   const totalPages = Math.ceil(total / limit) || 1;

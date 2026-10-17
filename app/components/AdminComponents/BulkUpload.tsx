@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { X, Upload, FileText, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useApi } from '@/hooks/useApi';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface BulkUploadProps {
   onClose: () => void;
@@ -12,9 +14,36 @@ interface BulkUploadProps {
 
 const BulkUpload: React.FC<BulkUploadProps> = ({ onClose, onSuccess }) => {
   const fetcher = useApi();
+  const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
   const [previewData, setPreviewData] = useState<any[] | null>(null);
+
+  const uploadMutation = useMutation({
+    mutationFn: async (data: any[]) => {
+      return await fetcher('/api/products/bulk', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (res: any) => {
+      if (res?.successCount > 0) {
+        toast.success(`Successfully uploaded ${res.successCount} products!`);
+        if (res.errorCount > 0) {
+          toast.warning(`${res.errorCount} products failed to upload.`);
+        }
+        queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+        onSuccess();
+        onClose();
+      } else {
+        toast.error('Failed to upload products. Check JSON format.');
+      }
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Upload failed');
+    },
+  });
+
+  const isUploading = uploadMutation.isPending;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -41,31 +70,9 @@ const BulkUpload: React.FC<BulkUploadProps> = ({ onClose, onSuccess }) => {
     reader.readAsText(selectedFile);
   };
 
-  const handleUpload = async () => {
+  const handleUpload = () => {
     if (!previewData) return;
-
-    setIsUploading(true);
-    try {
-      const res = await fetcher('/api/products/bulk', {
-        method: 'POST',
-        body: JSON.stringify(previewData),
-      });
-
-      if (res.successCount > 0) {
-        toast.success(`Successfully uploaded ${res.successCount} products!`);
-        if (res.errorCount > 0) {
-          toast.warning(`${res.errorCount} products failed to upload.`);
-        }
-        onSuccess();
-        onClose();
-      } else {
-        toast.error('Failed to upload products. Check JSON format.');
-      }
-    } catch (err: any) {
-      toast.error(err.message || 'Upload failed');
-    } finally {
-      setIsUploading(false);
-    }
+    uploadMutation.mutate(previewData);
   };
 
   return (

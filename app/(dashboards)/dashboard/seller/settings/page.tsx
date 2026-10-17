@@ -8,57 +8,59 @@ import GeneralSettings from '@/app/components/AdminComponents/GeneralSettings';
 import PaymentSettings from '@/app/components/AdminComponents/PaymentSettings';
 import { useApi } from '@/hooks/useApi';
 import { toast } from 'react-toastify';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 const Settings: React.FC = () => {
   const fetcher = useApi();
+  const queryClient = useQueryClient();
   const [activeSubTab, setActiveSubTab] = useState('general');
-
-  // Notification Settings State
-  const [notifSettings, setNotifSettings] = useState({
-    emailNotificationsEnabled: false,
-    pushNotificationsEnabled: false
-  });
-  const [loadingNotifs, setLoadingNotifs] = useState(true);
   const [updatingNotif, setUpdatingNotif] = useState<string | null>(null);
 
-  // Load notification settings
-  useEffect(() => {
-    const loadSettings = async () => {
-      try {
-        const res = await fetcher('/api/notifications/settings');
-        if (res) {
-          setNotifSettings({
-            emailNotificationsEnabled: !!res.emailNotificationsEnabled,
-            pushNotificationsEnabled: !!res.pushNotificationsEnabled
-          });
-        }
-      } catch (error) {
-        console.error("Failed to load notification settings", error);
-      } finally {
-        setLoadingNotifs(false);
-      }
-    };
-    loadSettings();
-  }, [fetcher]);
+  // Notification Settings Query
+  const { data: rawNotifSettings, isLoading: loadingNotifs } = useQuery({
+    queryKey: queryKeys.settings.notifications(),
+    queryFn: async () => {
+      const res = await fetcher('/api/notifications/settings');
+      return {
+        emailNotificationsEnabled: !!res?.emailNotificationsEnabled,
+        pushNotificationsEnabled: !!res?.pushNotificationsEnabled,
+      };
+    },
+    staleTime: 60 * 1000,
+  });
 
-  // Handle Toggle
-  const handleToggle = async (key: 'emailNotificationsEnabled' | 'pushNotificationsEnabled') => {
-    setUpdatingNotif(key);
-    const newVal = !notifSettings[key];
+  const notifSettings = rawNotifSettings || {
+    emailNotificationsEnabled: false,
+    pushNotificationsEnabled: false,
+  };
 
-    try {
-      await fetcher('/api/notifications/settings', {
+  // Notification Settings Mutation
+  const toggleMutation = useMutation({
+    mutationFn: async ({ key, newVal }: { key: string; newVal: boolean }) => {
+      return await fetcher('/api/notifications/settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ [key]: newVal })
+        body: JSON.stringify({ [key]: newVal }),
       });
-      setNotifSettings(prev => ({ ...prev, [key]: newVal }));
+    },
+    onSuccess: () => {
       toast.success("Notification preferences updated");
-    } catch (error) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.settings.notifications() });
+    },
+    onError: () => {
       toast.error("Failed to update notification setting");
-    } finally {
+    },
+    onSettled: () => {
       setUpdatingNotif(null);
-    }
+    },
+  });
+
+  // Handle Toggle
+  const handleToggle = (key: 'emailNotificationsEnabled' | 'pushNotificationsEnabled') => {
+    setUpdatingNotif(key);
+    const newVal = !notifSettings[key];
+    toggleMutation.mutate({ key, newVal });
   };
 
   const renderNotifications = () => (

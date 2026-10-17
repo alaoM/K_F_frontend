@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.104.3",
+    "@tanstack/react-query-devtools": "^5.104.3",
     "axios": "^1.13.6",
     "cookies-next": "^6.1.1",
     "date-fns": "^4.1.0",

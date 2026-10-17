@@ -4,37 +4,41 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { useMutation } from "@tanstack/react-query";
 
 export default function Footer() {
     const [email, setEmail] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const recentPosts = [
         { title: "Future of Sustainable Fashion", slug: "future-of-sustainable-fashion", date: "May 16, 2026" },
         { title: "Summer Trends 2026", slug: "summer-trends-2026", date: "May 14, 2026" },
     ];
 
-    const handleSubscribe = async () => {
-        if (!email) return toast.error("Please enter an email address");
-        setIsSubmitting(true);
-        try {
+    const subscribeMutation = useMutation({
+        mutationFn: async (emailToSub: string) => {
             const res = await fetch('/api/newsletter/subscribe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email })
+                body: JSON.stringify({ email: emailToSub })
             });
             const data = await res.json();
-            if (res.ok) {
-                toast.success("Subscribed successfully!");
-                setEmail("");
-            } else {
-                toast.error(data.message || "Subscription failed");
-            }
-        } catch (error) {
-            toast.error("An error occurred. Please try again.");
-        } finally {
-            setIsSubmitting(false);
-        }
+            if (!res.ok) throw new Error(data.message || "Subscription failed");
+            return data;
+        },
+        onSuccess: () => {
+            toast.success("Subscribed successfully!");
+            setEmail("");
+        },
+        onError: (err: any) => {
+            toast.error(err.message || "An error occurred. Please try again.");
+        },
+    });
+
+    const isSubmitting = subscribeMutation.isPending;
+
+    const handleSubscribe = () => {
+        if (!email) return toast.error("Please enter an email address");
+        subscribeMutation.mutate(email);
     };
 
     return (

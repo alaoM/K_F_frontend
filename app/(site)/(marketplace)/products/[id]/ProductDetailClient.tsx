@@ -21,6 +21,8 @@ import { toast } from 'react-toastify';
 import { Product, useCartStore } from '@/store/useCartStore';
 import { formatCurrency } from '@/helpers/functions';
 import { useApi } from '@/hooks/useApi';
+import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 import ReviewsSection from '@/app/components/marketplace/ReviewsSection';
 
@@ -30,8 +32,6 @@ const ProductDetailClient = () => {
   const fetcher = useApi();
   const { items, addItem } = useCartStore();
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [qty, setQty] = useState(1);
 
@@ -39,30 +39,33 @@ const ProductDetailClient = () => {
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [selectedSize, setSelectedSize] = useState<string>('');
 
-  const fetchProduct = useCallback(async () => {
-    try {
+  const { data: productData, isLoading: loading, error, refetch } = useQuery({
+    queryKey: queryKeys.products.detail(params.id as string),
+    queryFn: async () => {
       const res = await fetcher(`/api/products/${params.id}`);
-      const prod: Product = res.data;
-      setProduct(prod);
+      return res.data as Product;
+    },
+    enabled: Boolean(params.id),
+    staleTime: 60 * 1000,
+  });
 
-      // Auto-select initial variant if available
-      if (prod.hasVariants && Array.isArray(prod.variants) && prod.variants.length > 0) {
-        // Find first in-stock variant or first variant
-        const firstInStock = prod.variants.find((v) => v.stock > 0) || prod.variants[0];
-        if (firstInStock.color) setSelectedColor(firstInStock.color);
-        if (firstInStock.size) setSelectedSize(firstInStock.size);
-      }
-    } catch (err: any) {
-      toast.error('Failed to load product');
-      router.push('/collections');
-    } finally {
-      setLoading(false);
+  const product = productData || null;
+
+  // Auto-select initial variant if available
+  useEffect(() => {
+    if (product?.hasVariants && Array.isArray(product.variants) && product.variants.length > 0) {
+      const firstInStock = product.variants.find((v) => v.stock > 0) || product.variants[0];
+      if (firstInStock.color && !selectedColor) setSelectedColor(firstInStock.color);
+      if (firstInStock.size && !selectedSize) setSelectedSize(firstInStock.size);
     }
-  }, [params.id, fetcher, router]);
+  }, [product, selectedColor, selectedSize]);
 
   useEffect(() => {
-    if (params.id) fetchProduct();
-  }, [params.id, fetchProduct]);
+    if (error) {
+      toast.error('Failed to load product');
+      router.push('/collections');
+    }
+  }, [error, router]);
 
   // Derived Variant & Stock Calculations
   const variants = product?.variants || [];
@@ -564,7 +567,7 @@ const ProductDetailClient = () => {
           productId={product.id}
           averageRating={product.averageRating ?? 0}
           reviewCount={product.reviewCount ?? 0}
-          onReviewAdded={fetchProduct}
+          onReviewAdded={refetch}
         />
       </div>
     </div>

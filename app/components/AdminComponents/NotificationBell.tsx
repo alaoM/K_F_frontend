@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 
 import { useAuth } from '@/context/AuthContext';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface Notification {
   id: string;
@@ -17,9 +19,8 @@ interface Notification {
 
 const NotificationBell: React.FC = () => {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -29,31 +30,32 @@ const NotificationBell: React.FC = () => {
 
   const dashboardPath = user?.role === 'admin' ? '/dashboard/admin' : '/dashboard/seller';
 
-  const fetchNotifications = async () => {
-    try {
-      const res = await fetch('/api/notifications');
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        setNotifications(data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch notifications', err);
-    }
-  };
-
-  const fetchUnreadCount = async () => {
-    try {
+  // --- QUERY UNREAD COUNT ---
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: queryKeys.notifications.unreadCount(),
+    queryFn: async () => {
       const res = await fetch('/api/notifications/unread-count');
       const data = await res.json();
-      if (data && typeof data.count === 'number') {
-        setUnreadCount(data.count);
-      }
-    } catch (err) {
-      console.error('Failed to fetch unread count', err);
-    }
-  };
+      return (typeof data?.count === 'number' ? data.count : 0) as number;
+    },
+    enabled: Boolean(user),
+    staleTime: 30 * 1000,
+    refetchInterval: 120000,
+  });
 
-  // Real-time SSE Stream listener
+  // --- QUERY NOTIFICATIONS LIST (When open) ---
+  const { data: notifications = [] } = useQuery({
+    queryKey: queryKeys.notifications.all,
+    queryFn: async () => {
+      const res = await fetch('/api/notifications');
+      const data = await res.json();
+      return (Array.isArray(data) ? data : []) as Notification[];
+    },
+    enabled: Boolean(user) && isOpen,
+    staleTime: 15 * 1000,
+  });
+
+  // --- REAL-TIME SSE STREAM LISTENER ---
   useEffect(() => {
     if (!user) return;
 
@@ -66,10 +68,13 @@ const NotificationBell: React.FC = () => {
         try {
           const payload = JSON.parse(event.data);
           if (typeof payload.unreadCount === 'number') {
-            setUnreadCount(payload.unreadCount);
+            queryClient.setQueryData(queryKeys.notifications.unreadCount(), payload.unreadCount);
           }
           if (payload.notification) {
-            setNotifications((prev) => [payload.notification, ...prev.filter(n => n.id !== payload.notification.id)]);
+            queryClient.setQueryData(queryKeys.notifications.all, (prev: Notification[] | undefined) => [
+              payload.notification,
+              ...(prev || []).filter(n => n.id !== payload.notification.id)
+            ]);
           }
         } catch {
           // ignore parse errors
@@ -90,39 +95,7 @@ const NotificationBell: React.FC = () => {
         eventSource.close();
       }
     };
-  }, [user]);
-
-  useEffect(() => {
-    if (!user) return;
-
-    const loadUnread = () => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      fetchUnreadCount();
-      if (isOpen) fetchNotifications();
-    };
-
-    fetchUnreadCount();
-
-    const interval = setInterval(loadUnread, 120000);
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchUnreadCount();
-        if (isOpen) fetchNotifications();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, [user, isOpen]);
-
-  useEffect(() => {
-    if (isOpen) fetchNotifications();
-  }, [isOpen]);
+  }, [user, queryClient]);
 
   // Handle click outside to close
   useEffect(() => {
@@ -135,16 +108,26 @@ const NotificationBell: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const markAsRead = async (id: string) => {
-    try {
+  // --- MARK AS READ MUTATION ---
+  const markAsReadMutation = useMutation({
+    mutationFn: async (id: string) => {
       await fetch(`/api/notifications/${id}/read`, { method: 'PATCH' });
-      setNotifications(prev => 
-        prev.map(n => n.id === id ? { ...n, isRead: true } : n)
+      return id;
+    },
+    onSuccess: (id) => {
+      queryClient.setQueryData(queryKeys.notifications.all, (old: Notification[] | undefined) =>
+        (old || []).map(n => n.id === id ? { ...n, isRead: true } : n)
       );
-      setUnreadCount(prev => Math.max(0, prev - 1));
-    } catch (err) {
-      console.error('Failed to mark as read', err);
-    }
+      queryClient.setQueryData(queryKeys.notifications.unreadCount(), (old: number | undefined) =>
+        Math.max(0, (old || 1) - 1)
+      );
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unreadCount() });
+    },
+  });
+
+  const markAsRead = (id: string) => {
+    markAsReadMutation.mutate(id);
   };
 
   if (!mounted) return null;

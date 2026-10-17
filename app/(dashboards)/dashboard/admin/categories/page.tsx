@@ -7,6 +7,7 @@ import AddCategoryModal from '@/app/components/AdminComponents/AddCategory';
 import ConfirmModal from '@/app/components/ConfirmModal';
 import { useApi } from '@/hooks/useApi';
 import { toast } from 'react-toastify';
+import { useCategories, useCategoryMutations } from '@/hooks/useCategories';
 
 const RecursiveCategoryNode: React.FC<{
   category: any;
@@ -120,65 +121,44 @@ const RecursiveCategoryNode: React.FC<{
 };
 
 const CategoryList: React.FC = () => {
-  const fetcher = useApi();
-
-  const [categories, setCategories] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: categoryData, isLoading: loading, refetch } = useCategories();
+  const categories = React.useMemo(() => categoryData || [], [categoryData]);
+  const { saveCategory, deleteCategory } = useCategoryMutations();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<any>(null);
   const [defaultParentId, setDefaultParentId] = useState<string>('');
 
-  // ✅ FETCH
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetcher('/api/categories');
-      setCategories(res.data || []);
-    } catch {
-      toast.error("Failed to load categories");
-    } finally {
-      setLoading(false);
-    }
-  }, [fetcher]);
-
-  useEffect(() => { loadData(); }, [loadData]);
-
-  // ✅ CREATE / UPDATE
+  // ✅ CREATE / UPDATE MUTATION
   const handleSave = async (data: any) => {
-    try {
-      const url = editingCategory
-        ? `/api/categories/${editingCategory.id}`
-        : `/api/categories`;
-
-      await fetcher(url, {
-        method: editingCategory ? 'PATCH' : 'POST',
-        body: JSON.stringify(data)
-      });
-
-      toast.success(editingCategory ? "Category updated" : "Category created");
-
-      setIsModalOpen(false);
-      setEditingCategory(null);
-      setDefaultParentId('');
-      loadData();
-
-    } catch (err: any) {
-      toast.error(err.message || "Failed to save category");
-    }
+    saveCategory.mutate(
+      { id: editingCategory?.id, data },
+      {
+        onSuccess: () => {
+          toast.success(editingCategory ? "Category updated" : "Category created");
+          setIsModalOpen(false);
+          setEditingCategory(null);
+          setDefaultParentId('');
+        },
+        onError: (err: any) => {
+          toast.error(err.message || "Failed to save category");
+        },
+      }
+    );
   };
 
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  // ✅ DELETE
+  // ✅ DELETE MUTATION
   const handleDelete = async (id: string) => {
-    try {
-      await fetcher(`/api/categories/${id}`, { method: 'DELETE' });
-      toast.success("Category deleted");
-      loadData();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to delete category");
-    }
+    deleteCategory.mutate(id, {
+      onSuccess: () => {
+        toast.success("Category deleted");
+      },
+      onError: (err: any) => {
+        toast.error(err.message || "Failed to delete category");
+      },
+    });
   };
 
   // ✅ OPEN CREATE (Top level)
@@ -219,7 +199,7 @@ const CategoryList: React.FC = () => {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={() => loadData()}
+            onClick={() => refetch()}
             className="p-2.5 rounded-none border border-gray-300 hover:bg-gray-100 text-[#111111] transition-colors"
             title="Refresh Categories"
           >

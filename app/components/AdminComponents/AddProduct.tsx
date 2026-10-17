@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { useForm } from 'react-hook-form';
 import { ArrowLeft, Upload, X, Save, Plus, Layers, ChevronRight, Trash2, RotateCcw, Filter, Sparkles } from 'lucide-react';
 import { useApi } from '@/hooks/useApi';
+import { useCategories } from '@/hooks/useCategories';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 import Image from 'next/image';
 import { toast } from 'react-toastify';
 
@@ -84,8 +87,10 @@ const AddProduct: React.FC<{
   const { register, handleSubmit, watch, setValue, formState: { errors }, reset } = useForm<ProductFormData>();
 
   const fetcher = useApi();
-  const [rawCategories, setRawCategories] = useState<CategoryNode[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
+  const { data: categoryData } = useCategories();
+  const rawCategories = useMemo(() => (categoryData || []) as CategoryNode[], [categoryData]);
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
 
   // Flattened categories for fast lookup & hierarchical dropdown
   const flattenedCategories = useMemo(() => {
@@ -246,20 +251,6 @@ const AddProduct: React.FC<{
       setValue('stock', totalStock);
     }
   }, [hasVariants, variantMatrix, setValue]);
-
-  /* ---------------- FETCH CATEGORIES ---------------- */
-  const fetchCategories = useCallback(async () => {
-    try {
-      const res = await fetcher('/api/categories');
-      setRawCategories(res?.data || []);
-    } catch {
-      toast.error('Failed to load categories');
-    }
-  }, [fetcher]);
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
 
 const normalizeStatusForForm = (status?: string): string => {
   if (!status) return 'published';
@@ -461,16 +452,38 @@ const normalizeStatusForForm = (status?: string): string => {
     setOtherFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
+  /* ---------------- MUTATION ---------------- */
+  const productMutation = useMutation({
+    mutationFn: async ({ url, method, body }: { url: string; method: string; body: any }) => {
+      return await fetcher(url, {
+        method,
+        body: JSON.stringify(body),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all });
+      toast.success(initialData ? 'Product updated!' : 'Product created!');
+      reset();
+      onBack();
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to save product');
+    },
+  });
+
+  const isSubmitting = isUploadingImages || productMutation.isPending;
+
   /* ---------------- SUBMIT ---------------- */
   const onSubmit = async (data: ProductFormData) => {
     try {
-      setIsSubmitting(true);
-
       const chosenCategoryId = data.category || data.categoryId;
       if (!chosenCategoryId) {
         toast.error('Please select a category or subcategory');
         return;
       }
+
+      setIsUploadingImages(true);
 
       const payload = {
         ...data,
@@ -512,28 +525,26 @@ const normalizeStatusForForm = (status?: string): string => {
         galleryUrls = [...galleryUrls, ...newlyUploaded];
       }
 
+      setIsUploadingImages(false);
+
       const url = initialData
         ? `/api/products/${initialData.id}` // UPDATE
         : `/api/products`; // CREATE
 
       const method = initialData ? 'PATCH' : 'POST';
 
-      await fetcher(url, {
+      await productMutation.mutateAsync({
+        url,
         method,
-        body: JSON.stringify({
+        body: {
           ...payload,
           primaryImage: primaryUrl,
           otherImages: galleryUrls,
-        }),
+        },
       });
-
-      toast.success(initialData ? 'Product updated!' : 'Product created!');
-      reset();
-      onBack();
     } catch (err: any) {
+      setIsUploadingImages(false);
       toast.error(err.message || 'Failed');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 

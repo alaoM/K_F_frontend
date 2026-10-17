@@ -13,6 +13,8 @@ import DisputeDetails from '@/app/components/AdminComponents/DisputeDetails';
 import { useApi } from '@/hooks/useApi';
 import { toast } from 'react-toastify';
 import { formatCurrency } from '@/helpers/functions';
+import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 export interface Message {
   id: string;
@@ -60,34 +62,19 @@ export const getStatusColor = (status: Dispute['status'] | string) => {
 
 const DisputeCenter: React.FC = () => {
   const fetcher = useApi() as (url: string, options?: RequestInit) => Promise<{ data: Dispute[] }>;
-  const [disputes, setDisputes] = useState<Dispute[]>([]);
   const [selectedDispute, setSelectedDispute] = useState<Dispute | null>(null);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
-  // --- LOAD DATA ---
-  const loadDisputes = useCallback(async () => {
-    setLoading(true);
-    try {
+  // --- QUERY DISPUTES ---
+  const { data: disputes = [], isLoading: loading, refetch: loadDisputes } = useQuery({
+    queryKey: queryKeys.disputes.list(),
+    queryFn: async () => {
       const res = await fetcher('/api/admin/disputes');
-      const data = res.data || [];
-      setDisputes(data);
-
-      const escalated = data.find((d) => d.status === 'escalated');
-      if (escalated && !selectedDispute) {
-        // Keep focus on escalated if initial load
-      }
-    } catch (e: any) {
-      toast.error(e.message || "Failed to load dispute cases");
-    } finally {
-      setLoading(false);
-    }
-  }, [fetcher]);
-
-  useEffect(() => { 
-    loadDisputes(); 
-  }, [loadDisputes]);
+      return (res.data || []) as Dispute[];
+    },
+    staleTime: 30 * 1000,
+  });
 
   const getPriorityColor = (priority: string) => {
     switch (priority?.toLowerCase()) {

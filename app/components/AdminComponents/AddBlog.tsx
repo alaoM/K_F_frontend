@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form';
 import { ArrowLeft, Save, Upload, X, Image as ImageIcon } from 'lucide-react';
 import { useApi } from '@/hooks/useApi';
 import { toast } from 'react-toastify';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 import Image from 'next/image';
 
 interface BlogFormData {
@@ -19,7 +21,6 @@ const AddBlog: React.FC<{
 }> = ({ onBack, initialData }) => {
   const { register, handleSubmit, formState: { errors }, reset } = useForm<BlogFormData>();
   const fetcher = useApi();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [featuredFile, setFeaturedFile] = useState<File | null>(null);
   const [featuredPreview, setFeaturedPreview] = useState<string | null>(null);
 
@@ -53,9 +54,29 @@ const AddBlog: React.FC<{
     return data.url;
   };
 
+  const queryClient = useQueryClient();
+
+  const blogMutation = useMutation({
+    mutationFn: async ({ url, method, payload }: { url: string; method: string; payload: any }) => {
+      return await fetcher(url, {
+        method,
+        body: JSON.stringify(payload),
+      });
+    },
+    onSuccess: () => {
+      toast.success(initialData ? 'Blog post updated!' : 'Blog post published!');
+      queryClient.invalidateQueries({ queryKey: queryKeys.blog.all });
+      onBack();
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to save blog post');
+    },
+  });
+
+  const isSubmitting = blogMutation.isPending;
+
   const onSubmit = async (data: BlogFormData) => {
     try {
-      setIsSubmitting(true);
       let imageUrl = featuredPreview;
 
       if (featuredFile) {
@@ -72,17 +93,9 @@ const AddBlog: React.FC<{
       const url = initialData ? `/api/blog/${initialData.id}` : '/api/blog';
       const method = initialData ? 'PATCH' : 'POST';
 
-      await fetcher(url, {
-        method,
-        body: JSON.stringify(payload),
-      });
-
-      toast.success(initialData ? 'Blog post updated!' : 'Blog post published!');
-      onBack();
+      blogMutation.mutate({ url, method, payload });
     } catch (err: any) {
       toast.error(err.message || 'Failed to save blog post');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 

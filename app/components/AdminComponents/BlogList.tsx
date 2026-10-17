@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Plus, Search, MoreVertical, Edit, Trash2, Eye } from 'lucide-react';
 import { useApi } from '@/hooks/useApi';
 import { toast } from 'react-toastify';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 import AdminDeleteModal from './AdminDeleteModal';
 
 interface BlogPost {
@@ -20,40 +22,40 @@ const BlogList: React.FC<{
   onEditBlog: (blog: any) => void;
 }> = ({ onAddBlog, onEditBlog }) => {
   const fetcher = useApi();
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [blogToDelete, setBlogToDelete] = useState<string | null>(null);
 
-  const fetchBlogs = useCallback(async () => {
-    try {
-      setLoading(true);
+  const { data: blogs = [], isLoading: loading, refetch: fetchBlogs } = useQuery({
+    queryKey: queryKeys.blog.list(),
+    queryFn: async () => {
       const res = await fetcher('/api/blog');
-      setBlogs(Array.isArray(res) ? res : res.data || []);
-    } catch (err) {
-      toast.error('Failed to load blog posts');
-    } finally {
-      setLoading(false);
-    }
-  }, [fetcher]);
+      return (Array.isArray(res) ? res : res.data || []) as BlogPost[];
+    },
+    staleTime: 60 * 1000,
+  });
 
-  useEffect(() => {
-    fetchBlogs();
-  }, [fetchBlogs]);
-
-  const handleDelete = async () => {
-    if (!blogToDelete) return;
-    try {
-      await fetcher(`/api/blog/${blogToDelete}`, { method: 'DELETE' });
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await fetcher(`/api/blog/${id}`, { method: 'DELETE' });
+    },
+    onSuccess: () => {
       toast.success('Blog post deleted');
-      fetchBlogs();
-    } catch (err) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.blog.all });
+    },
+    onError: () => {
       toast.error('Failed to delete blog post');
-    } finally {
+    },
+    onSettled: () => {
       setShowDeleteModal(false);
       setBlogToDelete(null);
-    }
+    },
+  });
+
+  const handleDelete = () => {
+    if (!blogToDelete) return;
+    deleteMutation.mutate(blogToDelete);
   };
 
   const filteredBlogs = blogs.filter(blog =>

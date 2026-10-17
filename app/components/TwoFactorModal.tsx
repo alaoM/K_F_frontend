@@ -8,6 +8,7 @@ import {
 import QRCode from 'qrcode';
 import { toast } from 'react-toastify';
 import { useApi } from '@/hooks/useApi';
+import { useMutation } from '@tanstack/react-query';
 import Image from 'next/image';
 import { Modal } from './Modal';
 
@@ -23,7 +24,6 @@ export const TwoFactorModal = ({ isOpen, onClose, onSuccess }: TwoFactorModalPro
     const [qrCodeUrl, setQrCodeUrl] = useState('');
     const [setupData, setSetupData] = useState<any>(null);
     const [verificationCode, setVerificationCode] = useState('');
-    const [loading, setLoading] = useState(false);
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
@@ -53,20 +53,14 @@ export const TwoFactorModal = ({ isOpen, onClose, onSuccess }: TwoFactorModalPro
         }
     };
 
-    const handleVerify = async () => {
-        if (verificationCode.length !== 6) {
-            return toast.error("Enter 6 digits");
-        }
-
-        setLoading(true);
-
-        try {
+    const verifyMutation = useMutation({
+        mutationFn: async (code: string) => {
             const res = await fetch('/api/auth/2FA/confirm', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ code: verificationCode }),
+                body: JSON.stringify({ code }),
             });
 
             const data = await res.json();
@@ -75,15 +69,25 @@ export const TwoFactorModal = ({ isOpen, onClose, onSuccess }: TwoFactorModalPro
                 throw new Error(data?.message || "Verification failed");
             }
 
+            return data;
+        },
+        onSuccess: () => {
             toast.success("2FA successfully enabled!");
             onSuccess();
-
-        } catch (e: any) {
+        },
+        onError: (e: any) => {
             console.error("2FA error:", e);
             toast.error(e?.message || "Invalid or expired code");
-        } finally {
-            setLoading(false);
+        },
+    });
+
+    const loading = verifyMutation.isPending;
+
+    const handleVerify = () => {
+        if (verificationCode.length !== 6) {
+            return toast.error("Enter 6 digits");
         }
+        verifyMutation.mutate(verificationCode);
     };
 
     return (

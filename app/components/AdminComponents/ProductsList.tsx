@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { MoreVertical, Edit, Trash2, Plus, Filter } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/hooks/useApi';
 import { useDebounce } from '@/hooks/debounceHook';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 import Image from 'next/image';
 import BulkUpload from './BulkUpload';
 import ConfirmModal from '../ConfirmModal';
@@ -97,59 +99,53 @@ const ProductList: React.FC<{
   
   const { user } = useAuth();
   const fetcher = useApi();
+  const queryClient = useQueryClient();
 
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 500);
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
   const [isBulkUploading, setIsBulkUploading] = useState(false);
-
- 
-  /* ---------------- FETCH PRODUCTS ---------------- */
-
-  const fetchProducts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const offset = (page - 1) * ITEMS_PER_PAGE;
-
-      const res = await fetcher(
-        `/api/products/seller-products?limit=${ITEMS_PER_PAGE}&offset=${offset}&search=${debouncedSearch}`
-      );
-
-      const data = res?.data;
-
-      const mapped = (data?.data || []).map(mapProduct);
-
-      setProducts(mapped);
-      setTotal(data?.total || 0);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to fetch products');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, debouncedSearch, fetcher]);
-
-  useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
-
   const [archiveConfirmId, setArchiveConfirmId] = useState<string | null>(null);
 
-  /* ---------------- DELETE ---------------- */
+  const offset = (page - 1) * ITEMS_PER_PAGE;
 
-  const handleDeleteProduct = async (id: string) => {
-    try {
+  /* ---------------- QUERY PRODUCTS ---------------- */
+  const { data: productData, isLoading: loading, refetch } = useQuery({
+    queryKey: queryKeys.products.seller({ limit: ITEMS_PER_PAGE, offset, search: debouncedSearch }),
+    queryFn: async () => {
+      const res = await fetcher(
+        `/api/products/seller-products?limit=${ITEMS_PER_PAGE}&offset=${offset}&search=${encodeURIComponent(debouncedSearch)}`
+      );
+      const data = res?.data;
+      return {
+        products: (data?.data || []).map(mapProduct),
+        total: (data?.total || 0) as number,
+      };
+    },
+    staleTime: 30 * 1000,
+  });
+
+  const products: Product[] = productData?.products || [];
+  const total: number = productData?.total || 0;
+
+  /* ---------------- DELETE MUTATION ---------------- */
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
       await fetcher(`/api/products/${id}`, { method: 'DELETE' });
-
+      return id;
+    },
+    onSuccess: () => {
       toast.success('Product archived');
+      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to archive product');
+    },
+  });
 
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-    } catch (err: any) {
-      toast.error(err.message);
-    }
+  const handleDeleteProduct = (id: string) => {
+    deleteMutation.mutate(id);
   };
 
   /* ---------------- UI ---------------- */
@@ -352,7 +348,10 @@ const ProductList: React.FC<{
       {isBulkUploading && (
         <BulkUpload 
           onClose={() => setIsBulkUploading(false)} 
-          onSuccess={fetchProducts}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+            refetch();
+          }}
         />
       )}
 

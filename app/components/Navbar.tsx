@@ -34,6 +34,10 @@ import { useCartStore } from '@/store/useCartStore';
 import { useAuth } from '@/context/AuthContext';
 import NotificationBell from './AdminComponents/NotificationBell';
 import CartDrawer from './marketplace/CartDrawer';
+import { useCategories } from '@/hooks/useCategories';
+import { useDebounce } from '@/hooks/useDebounce';
+import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 export interface CategoryItem {
   id: string;
@@ -250,8 +254,7 @@ export default function Navbar({
 
   // Live Instant Search State
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<ProductSearchResult[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
+  const debouncedSearchQuery = useDebounce(searchQuery.trim(), 300);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   // Cart Drawer State (Slide-in from right)
@@ -269,7 +272,13 @@ export default function Navbar({
     []
   );
 
-  const [categories, setCategories] = useState<CategoryItem[]>(initialCategories);
+  const { data: categoryData } = useCategories(initialCategories as any);
+  const categories: CategoryItem[] = useMemo(() => {
+    const list = (categoryData && categoryData.length > 0 ? categoryData : initialCategories) as CategoryItem[];
+    return (list || []).filter(
+      (c: any) => c.slug !== 'uncategorized' && c.name?.toLowerCase() !== 'uncategorized'
+    );
+  }, [categoryData, initialCategories]);
   const catMenuRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -287,66 +296,37 @@ export default function Navbar({
     return () => clearInterval(timer);
   }, [announcements.length]);
 
-  // Sync Categories from SSR prop or fallback to client fetch if empty
+  // Set mounted and initial hovered category
   useEffect(() => {
     setMounted(true);
-    if (initialCategories && initialCategories.length > 0) {
-      const filtered = initialCategories.filter(
-        (c: any) => c.slug !== 'uncategorized' && c.name?.toLowerCase() !== 'uncategorized'
-      );
-      setCategories(filtered);
-      setHoveredRootCat((prev) => prev || filtered[0]);
-      return;
+    if (categories.length > 0 && !hoveredRootCat) {
+      setHoveredRootCat(categories[0]);
     }
+  }, [categories, hoveredRootCat]);
 
-    let isSubscribed = true;
-    import('@/helpers/clientCategories').then(({ fetchClientCategories }) => {
-      fetchClientCategories().then((filtered) => {
-        if (!isSubscribed) return;
-        if (filtered && filtered.length > 0) {
-          setCategories(filtered);
-          setHoveredRootCat((prev) => prev || filtered[0]);
-        }
-      });
-    });
-
-    return () => {
-      isSubscribed = false;
-    };
-  }, [initialCategories]);
-
-  // Debounced Live Instant Search Handler
-  useEffect(() => {
-    if (!searchQuery.trim() || searchQuery.trim().length < 2) {
-      setSearchResults([]);
-      setIsSearching(false);
-      return;
-    }
-
-    const timer = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const res = await fetch(`/api/products?search=${encodeURIComponent(searchQuery.trim())}&limit=5`);
-        const json = await res.json();
-        if (json && Array.isArray(json.products)) {
-          setSearchResults(json.products.slice(0, 5));
-        } else if (Array.isArray(json)) {
-          setSearchResults(json.slice(0, 5));
-        } else if (json.data && Array.isArray(json.data)) {
-          setSearchResults(json.data.slice(0, 5));
-        } else {
-          setSearchResults([]);
-        }
-      } catch (err) {
-        console.error('Live search error:', err);
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
+  // Live Instant Search Query powered by TanStack Query
+  const { data: searchResultsData, isFetching: isSearching } = useQuery({
+    queryKey: queryKeys.products.list({ search: debouncedSearchQuery, limit: 5 }),
+    queryFn: async () => {
+      const res = await fetch(`/api/products?search=${encodeURIComponent(debouncedSearchQuery)}&limit=5`);
+      const json = await res.json();
+      if (json && Array.isArray(json.products)) {
+        return json.products.slice(0, 5) as ProductSearchResult[];
+      } else if (Array.isArray(json)) {
+        return json.slice(0, 5) as ProductSearchResult[];
+      } else if (json.data && Array.isArray(json.data)) {
+        return json.data.slice(0, 5) as ProductSearchResult[];
       }
-    }, 300);
+      return [] as ProductSearchResult[];
+    },
+    enabled: debouncedSearchQuery.length >= 2,
+    staleTime: 30 * 1000,
+  });
 
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
+  const searchResults: ProductSearchResult[] = useMemo(() => {
+    if (!debouncedSearchQuery || debouncedSearchQuery.length < 2) return [];
+    return searchResultsData || [];
+  }, [debouncedSearchQuery, searchResultsData]);
 
   // Close dropdowns on outside click
   useEffect(() => {

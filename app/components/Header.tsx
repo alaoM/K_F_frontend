@@ -8,6 +8,7 @@ import { HelpCircle, User, ShoppingCart, Menu, X, ChevronDown, LogOut, Search } 
 import { useCartStore } from '@/store/useCartStore';
 import { useAuth } from '@/context/AuthContext';
 import NotificationBell from './AdminComponents/NotificationBell';
+import { useCategories } from '@/hooks/useCategories';
 
 const TopNotificationBar = ({ user }: { user: any }) => (
   <div className="bg-[#f6c947] py-2 text-white text-[11px] font-bold uppercase tracking-widest text-center">
@@ -43,7 +44,8 @@ const Header = () => {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const { data: categoryData } = useCategories();
+  const categories = React.useMemo(() => categoryData || [], [categoryData]);
   const [searchQuery, setSearchQuery] = useState('');
 
   const cartItems = useCartStore((state) => state.items);
@@ -53,17 +55,6 @@ const Header = () => {
 
   useEffect(() => {
     setMounted(true);
-    let isSubscribed = true;
-    import('@/helpers/clientCategories').then(({ fetchClientCategories }) => {
-      fetchClientCategories().then((filtered) => {
-        if (isSubscribed && filtered) {
-          setCategories(filtered);
-        }
-      });
-    });
-    return () => {
-      isSubscribed = false;
-    };
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

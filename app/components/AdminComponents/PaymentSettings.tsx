@@ -1,9 +1,10 @@
 'use client'
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Save, Loader2, Trash2, Star } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { useApi } from '@/hooks/useApi'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import ConfirmModal from '../ConfirmModal'
 
 /* ================= TYPES ================= */
@@ -29,15 +30,9 @@ type WalletData = {
 /* ================= COMPONENT ================= */
 const PaymentSettings = () => {
   const fetcher = useApi()
+  const queryClient = useQueryClient()
 
-  const [banksList, setBanksList] = useState<Bank[]>([])
-  const [savedBanks, setSavedBanks] = useState<SavedBank[]>([])
-  const [wallet, setWallet] = useState<WalletData | null>(null)
-
-  const [loadingData, setLoadingData] = useState(true)
-  const [saving, setSaving] = useState(false)
   const [verifying, setVerifying] = useState(false)
-
   const [isAddBankOpen, setIsAddBankOpen] = useState(false)
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false)
 
@@ -93,29 +88,26 @@ const PaymentSettings = () => {
       }),
   }
 
-  /* ================= LOAD ================= */
-  const loadInitialData = useCallback(async () => {
-    setLoadingData(true)
-    try {
-      const [banks, userBanks, walletData] = await Promise.all([
-        api.getBanks(),
-        api.getSavedBanks(),
-        api.getWallet(),
-      ])
+  /* ================= QUERIES ================= */
+  const { data: banksList = [] } = useQuery({
+    queryKey: ['payments', 'banks'],
+    queryFn: () => api.getBanks(),
+    staleTime: 10 * 60 * 1000,
+  })
 
-      setBanksList(banks)
-      setSavedBanks(userBanks)
-      setWallet(walletData)
-    } catch (err: any) {
-      toast.error(err.message)
-    } finally {
-      setLoadingData(false)
-    }
-  }, [])
+  const { data: savedBanks = [], isLoading: loadingBanks } = useQuery({
+    queryKey: ['sellers', 'banks'],
+    queryFn: () => api.getSavedBanks(),
+    staleTime: 30 * 1000,
+  })
 
-  useEffect(() => {
-    loadInitialData()
-  }, [loadInitialData])
+  const { data: wallet = null, isLoading: loadingWallet } = useQuery({
+    queryKey: ['wallet', 'balance'],
+    queryFn: () => api.getWallet(),
+    staleTime: 30 * 1000,
+  })
+
+  const loadingData = loadingBanks || loadingWallet;
 
   /* ================= ACCOUNT RESOLVE ================= */
   useEffect(() => {
@@ -144,73 +136,85 @@ const PaymentSettings = () => {
     return () => clearTimeout(timeout)
   }, [newBank.accountNumber, newBank.bankCode])
 
-  /* ================= HANDLERS ================= */
-
-  const handleAddBank = async () => {
-    const selectedBank = banksList.find(
-      (b) => b.code === newBank.bankCode
-    )
-
-    if (!selectedBank) return toast.error('Select a bank')
-    if (!newBank.accountName) return toast.error('Invalid account')
-
-    setSaving(true)
-
-    try {
-      const created = await api.createBank({
-        bankName: selectedBank.name,
-        bankCode: newBank.bankCode,
-        accountNumber: newBank.accountNumber,
-        accountName: newBank.accountName,
-      })
-
-      setSavedBanks((prev) => [...prev, created])
+  /* ================= MUTATIONS ================= */
+  const addBankMutation = useMutation({
+    mutationFn: (payload: any) => api.createBank(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['sellers', 'banks'] })
       setIsAddBankOpen(false)
-
       setNewBank({
         bankCode: '',
         accountNumber: '',
         accountName: '',
       })
-
       toast.success('Bank linked')
-    } catch (err: any) {
-      toast.error(err.message)
-    } finally {
-      setSaving(false)
-    }
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to link bank')
+    },
+  })
+
+  const deleteBankMutation = useMutation({
+    mutationFn: (id: string) => api.deleteBank(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['sellers', 'banks'] })
+      toast.success('Bank details removed')
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to remove bank')
+    },
+  })
+
+  const setPrimaryMutation = useMutation({
+    mutationFn: (id: string) => api.setPrimary(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['sellers', 'banks'] })
+      toast.success('Primary updated')
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to update primary bank')
+    },
+  })
+
+  const withdrawMutation = useMutation({
+    mutationFn: (payload: { amount: number; bankAccountId: string }) => api.withdraw(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['wallet', 'balance'] })
+      toast.success('Withdrawal sent')
+      setWithdrawAmount('')
+      setIsWithdrawOpen(false)
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Withdrawal failed')
+    },
+  })
+
+  const saving = addBankMutation.isPending || withdrawMutation.isPending;
+
+  const handleAddBank = () => {
+    const selectedBank = banksList.find((b) => b.code === newBank.bankCode)
+    if (!selectedBank) return toast.error('Select a bank')
+    if (!newBank.accountName) return toast.error('Invalid account')
+
+    addBankMutation.mutate({
+      bankName: selectedBank.name,
+      bankCode: newBank.bankCode,
+      accountNumber: newBank.accountNumber,
+      accountName: newBank.accountName,
+    })
   }
 
   const [removeBankConfirmId, setRemoveBankConfirmId] = useState<string | null>(null);
 
-  const handleDeleteBank = async (id: string) => {
-    try {
-      await api.deleteBank(id)
-      setSavedBanks((prev) => prev.filter((b) => b.id !== id))
-      toast.success('Bank details removed')
-    } catch (err: any) {
-      toast.error(err.message)
-    }
+  const handleDeleteBank = (id: string) => {
+    deleteBankMutation.mutate(id)
   }
 
-  const handleSetPrimary = async (id: string) => {
-    try {
-      await api.setPrimary(id)
-
-      setSavedBanks((prev) =>
-        prev.map((b) => ({
-          ...b,
-          isPrimary: b.id === id,
-        }))
-      )
-
-      toast.success('Primary updated')
-    } catch (err: any) {
-      toast.error(err.message)
-    }
+  const handleSetPrimary = (id: string) => {
+    setPrimaryMutation.mutate(id)
   }
 
-  const handleWithdraw = async () => {
+  const handleWithdraw = () => {
     const amount = Number(withdrawAmount)
     const primary = savedBanks.find((b) => b.isPrimary)
 
@@ -223,23 +227,10 @@ const PaymentSettings = () => {
     if (amount > (wallet?.availableBalance ?? 0))
       return toast.error('Insufficient balance')
 
-    setSaving(true)
-
-    try {
-      await api.withdraw({
-        amount,
-        bankAccountId: primary.id,
-      })
-
-      toast.success('Withdrawal sent')
-      setWithdrawAmount('')
-      setIsWithdrawOpen(false)
-      loadInitialData()
-    } catch (err: any) {
-      toast.error(err.message)
-    } finally {
-      setSaving(false)
-    }
+    withdrawMutation.mutate({
+      amount,
+      bankAccountId: primary.id,
+    })
   }
 
   /* ================= UI ================= */

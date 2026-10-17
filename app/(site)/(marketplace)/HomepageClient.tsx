@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { LayoutGrid, LayoutList, Truck, RefreshCw, Headphones, ShieldCheck } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import QuickViewModal from '@/app/components/marketplace/QuickViewModal'
@@ -12,6 +12,9 @@ import ProductCard from '@/app/components/marketplace/ProductCard'
 import OfferMarquee from '@/app/components/marketplace/OfferMarquee'
 import BlogSection from '@/app/components/marketplace/BlogSection'
 import FollowUs from '@/app/components/marketplace/FollowUs'
+import { useQuery } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
+import { useCategories } from '@/hooks/useCategories'
 
 interface ApiProduct {
     id: string
@@ -55,36 +58,32 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
     const [quickView, setQuickView] = useState<any>(null)
     const [activeTab, setActiveTab] = useState('All')
 
-    const [products, setProducts] = useState<ApiProduct[]>([])
-    const categories = React.useMemo(() => {
-        return initialCategories.filter(
+    // Categories query
+    const { data: categoryData } = useCategories(initialCategories as any)
+    const categories = useMemo(() => {
+        const list = (categoryData && categoryData.length > 0 ? categoryData : initialCategories) as any[]
+        return list.filter(
             (c: any) => c.slug !== 'uncategorized' && c.name?.toLowerCase() !== 'uncategorized'
         )
-    }, [initialCategories])
-    const [loading, setLoading] = useState(true)
+    }, [categoryData, initialCategories])
 
-    const fetchProducts = useCallback(async () => {
-        setLoading(true)
-        try {
+    // Products query with TanStack Query
+    const { data: rawProducts, isLoading: loading } = useQuery({
+        queryKey: queryKeys.products.list({ limit: 10, category: activeTab !== 'All' ? activeTab : undefined }),
+        queryFn: async () => {
             const params = new URLSearchParams()
             params.append('limit', '10')
             if (activeTab !== 'All') {
                 params.append('category', activeTab)
             }
-
             const res = await fetch(`/api/marketplace?${params.toString()}`)
             const data = await res.json()
-            setProducts(Array.isArray(data) ? data : data.products || [])
-        } catch (err) {
-            setProducts([])
-        } finally {
-            setLoading(false)
-        }
-    }, [activeTab])
+            return Array.isArray(data) ? data : data.products || []
+        },
+        staleTime: 60 * 1000,
+    })
 
-    useEffect(() => {
-        fetchProducts()
-    }, [fetchProducts])
+    const products: ApiProduct[] = useMemo(() => (Array.isArray(rawProducts) ? rawProducts : []), [rawProducts])
 
     return (
         <div className="bg-white min-h-screen">

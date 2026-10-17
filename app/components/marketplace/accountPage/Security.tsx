@@ -6,10 +6,12 @@ import React, { useState } from 'react'
 import { toast } from 'react-toastify';
 import { TwoFactorModal } from '../../TwoFactorModal';
 import ConfirmModal from '../../ConfirmModal';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 const Security = () => {
     const {user, logout} = useAuth();
-    const [loading, setLoading] = useState(false);
+    const queryClient = useQueryClient();
      
     const [pwd, setPwd] = useState({ currentPassword: '', newPassword: '', confirm: '' });
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -20,28 +22,56 @@ const Security = () => {
     const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
     const [is2FAEnabled, setIs2FAEnabled] = useState(user?.isTwoFactorEnabled);
 
-    /* ---------------- Password Change ---------------- */
-    const handleChangePassword = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (pwd.newPassword !== pwd.confirm) return toast.error("New passwords do not match");
-
-        setLoading(true);
-        try {
-            await fetcher('/api/users/change-password', {
+    /* ---------------- Password Change Mutation ---------------- */
+    const changePasswordMutation = useMutation({
+        mutationFn: async (payload: { currentPassword: string; newPassword: string }) => {
+            return await fetcher('/api/users/change-password', {
                 method: 'PATCH',
-                body: JSON.stringify({ currentPassword: pwd.currentPassword, newPassword: pwd.newPassword })
+                body: JSON.stringify(payload)
             });
-
+        },
+        onSuccess: () => {
             toast.success("Password changed");
             setPwd({ currentPassword: '', newPassword: '', confirm: '' });
             logout();
-        } catch (e: any) { toast.error(e.message); }
-        finally { setLoading(false); }
+        },
+        onError: (e: any) => {
+            toast.error(e.message || "Failed to change password");
+        },
+    });
+
+    const loading = changePasswordMutation.isPending;
+
+    const handleChangePassword = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (pwd.newPassword !== pwd.confirm) return toast.error("New passwords do not match");
+
+        changePasswordMutation.mutate({
+            currentPassword: pwd.currentPassword,
+            newPassword: pwd.newPassword
+        });
     };
 
     const [showDisable2FAConfirm, setShowDisable2FAConfirm] = useState(false);
 
-    /* ---------------- Toggle 2FA ---------------- */
+    /* ---------------- Toggle 2FA Mutation ---------------- */
+    const disable2FAMutation = useMutation({
+        mutationFn: async () => {
+            return await fetcher('/api/users/profile', {
+                method: 'PATCH',
+                body: JSON.stringify({ isTwoFactorEnabled: false })
+            });
+        },
+        onSuccess: () => {
+            setIs2FAEnabled(false);
+            toast.warn("2FA Disabled");
+            queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
+        },
+        onError: () => {
+            toast.error("Failed to disable 2FA");
+        },
+    });
+
     const handleToggle2FA = async () => {
         if (!is2FAEnabled) {
             setIs2FAModalOpen(true);
@@ -50,15 +80,8 @@ const Security = () => {
         }
     };
 
-    const confirmDisable2FA = async () => {
-        try {
-            await fetcher('/api/users/profile', {
-                method: 'PATCH',
-                body: JSON.stringify({ isTwoFactorEnabled: false })
-            });
-            setIs2FAEnabled(false);
-            toast.warn("2FA Disabled");
-        } catch { toast.error("Failed to disable 2FA"); }
+    const confirmDisable2FA = () => {
+        disable2FAMutation.mutate();
     };
 
     return (

@@ -7,6 +7,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Store, Star, MapPin, ArrowRight, ShieldCheck, Search } from 'lucide-react';
 import { useApi } from '@/hooks/useApi';
+import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface Shop {
   id: string;
@@ -23,23 +25,18 @@ interface Shop {
 
 const ShopsClient = () => {
   const fetcher = useApi();
-  const [shops, setShops] = useState<Shop[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    const fetchShops = async () => {
-      try {
-        const res = await fetcher('/api/sellers');
-        setShops(res.data || []);
-      } catch (err) {
-        console.error('Failed to load shops', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchShops();
-  }, [fetcher]);
+  const { data: shopsData, isLoading: loading } = useQuery({
+    queryKey: queryKeys.shops.all,
+    queryFn: async () => {
+      const res = await fetcher('/api/sellers');
+      return (res.data || []) as Shop[];
+    },
+    staleTime: 60 * 1000,
+  });
+
+  const shops = shopsData || [];
 
   const filteredShops = shops.filter(shop =>
     shop.businessName.toLowerCase().includes(search.toLowerCase())

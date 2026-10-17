@@ -12,6 +12,8 @@ import { toast } from 'react-toastify';
 import { formatCurrency } from '@/helpers/functions';
 import { getStatusColor } from '@/app/(dashboards)/dashboard/admin/disputes/page';
 import { ApiDispute, ApiMessage } from '@/app/(site)/(marketplace)/disputes/page';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 import ConfirmModal from '../ConfirmModal';
 
 interface Props {
@@ -60,8 +62,6 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved }) => {
   const [messages, setMessages] = useState<ApiMessage[]>(dispute.messages || []);
   const [newMessage, setNewMessage] = useState('');
   const [attachments, setAttachments] = useState<AttachmentPreview[]>([]);
-  const [sending, setSending] = useState(false);
-  const [resolving, setResolving] = useState(false);
 
   const [preview, setPreview] = useState<{
     url: string;
@@ -138,7 +138,69 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved }) => {
     });
   };
 
-  const handleSendMessage = async () => {
+  const queryClient = useQueryClient();
+
+  const messageMutation = useMutation({
+    mutationFn: async ({ message, attachments }: { message: string; attachments: string[] }) => {
+      return await fetcher(`/api/disputes/${dispute.id}/message`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message,
+          attachments,
+        }),
+      });
+    },
+    onSuccess: (_, variables) => {
+      const newMsg: ApiMessage = {
+        id: crypto.randomUUID(),
+        message: variables.message,
+        attachments: variables.attachments,
+        createdAt: new Date().toISOString(),
+        sender: {
+          id: 'admin',
+          fullName: 'Platform Admin',
+          role: 'admin'
+        }
+      };
+      setMessages(prev => [...prev, newMsg]);
+      setNewMessage('');
+      attachments.forEach(a => URL.revokeObjectURL(a.previewUrl));
+      setAttachments([]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.disputes.all });
+    },
+    onError: () => {
+      toast.error('Failed to dispatch message');
+    },
+  });
+
+  const resolveMutation = useMutation({
+    mutationFn: async (action: 'release' | 'refund') => {
+      return await fetcher(`/api/disputes/${dispute.id}/resolve`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          note: `Resolved via admin dashboard — ${action}`,
+        }),
+      });
+    },
+    onSuccess: (_, action) => {
+      toast.success(action === 'release' ? 'Funds released to seller account' : 'Refund processed for buyer');
+      queryClient.invalidateQueries({ queryKey: queryKeys.disputes.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      onResolved?.();
+      onBack();
+    },
+    onError: () => {
+      toast.error('Dispute resolution failed');
+    },
+  });
+
+  const sending = messageMutation.isPending;
+  const resolving = resolveMutation.isPending;
+
+  const handleSendMessage = () => {
     if (!newMessage.trim() && attachments.length === 0) return;
 
     const stillUploading = attachments.some(a => a.uploading);
@@ -153,65 +215,20 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved }) => {
       return;
     }
 
-    setSending(true);
-    try {
-      const uploadedUrls = attachments
-        .map(a => a.uploadedUrl)
-        .filter(Boolean) as string[];
+    const uploadedUrls = attachments
+      .map(a => a.uploadedUrl)
+      .filter(Boolean) as string[];
 
-      await fetcher(`/api/disputes/${dispute.id}/message`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: newMessage,
-          attachments: uploadedUrls,
-        }),
-      });
-
-      const newMsg: ApiMessage = {
-        id: crypto.randomUUID(),
-        message: newMessage,
-        attachments: uploadedUrls,
-        createdAt: new Date().toISOString(),
-        sender: {
-          id: 'admin',
-          fullName: 'Platform Admin',
-          role: 'admin'
-        }
-      };
-      setMessages(prev => [...prev, newMsg]);
-
-      setNewMessage('');
-      attachments.forEach(a => URL.revokeObjectURL(a.previewUrl));
-      setAttachments([]);
-    } catch {
-      toast.error('Failed to dispatch message');
-    } finally {
-      setSending(false);
-    }
+    messageMutation.mutate({
+      message: newMessage,
+      attachments: uploadedUrls,
+    });
   };
 
   const [resolveActionConfirm, setResolveActionConfirm] = useState<'release' | 'refund' | null>(null);
 
-  const handleResolve = async (action: 'release' | 'refund') => {
-    setResolving(true);
-    try {
-      await fetcher(`/api/disputes/${dispute.id}/resolve`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action,
-          note: `Resolved via admin dashboard — ${action}`,
-        }),
-      });
-      toast.success(action === 'release' ? 'Funds released to seller account' : 'Refund processed for buyer');
-      onResolved?.();
-      onBack();
-    } catch {
-      toast.error('Dispute resolution failed');
-    } finally {
-      setResolving(false);
-    }
+  const handleResolve = (action: 'release' | 'refund') => {
+    resolveMutation.mutate(action);
   };
 
   const getSenderLabel = (msg: ApiMessage) => {

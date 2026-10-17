@@ -6,6 +6,8 @@ import { Store, Camera, Layout, CheckCircle, ArrowRight, Loader2, Globe } from '
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/hooks/useApi';
 import { toast } from 'react-toastify';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 import Image from 'next/image';
 
 interface StoreSetupForm {
@@ -24,8 +26,8 @@ interface StoreSetupForm {
 const StoreSetupWizard = () => {
   const { user, refreshUserData } = useAuth();
   const fetcher = useApi();
+  const queryClient = useQueryClient();
   const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<StoreSetupForm>();
@@ -54,21 +56,29 @@ const StoreSetupWizard = () => {
     }
   };
 
-  const onSubmit = async (data: StoreSetupForm) => {
-    setLoading(true);
-    try {
-      await fetcher('/api/sellers/store', {
+  const storeSetupMutation = useMutation({
+    mutationFn: async (data: StoreSetupForm) => {
+      return await fetcher('/api/sellers/store', {
         method: 'POST',
         body: JSON.stringify(data)
       });
+    },
+    onSuccess: () => {
       toast.success('Your brand is now live!');
+      queryClient.invalidateQueries({ queryKey: queryKeys.shops.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
       refreshUserData();
       setStep(3); // Success step
-    } catch (err: any) {
+    },
+    onError: (err: any) => {
       toast.error(err.message || 'Failed to setup store');
-    } finally {
-      setLoading(false);
-    }
+    },
+  });
+
+  const loading = storeSetupMutation.isPending;
+
+  const onSubmit = (data: StoreSetupForm) => {
+    storeSetupMutation.mutate(data);
   };
 
   return (

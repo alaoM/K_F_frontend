@@ -8,40 +8,44 @@ import {
 import Security from '@/app/components/AdminComponents/Security';
 import GeneralSettings from '@/app/components/AdminComponents/GeneralSettings';
 import Link from 'next/link';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 const Settings: React.FC = () => {
+  const queryClient = useQueryClient();
   const [activeSubTab, setActiveSubTab] = useState('general');
-  const [settings, setSettings] = useState({ 
-    emailNotificationsEnabled: true, 
-    pushNotificationsEnabled: true 
+
+  const { data: rawSettings } = useQuery({
+    queryKey: queryKeys.settings.notifications(),
+    queryFn: async () => {
+      const res = await fetch('/api/notifications/settings');
+      return await res.json();
+    },
+    staleTime: 60 * 1000,
   });
 
-  useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const res = await fetch('/api/notifications/settings');
-        const data = await res.json();
-        if (data) setSettings(data);
-      } catch (err) {
-        console.error('Failed to load settings', err);
-      }
-    };
-    fetchSettings();
-  }, []);
+  const settings = rawSettings || {
+    emailNotificationsEnabled: true,
+    pushNotificationsEnabled: true,
+  };
 
-  const toggleSetting = async (key: 'emailNotificationsEnabled' | 'pushNotificationsEnabled') => {
-    const newVal = !settings[key];
-    setSettings(prev => ({ ...prev, [key]: newVal }));
-
-    try {
-      await fetch('/api/notifications/settings', {
+  const toggleMutation = useMutation({
+    mutationFn: async ({ key, newVal }: { key: string; newVal: boolean }) => {
+      const res = await fetch('/api/notifications/settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [key]: newVal }),
       });
-    } catch (err) {
-      console.error('Failed to update settings', err);
-    }
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.settings.notifications() });
+    },
+  });
+
+  const toggleSetting = (key: 'emailNotificationsEnabled' | 'pushNotificationsEnabled') => {
+    const newVal = !settings[key];
+    toggleMutation.mutate({ key, newVal });
   };
 
   const renderGeneral = () => (

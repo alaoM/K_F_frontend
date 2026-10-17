@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { useApi } from '@/hooks/useApi'
 import { toast } from 'react-toastify'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
 
 type Props = {
   orderId: string | null
@@ -18,8 +20,7 @@ export default function DisputeModal({
   onSuccess,
 }: Props) {
   const fetcher = useApi()
-
-  const [loading, setLoading] = useState(false)
+  const queryClient = useQueryClient()
 
   const [form, setForm] = useState({
     reason: '',
@@ -32,35 +33,38 @@ export default function DisputeModal({
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
-  const handleSubmit = async () => {
-  if (!form.reason || !form.message) {
-    toast.error("Reason and message are required")
-    return
-  }
+  const disputeMutation = useMutation({
+    mutationFn: async () => {
+      return fetcher(`/api/orders/${orderId}/dispute`, {
+        method: 'POST',
+        body: JSON.stringify(form),
+      })
+    },
+    onSuccess: (resp: any) => {
+      if (resp?.success) {
+        toast.success(resp.message || "Dispute submitted successfully")
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all })
+        queryClient.invalidateQueries({ queryKey: queryKeys.disputes.all })
+        onClose()
+        onSuccess?.()
+      } else {
+        toast.error(resp?.message || "Something went wrong")
+      }
+    },
+    onError: (err: any) => {
+      toast.error(err?.message || "Failed to submit dispute")
+    },
+  })
 
-  setLoading(true)
+  const loading = disputeMutation.isPending
 
-  try {
-    const resp = await fetcher(`/api/orders/${orderId}/dispute`, {
-      method: 'POST',
-      body: JSON.stringify(form),
-    })
-
-    
-    if (resp?.success) {
-      toast.success(resp.message || "Dispute submitted successfully")
-      onClose()
-      onSuccess?.()
-    } else {
-      toast.error(resp?.message || "Something went wrong")
+  const handleSubmit = () => {
+    if (!form.reason || !form.message) {
+      toast.error("Reason and message are required")
+      return
     }
-
-  } catch (err: any) {
-    toast.error(err?.message || "Failed to submit dispute")
-  } finally {
-    setLoading(false)
+    disputeMutation.mutate()
   }
-}
 
   if (!isOpen) return null
 

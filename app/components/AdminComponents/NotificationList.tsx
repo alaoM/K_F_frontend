@@ -1,8 +1,11 @@
-"use client";
-import React, { useState, useEffect } from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import { Bell, Check, Clock, Trash2, Filter, Search, Inbox, AlertCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface Notification {
   id: string;
@@ -15,38 +18,38 @@ interface Notification {
 }
 
 const NotificationList: React.FC = () => {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
-  const fetchNotifications = async () => {
-    setLoading(true);
-    try {
+  const { data: notifications = [], isLoading: loading, refetch: fetchNotifications } = useQuery({
+    queryKey: queryKeys.notifications.all,
+    queryFn: async () => {
       const res = await fetch('/api/notifications');
       const data = await res.json();
-      if (Array.isArray(data)) {
-        setNotifications(data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch notifications', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+      return (Array.isArray(data) ? data : []) as Notification[];
+    },
+    staleTime: 30 * 1000,
+  });
 
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
-
-  const markAsRead = async (id: string) => {
-    try {
+  const markAsReadMutation = useMutation({
+    mutationFn: async (id: string) => {
       await fetch(`/api/notifications/${id}/read`, { method: 'PATCH' });
-      setNotifications(prev => 
-        prev.map(n => n.id === id ? { ...n, isRead: true } : n)
+      return id;
+    },
+    onSuccess: (id) => {
+      queryClient.setQueryData(queryKeys.notifications.all, (old: Notification[] | undefined) =>
+        (old || []).map(n => n.id === id ? { ...n, isRead: true } : n)
       );
-    } catch (err) {
-      console.error('Failed to mark as read', err);
-    }
+      queryClient.setQueryData(queryKeys.notifications.unreadCount(), (old: number | undefined) =>
+        Math.max(0, (old || 1) - 1)
+      );
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.unreadCount() });
+    },
+  });
+
+  const markAsRead = (id: string) => {
+    markAsReadMutation.mutate(id);
   };
 
   const filteredNotifications = notifications.filter(n => 
@@ -92,7 +95,7 @@ const NotificationList: React.FC = () => {
                <p className="text-gray-500 text-xs mt-1">You have no {filter === 'unread' ? 'unread' : ''} notifications at the moment.</p>
             </div>
             <button 
-              onClick={fetchNotifications}
+              onClick={() => fetchNotifications()}
               className="px-6 py-2.5 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] rounded-none text-xs font-black uppercase tracking-wider transition-all shadow-sm"
             >
               Refresh Logs

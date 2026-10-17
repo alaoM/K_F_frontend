@@ -8,6 +8,8 @@ import { formatCurrency } from '@/helpers/functions'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'react-toastify'
 import { Loader2 } from 'lucide-react' 
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
 import PaymentVerificationModal from './PaymentVerification'
 
 export type PaymentMethod = 'paystack' | 'flutterwave'
@@ -40,9 +42,9 @@ export default function CheckoutPage() {
   const { user, isLoading: isAuthLoading } = useAuth()
   const reference = searchParams.get('reference')
 
+  const queryClient = useQueryClient()
   const [note, setNote] = useState('')
   const [shippingAddress, setShippingAddress] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null)
 
   // Gateway selection state
@@ -63,37 +65,18 @@ export default function CheckoutPage() {
     }
   }, [user])
 
-  if (isAuthLoading || !user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="animate-spin text-[#111111]" size={40} />
-      </div>
-    )
-  }
+  const placeOrderMutation = useMutation({
+    mutationFn: async () => {
+      const payload = {
+        items: items.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity,
+        })),
+        shippingAddress,
+        noteToSeller: note,
+        paymentMethod,
+      }
 
-  const handlePlaceOrder = async () => {
-    if (!shippingAddress.trim()) {
-      toast.error('Shipping address is required')
-      return
-    }
-    if (items.length === 0) {
-      toast.error('Your cart is empty')
-      return
-    }
-
-    setIsSubmitting(true)
-
-    const payload = {
-      items: items.map((item) => ({
-        productId: item.id,
-        quantity: item.quantity,
-      })),
-      shippingAddress,
-      noteToSeller: note,
-      paymentMethod,
-    }
-
-    try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -101,10 +84,12 @@ export default function CheckoutPage() {
       })
 
       const data = await res.json()
-
       if (!res.ok) throw new Error(data.message || 'Something went wrong')
       if (!data.order?.id) throw new Error('Invalid order response')
-
+      return data
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all })
       setPlacedOrderId(data.order.id)
 
       if (!data.authorization_url) {
@@ -114,16 +99,35 @@ export default function CheckoutPage() {
         return
       }
 
-      if (paymentMethod === 'flutterwave') {
-        window.location.href = data.authorization_url
-      } else {
-        window.location.href = data.authorization_url
-      }
-    } catch (err: any) {
+      window.location.href = data.authorization_url
+    },
+    onError: (err: any) => {
       console.error(err)
       toast.error(err.message || 'Failed to place order')
-      setIsSubmitting(false)
+    },
+  })
+
+  const isSubmitting = placeOrderMutation.isPending
+
+  if (isAuthLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Loader2 className="animate-spin text-[#111111]" size={40} />
+      </div>
+    )
+  }
+
+  const handlePlaceOrder = () => {
+    if (!shippingAddress.trim()) {
+      toast.error('Shipping address is required')
+      return
     }
+    if (items.length === 0) {
+      toast.error('Your cart is empty')
+      return
+    }
+
+    placeOrderMutation.mutate()
   }
 
   return (

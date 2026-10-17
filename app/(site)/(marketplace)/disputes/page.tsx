@@ -8,6 +8,8 @@ import DisputeDetails from '@/app/components/AdminComponents/DisputeDetails'
 import { useApi } from '@/hooks/useApi'
 import { toast } from 'react-toastify'
 import { formatCurrency } from '@/helpers/functions'
+import { useQuery } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/queryKeys'
 // API shape
 export interface ApiDispute {
     id: string
@@ -78,24 +80,17 @@ export const getStatusColor = (status: string) => STATUS_STYLE[status] ?? 'bg-gr
 
 const DisputeCenter = () => {
     const fetcher = useApi()
-    const [disputes, setDisputes] = useState<ApiDispute[]>([])
     const [selectedDispute, setSelectedDispute] = useState<ApiDispute | null>(null)
-    const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
 
-    const loadDisputes = useCallback(async () => {
-        setLoading(true)
-        try {
+    const { data: disputes = [], isLoading: loading, refetch: loadDisputes } = useQuery({
+        queryKey: queryKeys.disputes.list(),
+        queryFn: async () => {
             const res = await fetcher('/api/admin/disputes')
-            setDisputes(res.data || [])
-        } catch (e: any) {
-            toast.error(e.message || 'Failed to load disputes')
-        } finally {
-            setLoading(false)
-        }
-    }, [fetcher])
-
-    useEffect(() => { loadDisputes() }, [loadDisputes])
+            return (res.data || []) as ApiDispute[]
+        },
+        staleTime: 30 * 1000,
+    })
 
     const filtered = disputes.filter(d =>
         d.id.toLowerCase().includes(search.toLowerCase()) ||

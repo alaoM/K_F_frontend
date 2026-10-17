@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Star, MessageSquare, User, Clock, Send } from 'lucide-react';
 import { useApi } from '@/hooks/useApi';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'react-toastify';
 import { formatDistanceToNow } from 'date-fns';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface Review {
   id: string;
@@ -33,60 +35,58 @@ const ReviewsSection: React.FC<ReviewsSectionProps> = ({
 }) => {
   const fetcher = useApi();
   const { user } = useAuth();
-  
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
   
   // Form state
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
 
-  const fetchReviews = async () => {
-    try {
+  const { data: reviewsData, isLoading: loading } = useQuery({
+    queryKey: queryKeys.products.reviews(productId),
+    queryFn: async () => {
       const res = await fetcher(`/api/reviews/${productId}`);
-      if (res.success) {
-        setReviews(res.data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch reviews', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+      return (res.success && Array.isArray(res.data) ? res.data : []) as Review[];
+    },
+    enabled: Boolean(productId),
+    staleTime: 60 * 1000,
+  });
 
-  useEffect(() => {
-    fetchReviews();
-  }, [productId]);
+  const reviews = reviewsData || [];
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!comment.trim()) return;
-
-    setIsSubmitting(true);
-    try {
-      const res = await fetcher(`/api/reviews/${productId}`, {
+  const submitReviewMutation = useMutation({
+    mutationFn: async (payload: { rating: number; comment: string; isAnonymous: boolean }) => {
+      return fetcher(`/api/reviews/${productId}`, {
         method: 'POST',
-        body: JSON.stringify({
-          rating,
-          comment,
-          isAnonymous: isAnonymous || !user
-        })
+        body: JSON.stringify(payload),
       });
-
+    },
+    onSuccess: (res) => {
       if (res.success) {
         toast.success('Review submitted successfully!');
         setComment('');
         setRating(5);
-        fetchReviews();
+        queryClient.invalidateQueries({ queryKey: queryKeys.products.reviews(productId) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.products.detail(productId) });
         if (onReviewAdded) onReviewAdded();
       }
-    } catch (err: any) {
+    },
+    onError: (err: any) => {
       toast.error(err.message || 'Failed to submit review');
-    } finally {
-      setIsSubmitting(false);
-    }
+    },
+  });
+
+  const isSubmitting = submitReviewMutation.isPending;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comment.trim()) return;
+
+    submitReviewMutation.mutate({
+      rating,
+      comment,
+      isAnonymous: isAnonymous || !user,
+    });
   };
 
   return (
