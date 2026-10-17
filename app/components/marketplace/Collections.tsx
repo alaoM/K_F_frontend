@@ -36,24 +36,19 @@ const Collections = () => {
     const [quickView, setQuickView] = useState<any>(null)
     const [cartOpen, setCartOpen] = useState(false)
 
-    // Fetch categories list from API
+    // Fetch categories list from cached client helper
     useEffect(() => {
-        const fetchCategories = async () => {
-            try {
-                const res = await fetch('/api/categories')
-                const json = await res.json()
-                if (json.success && Array.isArray(json.data)) {
-                    setCategories(
-                        json.data.filter(
-                            (c: any) => c.slug !== 'uncategorized' && c.name?.toLowerCase() !== 'uncategorized'
-                        )
-                    )
+        let isSubscribed = true
+        import('@/helpers/clientCategories').then(({ fetchClientCategories }) => {
+            fetchClientCategories().then((filtered) => {
+                if (isSubscribed && filtered) {
+                    setCategories(filtered)
                 }
-            } catch (err) {
-                console.error('Failed to fetch categories', err)
-            }
+            })
+        })
+        return () => {
+            isSubscribed = false
         }
-        fetchCategories()
     }, [])
 
     // Fetch products based on category and search params from navbar

@@ -49,7 +49,7 @@ const INITIAL_DATA: SellerFormData = {
 };
 
 export default function SellerOnboardingPage() {
-  const { completeOnboarding, user, refreshToken } = useAuth();
+  const { completeOnboarding, user, isLoading, refreshToken } = useAuth();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<SellerFormData>(INITIAL_DATA);
@@ -60,6 +60,40 @@ export default function SellerOnboardingPage() {
   const [uploadingBanner, setUploadingBanner] = useState(false);
 
   const TOTAL_STEPS = 3;
+
+  // --- AUTH & ROLE PROTECTION ---
+  React.useEffect(() => {
+    if (isLoading) return;
+
+    if (!user) {
+      toast.info("Please sign up or log in to create your seller store.");
+      router.replace("/signup?intent=seller");
+      return;
+    }
+
+    if (user.role === "seller") {
+      toast.info("You already have an active seller account!");
+      router.replace("/dashboard/seller");
+      return;
+    }
+
+    // Pre-populate fields from existing user profile if available
+    setFormData((prev) => ({
+      ...prev,
+      businessEmail: prev.businessEmail || user.email || "",
+      businessPhoneNumber: prev.businessPhoneNumber || (user.phoneNumber ? String(user.phoneNumber) : ""),
+      businessAddress: prev.businessAddress || user.address || "",
+    }));
+  }, [user, isLoading, router]);
+
+  const normalizePhone = (phone: string) => {
+    if (!phone) return "";
+    const clean = phone.trim();
+    if (clean.startsWith("0")) {
+      return "+234" + clean.slice(1);
+    }
+    return clean;
+  };
 
   // --- HANDLERS ---
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'logo' | 'primaryImage') => {
@@ -79,14 +113,14 @@ export default function SellerOnboardingPage() {
       });
 
       const result = await res.json();
-      if (result.url) {
+      if (res.ok && result.url) {
         setFormData(prev => ({ ...prev, [type]: result.url }));
         toast.success(`${type === 'logo' ? 'Logo' : 'Banner'} uploaded successfully`);
       } else {
-        throw new Error("Upload failed");
+        throw new Error(result.message || "Upload failed");
       }
-    } catch (err) {
-      toast.error("Image upload failed. Please try again.");
+    } catch (err: any) {
+      toast.error(err.message || "Image upload failed. Please try again.");
     } finally {
       if (type === 'logo') setUploadingLogo(false);
       else setUploadingBanner(false);
@@ -99,6 +133,41 @@ export default function SellerOnboardingPage() {
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (step === 1) {
+      if (!formData.businessName.trim()) {
+        toast.warning("Please enter your business name");
+        return;
+      }
+      if (!formData.businessEmail.trim()) {
+        toast.warning("Please enter your business email");
+        return;
+      }
+      if (!formData.businessPhoneNumber.trim()) {
+        toast.warning("Please enter your business phone number");
+        return;
+      }
+    }
+
+    if (step === 2) {
+      if (!formData.businessAddress.trim()) {
+        toast.warning("Please enter your business street address");
+        return;
+      }
+      if (!formData.businessCity.trim()) {
+        toast.warning("Please enter your city");
+        return;
+      }
+      if (!formData.businessState.trim()) {
+        toast.warning("Please enter your state");
+        return;
+      }
+      if (!formData.businessPostalCode.trim()) {
+        toast.warning("Please enter your postal/zip code");
+        return;
+      }
+    }
+
     if (step < TOTAL_STEPS) setStep((s) => s + 1);
   };
 
@@ -108,6 +177,12 @@ export default function SellerOnboardingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (formData.bio && formData.bio.trim().length > 0 && formData.bio.trim().length < 10) {
+      toast.warning("Bio must be at least 10 characters if provided");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -115,9 +190,9 @@ export default function SellerOnboardingPage() {
       // If the user is already onboarded (e.g. as a buyer), we skip this step
       if (user && !user.isOnboarded) {
         const onboardingPayload = {
-          address: formData.businessAddress,
-          location: `${formData.businessCity}, ${formData.businessState} ${formData.businessPostalCode}`,
-          phoneNumber: formData.businessPhoneNumber,
+          address: formData.businessAddress.trim(),
+          location: `${formData.businessCity.trim()}, ${formData.businessState.trim()} ${formData.businessPostalCode.trim()}`,
+          phoneNumber: normalizePhone(formData.businessPhoneNumber),
           role: "seller" as UserRole,
         };
 
@@ -129,24 +204,38 @@ export default function SellerOnboardingPage() {
       }
 
       // 2️⃣ Create seller profile (Business level)
-      // Note: This endpoint also updates the user role to SELLER in the backend
+      // Note: This endpoint also updates the user role to SELLER
+      const sellerPayload: Record<string, any> = {
+        businessName: formData.businessName.trim(),
+        businessPhoneNumber: normalizePhone(formData.businessPhoneNumber),
+        businessAddress: formData.businessAddress.trim(),
+        businessCity: formData.businessCity.trim(),
+        businessState: formData.businessState.trim(),
+        businessPostalCode: formData.businessPostalCode.trim(),
+      };
+
+      if (formData.businessEmail?.trim()) {
+        sellerPayload.businessEmail = formData.businessEmail.trim();
+      }
+
+      if (formData.bio?.trim()) {
+        sellerPayload.bio = formData.bio.trim();
+      }
+
+      if (formData.logo) {
+        sellerPayload.logo = formData.logo;
+      }
+
+      if (formData.primaryImage) {
+        sellerPayload.banner = formData.primaryImage;
+      }
+
       const res = await fetch("/api/sellers/store", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          businessName: formData.businessName,
-          businessEmail: formData.businessEmail,
-          businessPhoneNumber: formData.businessPhoneNumber,
-          businessAddress: formData.businessAddress,
-          businessCity: formData.businessCity,
-          businessState: formData.businessState,
-          businessPostalCode: formData.businessPostalCode,
-          bio: formData.bio,
-          logo: formData.logo,
-          banner: formData.primaryImage,
-        }),
+        body: JSON.stringify(sellerPayload),
       });
 
       const data = await res.json();
@@ -179,6 +268,18 @@ export default function SellerOnboardingPage() {
     }
   };
 
+  // Loading or redirecting state
+  if (isLoading || !user) {
+    return (
+      <div className="min-h-[50vh] flex flex-col items-center justify-center p-8 space-y-4">
+        <Loader2 className="animate-spin text-[#111111]" size={32} />
+        <p className="text-xs font-black uppercase tracking-wider text-gray-500">
+          Preparing Seller Onboarding...
+        </p>
+      </div>
+    );
+  }
+
   // Success Screen
   if (isSuccess) {
     return (
@@ -187,7 +288,7 @@ export default function SellerOnboardingPage() {
           <div className="w-20 h-20 bg-green-100 text-green-700 rounded-none flex items-center justify-center mx-auto">
             <Check size={40} strokeWidth={3} />
           </div>
-          <h1 className="text-2xl font-black uppercase text-[#111111]">Congratulations! 🎉</h1>
+          <h1 className="text-2xl font-black uppercase text-[#111111]">Congratulations! </h1>
           <p className="text-gray-600 text-sm">
             Your store <span className="font-bold text-[#111111]">{formData.businessName}</span> has been created successfully.
           </p>
@@ -211,7 +312,7 @@ export default function SellerOnboardingPage() {
               <div className="w-14 h-14 bg-gray-100 rounded-none flex items-center justify-center mx-auto mb-2 text-[#111111]">
                 <Store size={28} />
               </div>
-              <h1 className="text-2xl font-black uppercase text-[#111111]">Become a Seller 🚀</h1>
+              <h1 className="text-2xl font-black uppercase text-[#111111]">Become a Seller</h1>
               <p className="text-xs text-gray-500 max-w-sm mx-auto">
                 Ready to start selling? Set up your seller profile in just a few steps and start reaching thousands of buyers.
               </p>

@@ -116,8 +116,8 @@ const ProductDetailClient = () => {
   const cartItemKey = activeVariant?.id
     ? `${product?.id}-${activeVariant.id}`
     : selectedColor || selectedSize
-    ? `${product?.id}-${selectedColor || 'default'}-${selectedSize || 'default'}`
-    : product?.id;
+      ? `${product?.id}-${selectedColor || 'default'}-${selectedSize || 'default'}`
+      : product?.id;
 
   const cartItem = items.find((item) => item.id === cartItemKey);
 
@@ -264,7 +264,7 @@ const ProductDetailClient = () => {
 
         {/* LEFT: IMAGES */}
         <div className="space-y-4">
-          <div className="relative aspect-[4/5] rounded-none overflow-hidden bg-white shadow-xs group border border-gray-200">
+          <div className="relative aspect-[6/5] rounded-none overflow-hidden bg-white shadow-xs group border border-gray-200">
             <Image
               src={images[activeIndex] || '/placeholder.png'}
               alt={product.title}
@@ -287,9 +287,8 @@ const ProductDetailClient = () => {
               <button
                 key={i}
                 onClick={() => setActiveIndex(i)}
-                className={`relative min-w-[90px] h-24 rounded-none overflow-hidden border transition-all ${
-                  activeIndex === i ? 'border-[#111111]' : 'border-gray-200 hover:border-gray-400'
-                }`}
+                className={`relative min-w-[90px] h-24 rounded-none overflow-hidden border transition-all ${activeIndex === i ? 'border-[#111111]' : 'border-gray-200 hover:border-gray-400'
+                  }`}
               >
                 <Image src={img} alt="preview" fill className="object-cover" />
               </button>
@@ -361,11 +360,10 @@ const ProductDetailClient = () => {
                           key={col.name}
                           type="button"
                           onClick={() => handleColorSelect(col.name)}
-                          className={`flex items-center gap-2 px-3 py-1.5 border rounded-none text-xs font-bold transition-all cursor-pointer ${
-                            isSelected
-                              ? 'border-[#111111] bg-[#111111] text-white shadow-xs'
-                              : 'border-gray-300 bg-white text-[#111111] hover:border-gray-500'
-                          }`}
+                          className={`flex items-center gap-2 px-3 py-1.5 border rounded-none text-xs font-bold transition-all cursor-pointer ${isSelected
+                            ? 'border-[#111111] bg-[#111111] text-white shadow-xs'
+                            : 'border-gray-300 bg-white text-[#111111] hover:border-gray-500'
+                            }`}
                         >
                           <span
                             className="w-3.5 h-3.5 rounded-full border border-gray-300 shrink-0 inline-block shadow-xs"
@@ -418,18 +416,17 @@ const ProductDetailClient = () => {
                             !isProduced
                               ? `Not available in ${selectedColor || 'selected color'}`
                               : sizeSoldOut
-                              ? `${sz} is Sold Out`
-                              : `${sizeStock} units in stock`
+                                ? `${sz} is Sold Out`
+                                : `${sizeStock} units in stock`
                           }
-                          className={`min-w-[48px] h-10 px-3 border rounded-none text-xs font-black uppercase tracking-wider transition-all relative flex items-center justify-center cursor-pointer ${
-                            isSelected
-                              ? 'border-[#111111] bg-[#111111] text-white'
-                              : !isProduced
+                          className={`min-w-[48px] h-10 px-3 border rounded-none text-xs font-black uppercase tracking-wider transition-all relative flex items-center justify-center cursor-pointer ${isSelected
+                            ? 'border-[#111111] bg-[#111111] text-white'
+                            : !isProduced
                               ? 'border-dashed border-gray-200 bg-gray-50/70 text-gray-300 cursor-not-allowed opacity-50'
                               : sizeSoldOut
-                              ? 'border-gray-200 bg-gray-50 text-gray-400 opacity-70'
-                              : 'border-gray-300 bg-white text-[#111111] hover:border-[#111111]'
-                          }`}
+                                ? 'border-gray-200 bg-gray-50 text-gray-400 opacity-70'
+                                : 'border-gray-300 bg-white text-[#111111] hover:border-[#111111]'
+                            }`}
                         >
                           <span>{sz}</span>
 
@@ -504,8 +501,8 @@ const ProductDetailClient = () => {
                   {!isCombinationProduced
                     ? 'Combination Unavailable'
                     : effectiveStock > 0
-                    ? `${effectiveStock} units available`
-                    : 'Sold out / Out of Stock'}
+                      ? `${effectiveStock} units available`
+                      : 'Sold out / Out of Stock'}
                 </p>
               </div>
             </div>
@@ -513,18 +510,17 @@ const ProductDetailClient = () => {
             <button
               onClick={handleAddToCart}
               disabled={isSoldOut}
-              className={`w-full h-14 rounded-none flex items-center justify-center gap-3 font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-98 cursor-pointer ${
-                isSoldOut
-                  ? 'bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed'
-                  : 'bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white'
-              }`}
+              className={`w-full h-14 rounded-none flex items-center justify-center gap-3 font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-98 cursor-pointer ${isSoldOut
+                ? 'bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed'
+                : 'bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white'
+                }`}
             >
               <ShoppingCart size={18} />
               {isSoldOut
                 ? (!isCombinationProduced ? 'UNAVAILABLE COMBINATION' : 'SOLD OUT')
                 : cartItem
-                ? 'UPDATE CART'
-                : 'ADD TO CART'}
+                  ? 'UPDATE CART'
+                  : 'ADD TO CART'}
             </button>
           </div>
 

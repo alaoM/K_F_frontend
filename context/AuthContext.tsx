@@ -259,7 +259,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!userData.isOnboarded) {
       router.push(`/`);
     } else {
-      const redirectUrl = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get("redirect") : null) || `/dashboard/${userData.role.toLowerCase()}`;
+      const defaultDashboard = userData.role?.toLowerCase() === 'buyer' ? '/account' : `/dashboard/${userData.role?.toLowerCase()}`;
+      const redirectUrl = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get("redirect") : null) || defaultDashboard;
       router.push(decodeURIComponent(redirectUrl));
     }
   };
@@ -316,11 +317,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         };
       }
 
-      const { user, accessToken } = data;
+      const { user, accessToken, refreshToken } = data;
 
       if (accessToken && user) {
         setCookie(COOKIE_USER_KEY, JSON.stringify(user), getCookieOptions(1));
         setCookie(COOKIE_TOKEN_KEY, encrypt(accessToken), getCookieOptions(1));
+        if (refreshToken) {
+          setCookie(COOKIE_REFRESH_KEY, encrypt(refreshToken), getCookieOptions(7));
+        }
         setUser(user);
         setToken(accessToken);
       }
@@ -386,6 +390,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const data = await response.json();
 
       if (!response.ok) {
+        if (response.status === 409 || data.code === "ONBOARDING_COMPLETED") {
+          const updatedUser = {
+            ...user,
+            isOnboarded: true,
+          };
+          setCookie(COOKIE_USER_KEY, JSON.stringify(updatedUser), getCookieOptions(7));
+          setUser(updatedUser);
+          return true;
+        }
+
         throw {
           status: response.status,
           code: data.code,

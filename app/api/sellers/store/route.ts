@@ -8,13 +8,15 @@ import { getAuthToken, handleAxiosError } from "@/helpers/__helper";
 // GET seller store profile
 export async function GET() {
     const token = await getAuthToken();
+    if (!token) {
+        return NextResponse.json({ success: false, message: "Authentication required" }, { status: 401 });
+    }
     try {
         const res = await axios.get(`${process.env.BASE_URL}/seller/me`,
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
 
-          
         return NextResponse.json({ success: true, data: res.data });
     } catch (error) {
         return handleAxiosError(error);
@@ -27,8 +29,10 @@ export async function POST(
 ) {
     try {
         const token = await getAuthToken();
+        if (!token) {
+            return NextResponse.json({ success: false, message: "Authentication required to create a store" }, { status: 401 });
+        }
         const body = await request.json();
-
 
         const res = await axios.post(
             `${process.env.BASE_URL}/seller`,
@@ -38,12 +42,10 @@ export async function POST(
             }
         );
 
-
         return NextResponse.json({ success: true, data: res.data });
     } catch (error: any) {
-
         return NextResponse.json(
-            { message: error.response?.data?.message || "Update failed" },
+            { message: error.response?.data?.message || "Store creation failed" },
             { status: error.response?.status || 400 }
         );
     }

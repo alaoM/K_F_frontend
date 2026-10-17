@@ -53,18 +53,17 @@ const Header = () => {
 
   useEffect(() => {
     setMounted(true);
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch('/api/categories');
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
-          setCategories(json.data);
+    let isSubscribed = true;
+    import('@/helpers/clientCategories').then(({ fetchClientCategories }) => {
+      fetchClientCategories().then((filtered) => {
+        if (isSubscribed && filtered) {
+          setCategories(filtered);
         }
-      } catch (err) {
-        console.error('Failed to load categories in Header', err);
-      }
+      });
+    });
+    return () => {
+      isSubscribed = false;
     };
-    fetchCategories();
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

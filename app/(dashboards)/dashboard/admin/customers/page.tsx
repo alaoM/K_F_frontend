@@ -19,17 +19,20 @@ export interface UserData {
 
   phoneNumber?: string | null;
   location?: string | null;
+  businessName?: string | null;
 
   isEmailVerified: boolean;
   isVerified: boolean;
   isOnboarded: boolean;
   isTwoFactorEnabled: boolean;
 
-  status: 'active' | 'pending' | 'suspended';
+  status: 'active' | 'pending' | 'suspended' | 'deleted' | 'rejected';
   lifetimeSalesVolume: number;
 
   isSuspended?: boolean;
-  deletedAt: Date;
+  deletedAt?: Date | string | null;
+  deleteReason?: string | null;
+  deletedBy?: string | null;
 }
 
 const CustomerList: React.FC = () => {
@@ -169,6 +172,25 @@ const CustomerList: React.FC = () => {
               </select>
             </div>
 
+            {/* Status Filter */}
+            <div className="flex items-center gap-2 border border-gray-300 bg-white px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider text-[#111111]">
+              <Shield size={13} className="text-gray-400" />
+              <span>Status:</span>
+              <select 
+                value={status || ''} 
+                onChange={(e) => {
+                  setStatus(e.target.value || undefined);
+                  setPage(1);
+                }}
+                className="bg-transparent border-none outline-none font-black text-xs uppercase cursor-pointer"
+              >
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+                <option value="deleted">Deleted</option>
+              </select>
+            </div>
+
             {/* Pagination Controls */}
             <div className="flex items-center gap-2">
               <button
@@ -234,7 +256,7 @@ const CustomerList: React.FC = () => {
                   .join('')
                   .toUpperCase() || 'U';
 
-                const isDeleted = !!user.deletedAt;
+                const isDeleted = !!user.deletedAt || user.status === 'deleted';
 
                 return (
                   <tr key={user.id} className="hover:bg-gray-50/80 transition-colors group">
@@ -395,8 +417,18 @@ const CustomerList: React.FC = () => {
         <AdminUserDetailModal
           user={selectedUser}
           onClose={() => setSelectedUser(null)}
-          onSuspend={() => updateUserStatus(selectedUser.id, 'suspend')}
-          onActivate={() => updateUserStatus(selectedUser.id, 'activate')}
+          onSuspend={() => {
+            updateUserStatus(selectedUser.id, 'suspend');
+            setSelectedUser(null);
+          }}
+          onActivate={() => {
+            updateUserStatus(selectedUser.id, 'activate');
+            setSelectedUser(null);
+          }}
+          onRestore={() => {
+            restoreUser(selectedUser.id);
+            setSelectedUser(null);
+          }}
         />
       )}
     </div>

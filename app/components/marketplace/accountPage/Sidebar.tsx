@@ -9,13 +9,15 @@ import { LogOut, Store } from 'lucide-react'
 export default function Sidebar({
   totalOrders,
   onClose,
+  activeTab,
 }: {
   totalOrders: number
   onClose?: () => void
+  activeTab?: string
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const active = searchParams.get('tab') || 'profile'
+  const active = activeTab || searchParams.get('tab') || 'profile'
   const { user, logout } = useAuth()
 
   const menu = [
@@ -26,7 +28,11 @@ export default function Sidebar({
   ]
 
   const handleNav = (key: string) => {
-    router.push(`/account?tab=${key}`)
+    if (key === 'orders') {
+      router.push('/orders')
+    } else {
+      router.push(`/account?tab=${key}`)
+    }
     onClose?.()
   }
 

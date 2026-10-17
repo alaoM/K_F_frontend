@@ -220,8 +220,10 @@ const RecursiveFlyoutTree: React.FC<{
 /* -------------------------------------------------------------------------- */
 /* MAIN NAVBAR COMPONENT                                                */
 /* -------------------------------------------------------------------------- */
+const EMPTY_CATEGORIES: CategoryItem[] = [];
+
 export default function Navbar({
-  initialCategories = [],
+  initialCategories = EMPTY_CATEGORIES,
 }: {
   initialCategories?: CategoryItem[];
 }) {
@@ -297,24 +299,20 @@ export default function Navbar({
       return;
     }
 
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch('/api/categories');
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
-          const filtered = json.data.filter(
-            (c: any) => c.slug !== 'uncategorized' && c.name?.toLowerCase() !== 'uncategorized'
-          );
+    let isSubscribed = true;
+    import('@/helpers/clientCategories').then(({ fetchClientCategories }) => {
+      fetchClientCategories().then((filtered) => {
+        if (!isSubscribed) return;
+        if (filtered && filtered.length > 0) {
           setCategories(filtered);
-          if (filtered.length > 0) {
-            setHoveredRootCat(filtered[0]);
-          }
+          setHoveredRootCat((prev) => prev || filtered[0]);
         }
-      } catch (err) {
-        console.error('Failed to load categories', err);
-      }
+      });
+    });
+
+    return () => {
+      isSubscribed = false;
     };
-    fetchCategories();
   }, [initialCategories]);
 
   // Debounced Live Instant Search Handler
@@ -588,7 +586,7 @@ export default function Navbar({
                         {searchResults.map((product) => (
                           <Link
                             key={product.id}
-                            href={`/collections/${product.id}`}
+                            href={`/products/${product.id}`}
                             className="flex items-center gap-3 p-2 hover:bg-gray-50 transition-colors group"
                             onClick={() => setIsSearchFocused(false)}
                           >
@@ -681,18 +679,19 @@ export default function Navbar({
                       </>
                     ) : (
                       <>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Account</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1">
+                          Account
+                          <ChevronDown size={10} className={`transform transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                        </span>
                         <div className="flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#111111]">
-                          <Link href="/login" className="hover:text-[#f6c947] transition-colors">Log In</Link>
-                          <span className="text-gray-300">/</span>
-                          <Link href="/signup" className="hover:text-[#f6c947] transition-colors">Register</Link>
+                          <span className="hover:text-[#f6c947] transition-colors">Sign In</span>
                         </div>
                       </>
                     )}
                   </div>
                 </div>
 
-                {/* User Dropdown Flyout Panel */}
+                {/* Logged-in User Dropdown Flyout Panel */}
                 {mounted && user && isUserMenuOpen && (
                   <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 shadow-2xl z-[120] rounded-none animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="p-4 bg-gray-50 border-b border-gray-100">
@@ -739,6 +738,56 @@ export default function Navbar({
                       >
                         <LogOut size={14} /> Sign Out
                       </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Guest User Dropdown Flyout Panel */}
+                {mounted && !user && isUserMenuOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 shadow-2xl z-[120] rounded-none animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="p-4 bg-gray-50 border-b border-gray-100">
+                      <h4 className="text-xs font-black uppercase text-[#111111]">Welcome to FaanKs</h4>
+                      <p className="text-[11px] text-gray-500 mt-0.5">Sign in to track orders and save your favorites.</p>
+                      <div className="grid grid-cols-2 gap-2 mt-3">
+                        <Link
+                          href="/login"
+                          className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-center py-2 text-[10px] font-black uppercase tracking-wider transition-colors"
+                          onClick={() => setIsUserMenuOpen(false)}
+                        >
+                          Log In
+                        </Link>
+                        <Link
+                          href="/signup"
+                          className="bg-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] text-[#111111] text-center py-2 text-[10px] font-black uppercase tracking-wider transition-colors"
+                          onClick={() => setIsUserMenuOpen(false)}
+                        >
+                          Register
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="p-2 space-y-1 text-xs font-bold text-gray-700">
+                      <Link
+                        href="/onboarding/become-a-seller"
+                        className="block px-3 py-2 text-blue-600 hover:bg-blue-50 transition-colors"
+                        onClick={() => setIsUserMenuOpen(false)}
+                      >
+                        Become a Seller →
+                      </Link>
+                      <Link
+                        href="/orders"
+                        className="block px-3 py-2 hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                        onClick={() => setIsUserMenuOpen(false)}
+                      >
+                        Track My Orders
+                      </Link>
+                      <Link
+                        href="/contact"
+                        className="block px-3 py-2 hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                        onClick={() => setIsUserMenuOpen(false)}
+                      >
+                        Help & Support
+                      </Link>
                     </div>
                   </div>
                 )}

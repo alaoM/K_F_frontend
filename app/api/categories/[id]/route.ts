@@ -1,8 +1,9 @@
 // app/api/admin/categories/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { getAuthToken, handleAxiosError } from "@/helpers/__helper";
+import { invalidateCategoriesCache } from "@/helpers/categoriesCache";
 
 // DELETE a category
 export async function DELETE(
@@ -20,6 +21,7 @@ export async function DELETE(
         const response = await axios.delete(url, {
             headers: { Authorization: `Bearer ${token}` }
         });
+        invalidateCategoriesCache();
         try {
             revalidatePath('/', 'layout');
         } catch {}
@@ -40,6 +42,7 @@ export async function PATCH(
         const response = await axios.patch(`${process.env.BASE_URL}/categories/${id}`, body, {
             headers: { Authorization: `Bearer ${token}` }
         });
+        invalidateCategoriesCache();
         try {
             revalidatePath('/', 'layout');
         } catch {}

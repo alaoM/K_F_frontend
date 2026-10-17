@@ -78,7 +78,7 @@ export default function Footer() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
                     {/* Logo & Follow Us */}
                     <div className="space-y-6">
-                        <Link href="/">
+                        <Link href="/" className="inline-block hover:opacity-90 transition-opacity">
                             <Image src="/logo.png" alt="F&K logo" width={180} height={60} className="object-contain" />
                         </Link>
                         <p className="text-gray-300 text-xs leading-relaxed font-normal">

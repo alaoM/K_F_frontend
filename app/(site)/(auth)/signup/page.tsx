@@ -26,7 +26,8 @@ const SignupContent = () => {
 
   // Check if they came from the "Become a Seller" button
   const intent = searchParams.get("intent");
-  const isRegisteringToSell = intent === "seller";
+  const role = searchParams.get("role");
+  const isRegisteringToSell = intent === "seller" || role === "seller";
 
   const [showPassword, setShowPassword] = useState(false);
 
