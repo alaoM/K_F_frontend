@@ -27,7 +27,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </main>
 
         <footer className="px-6 py-4 sm:px-8 sm:py-5 border-t-2 border-gray-200 bg-white text-center text-xs font-bold text-gray-500 uppercase tracking-wider">
-          © {new Date().getFullYear()} F&K Stores. All rights reserved.
+          © {new Date().getFullYear()} FaanKs. All rights reserved.
         </footer>
       </div>
     </div>

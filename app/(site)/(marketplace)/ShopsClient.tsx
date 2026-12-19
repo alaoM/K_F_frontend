@@ -51,17 +51,17 @@ const ShopsClient = () => {
           <span className="text-[#f6c947]">Global Brands</span>
         </h1>
         <p className="text-gray-300 text-xs md:text-sm max-w-xl mx-auto font-medium">
-          Discover unique digital storefronts and premium collections from verified sellers across the F&K network.
+          Discover unique digital storefronts and premium collections from verified sellers across the FaanKs network.
         </p>
 
-        {/* SEARCH BAR - Sharp Rectangular Edges */}
+        {/* SEARCH BAR */}
         <div className="mt-8 max-w-xl mx-auto relative">
           <input
             type="text"
             placeholder="Search brands by name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-12 pl-11 pr-4 rounded-lg bg-white border border-gray-300 outline-none text-xs font-medium text-gray-800"
+            className="w-full h-12 pl-11 pr-4 rounded-full bg-white border border-gray-300 outline-none text-xs font-medium text-gray-800"
           />
           <Search className="absolute left-3.5 top-3.5 text-gray-400" size={18} />
         </div>

@@ -23,13 +23,13 @@ export default function FollowUs() {
                         #FollowUs
                     </h2>
                     <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gray-400 mt-1">
-                        Follow @fkstores On Instagram
+                        Follow @faanks On Instagram
                     </p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     {images.map((img, i) => (
-                        <div key={i} className="aspect-square relative group overflow-hidden bg-[#111111] border border-gray-100 cursor-pointer">
+                        <div key={i} className="aspect-square relative group overflow-hidden rounded-xl bg-[#111111] border border-gray-100 cursor-pointer">
                             <Image
                                 src={img}
                                 alt={`Instagram post ${i + 1}`}
@@ -38,7 +38,7 @@ export default function FollowUs() {
                                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:opacity-90"
                             />
                             <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
-                                <div className="w-10 h-10 bg-[#f6c947] text-[#111111] flex items-center justify-center transform translate-y-3 group-hover:translate-y-0 transition-transform duration-300 shadow-md">
+                                <div className="w-10 h-10 rounded-full bg-[#f6c947] text-[#111111] flex items-center justify-center transform translate-y-3 group-hover:translate-y-0 transition-transform duration-300 shadow-md">
                                     <Instagram size={18} />
                                 </div>
                             </div>

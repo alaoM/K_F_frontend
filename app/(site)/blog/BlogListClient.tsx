@@ -14,7 +14,7 @@ export default function BlogListClient() {
             slug: "the-future-of-sustainable-fashion",
             excerpt: "Sustainable fashion is no longer just a trend; it's a necessity. As we move further into 2026...",
             date: "May 16, 2026",
-            author: "fkstores",
+            author: "FaanKs",
             image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop",
             category: "Sustainability"
         },

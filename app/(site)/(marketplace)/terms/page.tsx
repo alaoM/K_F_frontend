@@ -13,7 +13,7 @@ export default function TermsPage() {
 
         <div className="border border-gray-200 p-8 space-y-6 rounded-xl bg-gray-50 text-xs text-gray-700 leading-relaxed font-medium">
           <h2 className="text-sm font-bold uppercase text-[#222222]">1. Acceptance of Terms</h2>
-          <p>By accessing F&K Fashion Hub, users and sellers agree to follow platform policies, marketplace guidelines, and honest transaction terms.</p>
+          <p>By accessing FaanKs, users and sellers agree to follow platform policies, marketplace guidelines, and honest transaction terms.</p>
 
           <h2 className="text-sm font-bold uppercase text-[#222222]">2. Seller Responsibilities</h2>
           <p>Sellers must provide accurate product specifications, fulfill orders within designated dispatch times, and adhere to buyer protection standards.</p>

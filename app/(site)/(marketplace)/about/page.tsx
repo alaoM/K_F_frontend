@@ -10,15 +10,15 @@ export default function AboutPage() {
       <div className="container mx-auto px-4 max-w-4xl">
         <div className="text-center mb-12">
           <span className="text-[#f6c947] text-xs font-bold uppercase tracking-[0.4em] mb-2 block">Our Story</span>
-          <h1 className="text-3xl md:text-5xl font-black text-[#222222] uppercase tracking-tight">About F&K Fashion Hub</h1>
+          <h1 className="text-3xl md:text-5xl font-black text-[#222222] uppercase tracking-tight">About FaanKs</h1>
         </div>
 
         <div className="border border-gray-200 p-8 md:p-12 space-y-6 rounded-xl bg-gray-50">
           <p className="text-sm text-gray-700 leading-relaxed font-medium">
-            F&K Fashion Hub is a digital marketplace bridging fashion enthusiasts with curated, independent, and verified storefronts. We empower digital creators and fashion sellers to reach global shoppers with authentic products.
+            FaanKs is a digital marketplace bridging fashion enthusiasts with curated, independent, and verified storefronts. We empower digital creators and fashion sellers to reach global shoppers with authentic products.
           </p>
           <p className="text-sm text-gray-700 leading-relaxed font-medium">
-            Built with speed, elegance, and distinct sharp-edge design aesthetics, our platform offers a seamless shopping experience for clothing, shoes, bags, and lifestyle accessories.
+            Built with speed, elegance, and curated discovery, our platform offers a seamless shopping experience for clothing, fabrics, shoes, bags, and lifestyle accessories.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-gray-200">
@@ -34,8 +34,8 @@ export default function AboutPage() {
             </div>
             <div className="p-4 bg-white border border-gray-200 rounded-lg">
               <Sparkles className="text-[#f6c947] mb-2" size={24} />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#222222]">Unique Aesthetics</h3>
-              <p className="text-[11px] text-gray-500 mt-1">Bold sharp rectangular brand identity.</p>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#222222]">Curated Craftsmanship</h3>
+              <p className="text-[11px] text-gray-500 mt-1">Authentic fashion materials and modern style identity.</p>
             </div>
           </div>
 

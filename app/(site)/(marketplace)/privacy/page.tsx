@@ -13,7 +13,7 @@ export default function PrivacyPage() {
 
         <div className="border border-gray-200 p-8 space-y-6 rounded-xl bg-gray-50 text-xs text-gray-700 leading-relaxed font-medium">
           <h2 className="text-sm font-bold uppercase text-[#222222]">1. Information We Collect</h2>
-          <p>F&K Fashion Hub collects basic account information such as name, email address, phone number, and delivery details necessary to process purchases and manage seller stores.</p>
+          <p>FaanKs collects basic account information such as name, email address, phone number, and delivery details necessary to process purchases and manage seller stores.</p>
 
           <h2 className="text-sm font-bold uppercase text-[#222222]">2. How We Use Data</h2>
           <p>Your information is used strictly to fulfill orders, facilitate customer support, prevent fraud, and provide marketplace analytics to sellers.</p>

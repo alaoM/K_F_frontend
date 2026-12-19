@@ -53,7 +53,7 @@ export default function ContactPage() {
           {/* INFO SIDEBAR */}
           <div className="md:col-span-4 bg-[#222222] text-white p-8 rounded-xl flex flex-col justify-between space-y-8">
             <div>
-              <h2 className="text-lg font-black uppercase tracking-wider mb-6 text-[#f6c947]">F&K Hub</h2>
+              <h2 className="text-lg font-black uppercase tracking-wider mb-6 text-[#f6c947]">FaanKs Hub</h2>
               
               <div className="space-y-6 text-xs">
                 <div className="flex items-start gap-3">
@@ -76,7 +76,7 @@ export default function ContactPage() {
                   <Mail size={18} className="text-[#f6c947] shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-bold uppercase tracking-wider">Email</h4>
-                    <p className="text-gray-400 mt-0.5">support@fkstores.com</p>
+                    <p className="text-gray-400 mt-0.5">support@faanks.com</p>
                   </div>
                 </div>
               </div>

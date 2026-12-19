@@ -3,8 +3,8 @@ import ProductDetailClient from './ProductDetailClient';
 
 export const dynamic = 'force-dynamic';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fkstores.com';
-const API_URL = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4002';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://faanks.com';
+const API_URL = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'https://api.faanks.com';
 
 interface Props {
   params: Promise<{ id: string }>;

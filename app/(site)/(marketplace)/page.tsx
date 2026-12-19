@@ -3,7 +3,7 @@ import HomepageClient from "./HomepageClient";
 
 export const dynamic = "force-dynamic";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://fkstores.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://faanks.com";
 
 export const metadata: Metadata = {
   title: "Shop Fashion Online — Clothing, Fabrics & Accessories",

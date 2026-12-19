@@ -3,7 +3,7 @@ import { Playfair_Display, Poppins } from "next/font/google";
 import "./globals.css";
 import { ToastContainer } from "react-toastify";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://fkstores.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://faanks.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
