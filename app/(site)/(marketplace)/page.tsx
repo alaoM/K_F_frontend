@@ -3,7 +3,7 @@ import HomepageClient from "./HomepageClient";
 
 export const dynamic = "force-dynamic";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://faanks.com";
+import { API_URL, SITE_URL } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Shop Fashion Online — Clothing, Fabrics & Accessories",
@@ -54,7 +54,7 @@ const websiteJsonLd = {
 
 async function getCategories() {
   try {
-    const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://api.faanks.com";
+    const baseUrl = API_URL;
     const res = await fetch(`${baseUrl}/categories`, {
       next: { revalidate: 60 },
     });

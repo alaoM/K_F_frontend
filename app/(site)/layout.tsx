@@ -2,10 +2,11 @@ import { AuthProvider } from "@/context/AuthContext";
 // import Header from "../components/Header";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { API_URL } from "@/lib/env";
 
 async function getCategories() {
   try {
-    const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://api.faanks.com";
+    const baseUrl = API_URL;
     const res = await fetch(`${baseUrl}/categories`, {
       next: { revalidate: 300, tags: ['categories'] },
     });

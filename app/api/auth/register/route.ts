@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import axios, { AxiosError } from "axios";
+import { encrypt } from "@/secure/__enc";
+import { COOKIE_REFRESH_KEY, COOKIE_TOKEN_KEY, getServerAuthCookieOptions } from "@/lib/authCookies";
 
 interface RegisterRequestBody {
   fullName: string;
@@ -37,8 +39,18 @@ export async function POST(request: Request) {
       payload,
       { headers: { "Content-Type": "application/json" } }
     );
- 
-    return NextResponse.json(response.data, { status: 201 });
+
+    const { user, accessToken, refreshToken } = response.data || {};
+    const nextResponse = NextResponse.json({ success: true, user }, { status: 201 });
+
+    if (accessToken) {
+      nextResponse.cookies.set(COOKIE_TOKEN_KEY, encrypt(accessToken), getServerAuthCookieOptions(1));
+      if (refreshToken) {
+        nextResponse.cookies.set(COOKIE_REFRESH_KEY, encrypt(refreshToken), getServerAuthCookieOptions(7));
+      }
+    }
+
+    return nextResponse;
 
   } catch (error) {
     const axiosError = error as AxiosError<any>;

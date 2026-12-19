@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import axios, { AxiosError } from "axios";
+import { encrypt } from "@/secure/__enc";
+import { COOKIE_REFRESH_KEY, COOKIE_TOKEN_KEY, getServerAuthCookieOptions } from "@/lib/authCookies";
 
 export async function POST(request: Request) {
     try {
@@ -48,11 +50,24 @@ export async function POST(request: Request) {
                 isEmailVerified: user.isEmailVerified,
                 isOnboarded: user.isOnboarded,
             },
-            token: accessToken,
-            refreshToken: refreshToken,
         };
 
-        return NextResponse.json(frontendResponse, { status: 200 });
+        const nextResponse = NextResponse.json(frontendResponse, { status: 200 });
+
+        if (user.isEmailVerified !== false && accessToken) {
+            const cookieDays = body.rememberMe ? 30 : 1;
+            const authOptions = getServerAuthCookieOptions(cookieDays);
+            nextResponse.cookies.set(COOKIE_TOKEN_KEY, encrypt(accessToken), authOptions);
+            if (refreshToken) {
+                nextResponse.cookies.set(
+                    COOKIE_REFRESH_KEY,
+                    encrypt(refreshToken),
+                    getServerAuthCookieOptions(body.rememberMe ? 30 : 7)
+                );
+            }
+        }
+
+        return nextResponse;
 
     } catch (error) {
         const axiosError = error as AxiosError<any>;

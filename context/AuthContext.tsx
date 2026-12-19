@@ -4,8 +4,14 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useCa
 import { setCookie, getCookie, deleteCookie } from "cookies-next";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { decrypt, encrypt } from "@/secure/__enc";
-import { get } from "http";
+import {
+  COOKIE_USER_KEY,
+  COOKIE_TOKEN_KEY,
+  COOKIE_REFRESH_KEY,
+  getCookieOptions,
+} from "@/lib/authCookies";
+
+export { COOKIE_TOKEN_KEY, COOKIE_REFRESH_KEY, getCookieOptions };
 
 // --- Types ---
 export type UserRole = "buyer" | "seller" | "admin";
@@ -72,17 +78,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const COOKIE_USER_KEY = "_user_";
-export const COOKIE_TOKEN_KEY = "_tkn_";
-export const COOKIE_REFRESH_KEY = "_ref_"
-
-// Helper: Get Cookie Options
-export const getCookieOptions = (days = 1) => ({
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "strict" as const,
-  path: "/",
-  maxAge: days * 24 * 60 * 60,
-});
+const PROTECTED_PREFIXES = ["/dashboard", "/account", "/orders", "/disputes", "/onboarding"];
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -92,58 +88,77 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Helper: Persistence
-  const updateLocalUser = (userData: User) => {
+  const updateLocalUser = useCallback((userData: User) => {
     setUser(userData);
-    setCookie(COOKIE_USER_KEY, JSON.stringify(userData), { path: "/", maxAge: 7 * 24 * 60 * 60 });
-  };
-  const logout = useCallback(async (returnToCurrent = false) => {
+    setCookie(COOKIE_USER_KEY, JSON.stringify(userData), getCookieOptions(7));
+  }, []);
 
+  const logout = useCallback(async (returnToCurrent = false) => {
     deleteCookie(COOKIE_USER_KEY);
     deleteCookie(COOKIE_TOKEN_KEY);
     deleteCookie(COOKIE_REFRESH_KEY);
     setUser(null);
     setToken(null);
-    // Notify other tabs
-    window.localStorage.setItem("logout_event", Date.now().toString());
-    await fetch(`/api/auth/logout`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      },
 
-    });
-    if (returnToCurrent && pathname !== "/login") {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("logout_event", Date.now().toString());
+    }
+
+    try {
+      await fetch(`/api/auth/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch {
+      // Ignore network errors during logout cleanup
+    }
+
+    if (returnToCurrent && pathname && pathname !== "/login") {
       router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
     } else {
       router.push("/login");
     }
-  }, [pathname, token, router]);
+  }, [pathname, router]);
 
   const refreshUserData = useCallback(async () => {
     try {
-      const response = await fetch("/api/users/me"); // Call your proxy route
-      const result = await response.json();
+      let response = await fetch("/api/users/me");
 
-      if (response.ok && result.success) {
-        updateLocalUser(result.data); // Update state + cookies with fresh data
-      } else if (response.status === 401) {
-        logout(true);
+      if (response.status === 401) {
+        const refreshRes = await fetch("/api/auth/refresh", { method: "POST" });
+        if (refreshRes.ok) {
+          response = await fetch("/api/users/me");
+        }
+      }
+
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success && result.data) {
+          updateLocalUser(result.data);
+          return;
+        }
+      }
+
+      if (response.status === 401) {
+        deleteCookie(COOKIE_USER_KEY);
+        setUser(null);
+        setToken(null);
+        const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname?.startsWith(prefix));
+        if (isProtected) {
+          logout(true);
+        }
       }
     } catch (error) {
       console.error("Failed to refresh user data:", error);
     }
-  }, [token]);
-  
+  }, [logout, pathname, updateLocalUser]);
+
   const refreshToken = useCallback(async () => {
     try {
       const response = await fetch("/api/auth/refresh", { method: "POST" });
       const result = await response.json();
 
       if (response.ok && result.success) {
-        setToken(result.accessToken);
-        // After getting new token, get the updated user data (with new role)
         await refreshUserData();
       } else {
         console.error("Token refresh failed");
@@ -153,26 +168,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [refreshUserData]);
 
-
-
   // --- HYBRID STEP 1: INSTANT RESTORATION ---
   const loadUserFromCookies = useCallback(() => {
     setIsLoading(true);
     const storedUser = getCookie(COOKIE_USER_KEY);
-    const storedToken = getCookie(COOKIE_TOKEN_KEY);
 
-    if (storedUser && storedToken) {
+    if (storedUser) {
       try {
-        const decryptedToken = decrypt(storedToken as string);
         const parsedUser = JSON.parse(storedUser as string);
-
-        setUser(parsedUser); // UI updates instantly from cookie
-        setToken(decryptedToken);
-
-        // After UI is ready, sync with server in background
+        setUser(parsedUser);
         refreshUserData();
-      } catch (e) {
-        logout(true);
+      } catch {
+        deleteCookie(COOKIE_USER_KEY);
+        setUser(null);
       }
     }
     setIsLoading(false);
@@ -181,7 +189,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     loadUserFromCookies();
 
-    // Listen for storage changes (cross-tab login/logout)
     const syncAuth = (e: StorageEvent) => {
       if (e.key === "logout_event") {
         logout();
@@ -193,28 +200,48 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener("storage", syncAuth);
   }, [loadUserFromCookies, logout]);
 
-  const signIn = async (email: string, password: string, rememberMe: boolean): Promise<any> => {
+  const handleLoginSuccess = (data: any, rememberMe: boolean) => {
+    const { user: userData } = data;
+    const options = getCookieOptions(rememberMe ? 30 : 1);
 
+    setCookie(COOKIE_USER_KEY, JSON.stringify(userData), options);
+    setUser(userData);
+
+    window.localStorage.setItem("auth_change", Date.now().toString());
+
+    if (!userData.isOnboarded) {
+      router.push(`/`);
+    } else {
+      const defaultDashboard =
+        userData.role?.toLowerCase() === "buyer"
+          ? "/account"
+          : `/dashboard/${userData.role?.toLowerCase()}`;
+      const redirectUrl =
+        (typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null) || defaultDashboard;
+      router.push(decodeURIComponent(redirectUrl));
+    }
+  };
+
+  const signIn = async (email: string, password: string, rememberMe: boolean): Promise<any> => {
     setIsLoading(true);
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, rememberMe }),
       });
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Login failed");
 
       if (data.mfaRequired) {
-        setIsLoading(true)
-        return data
+        return data;
       }
 
       const { user: userData } = data;
 
-
-      // Security Check: Verification
       if (!userData.isEmailVerified) {
         toast.warning("Please verify your email address.");
 
@@ -227,10 +254,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
 
-
-
       handleLoginSuccess(data, rememberMe);
-
       return data;
     } catch (err: any) {
       toast.error(err.message || "An error occurred");
@@ -240,38 +264,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const handleLoginSuccess = (data: any, rememberMe: boolean) => {
-
-    const { user: userData, token: rawToken, refreshToken: refreshToken
-    } = data;
-    const options = getCookieOptions(rememberMe ? 30 : 1);
-
-    setCookie(COOKIE_USER_KEY, JSON.stringify(userData), options);
-    setCookie(COOKIE_TOKEN_KEY, encrypt(rawToken), options);
-    if (refreshToken) setCookie(COOKIE_REFRESH_KEY, encrypt(refreshToken), options);
-
-    setUser(userData);
-    setToken(rawToken);
-
-    // Notify other tabs
-    window.localStorage.setItem("auth_change", Date.now().toString());
-
-    if (!userData.isOnboarded) {
-      router.push(`/`);
-    } else {
-      const defaultDashboard = userData.role?.toLowerCase() === 'buyer' ? '/account' : `/dashboard/${userData.role?.toLowerCase()}`;
-      const redirectUrl = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get("redirect") : null) || defaultDashboard;
-      router.push(decodeURIComponent(redirectUrl));
-    }
-  };
-
   const verify2FA = async (userId: string, code: string, rememberMe: boolean) => {
     setIsLoading(true);
     try {
       const response = await fetch("/api/auth/2FA/authenticate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, code }),
+        body: JSON.stringify({ userId, code, rememberMe }),
       });
 
       const data = await response.json();
@@ -279,7 +278,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       handleLoginSuccess(data, rememberMe);
     } catch (err: any) {
-      throw err; // Let the Modal handle the error display
+      throw err;
     } finally {
       setIsLoading(false);
     }
@@ -317,47 +316,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         };
       }
 
-      const { user, accessToken, refreshToken } = data;
+      const { user: newUser } = data;
 
-      if (accessToken && user) {
-        setCookie(COOKIE_USER_KEY, JSON.stringify(user), getCookieOptions(1));
-        setCookie(COOKIE_TOKEN_KEY, encrypt(accessToken), getCookieOptions(1));
-        if (refreshToken) {
-          setCookie(COOKIE_REFRESH_KEY, encrypt(refreshToken), getCookieOptions(7));
-        }
-        setUser(user);
-        setToken(accessToken);
+      if (newUser) {
+        setCookie(COOKIE_USER_KEY, JSON.stringify(newUser), getCookieOptions(1));
+        setUser(newUser);
       }
 
-      if (!user.isVerified) {
+      if (newUser && !newUser.isVerified) {
         toast.info("Check your email to verify your account");
       }
 
-       const redirectUrl = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get("redirect") : null;
-
-      
+      const redirectUrl =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null;
 
       if (isRegisteringToSell) {
         router.push("/onboarding/become-a-seller");
+      } else if (redirectUrl) {
+        router.push(redirectUrl);
+      } else if (newUser?.role === "buyer") {
+        router.push("/");
+      } else if (newUser?.role) {
+        router.push(`/dashboard/${newUser.role.toLowerCase()}`);
       } else {
-        if (redirectUrl) {
-          router.push(redirectUrl); // 🔥 go back to intended page
-        } else {
-          if (user.role === "buyer") {
-            router.push("/");
-          } else {
-            router.push(`/dashboard/${user.role.toLowerCase()}`);
-          }
-        }
+        router.push("/");
       }
 
       return {
         success: true,
         data,
       };
-
     } catch (err: any) {
-
       return {
         success: false,
         message: err?.message || "Something went wrong",
@@ -382,7 +373,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });
@@ -418,29 +408,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       toast.success("Profile completed successfully!");
       return true;
-
     } catch (err: any) {
       toast.error(err.message || "Onboarding failed");
       return false;
     }
   };
 
-
-
   return (
-    <AuthContext.Provider value={{
-      user,
-      token,
-      isAuthenticated: !!token,
-      isLoading,
-      register,
-      signIn,
-      verify2FA,
-      logout: (val) => logout(val),
-      completeOnboarding,
-      refreshUserData,
-      refreshToken
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isAuthenticated: !!user,
+        isLoading,
+        register,
+        signIn,
+        verify2FA,
+        logout: (val) => logout(val),
+        completeOnboarding,
+        refreshUserData,
+        refreshToken,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

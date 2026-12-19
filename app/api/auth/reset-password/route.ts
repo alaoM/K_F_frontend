@@ -40,14 +40,16 @@ export async function POST(request: Request) {
     );
 
 
-    // 4. Return success (do NOT leak backend response object)
-    return NextResponse.json(
+    // 4. Return success (do NOT leak backend response object) and clear reset-email cookie
+    const nextResponse = NextResponse.json(
       {
         success: true,
         message: "Password reset successful",
       },
       { status: 200 }
     );
+    nextResponse.cookies.delete("u_mail");
+    return nextResponse;
 
   } catch (error) {
     const axiosError = error as AxiosError<any>;

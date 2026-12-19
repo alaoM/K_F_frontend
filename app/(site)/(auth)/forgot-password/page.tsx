@@ -4,16 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import Link from "next/link"
 import { useForm } from "react-hook-form"
-import { setCookie } from "cookies-next"
-import { encrypt } from "@/secure/__enc"
 import { useState, useEffect } from "react"
-
-const getCookieOptions = (hours = 6) => ({
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "strict" as const,
-  path: "/",
-  maxAge: hours * 60 * 60,
-})
 
 type FormData = {
   email: string
@@ -61,9 +52,6 @@ const Page = () => {
       if (!res.ok) {
         throw new Error(result.message || "Failed to send reset email")
       }
-
-      /* Store email for 6 hours */
-      setCookie("u_mail", encrypt(data.email), getCookieOptions(6))
 
       setIsSubmitted(true)
       setRetryAfter(30)

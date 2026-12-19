@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import axios from "axios";
 import { decrypt, encrypt } from "@/secure/__enc";
-import { COOKIE_REFRESH_KEY, COOKIE_TOKEN_KEY, getCookieOptions } from "@/context/AuthContext";
+import { COOKIE_REFRESH_KEY, COOKIE_TOKEN_KEY, getServerAuthCookieOptions } from "@/lib/authCookies";
 
 export async function POST() {
     try {
@@ -14,24 +14,23 @@ export async function POST() {
         }
 
         const refreshToken = decrypt(encryptedRefresh);
+        if (!refreshToken) {
+            return NextResponse.json({ success: false, message: "Invalid refresh token" }, { status: 401 });
+        }
 
-        // 1. Call NestJS Refresh Endpoint
         const response = await axios.post(`${process.env.BASE_URL}/auth/refresh`, {
-            refreshToken
+            refreshToken,
         });
 
         const { accessToken, refreshToken: newRefreshToken } = response.data;
 
-        // 2. Prepare Response and Update Cookies
-        const nextResponse = NextResponse.json({ 
-            success: true, 
-            accessToken 
-        });
-
-        const options = getCookieOptions(7); // Refresh tokens usually last longer
+        const nextResponse = NextResponse.json({ success: true });
+        const options = getServerAuthCookieOptions(7);
 
         nextResponse.cookies.set(COOKIE_TOKEN_KEY, encrypt(accessToken), options);
-        nextResponse.cookies.set(COOKIE_REFRESH_KEY, encrypt(newRefreshToken), options);
+        if (newRefreshToken) {
+            nextResponse.cookies.set(COOKIE_REFRESH_KEY, encrypt(newRefreshToken), options);
+        }
 
         return nextResponse;
     } catch (error: any) {

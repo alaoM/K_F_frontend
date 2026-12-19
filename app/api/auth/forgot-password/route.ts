@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import axios, { AxiosError } from "axios";
+import axios from "axios";
+import { encrypt } from "@/secure/__enc";
+import { COOKIE_RESET_EMAIL_KEY } from "@/lib/authCookies";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-
-
-
-    // 3. Call backend verification endpoint
     const response = await axios.post(
       `${process.env.BASE_URL}/auth/forgot-password`,
       body,
@@ -19,10 +17,7 @@ export async function POST(request: Request) {
       }
     );
 
-
-
-
-    return NextResponse.json(
+    const nextResponse = NextResponse.json(
       {
         success: true,
         message: response.data.message || "If the email exists, a reset link was sent",
@@ -30,15 +25,20 @@ export async function POST(request: Request) {
       { status: 200 }
     );
 
-  } catch (error) {
-    const axiosError = error as AxiosError<any>;
+    if (body?.email) {
+      nextResponse.cookies.set(COOKIE_RESET_EMAIL_KEY, encrypt(String(body.email)), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 6 * 60 * 60,
+      });
+    }
 
-    // Server-side logging ONLY
+    return nextResponse;
+  } catch (error: any) {
+    console.error("Forgot password error:", error?.response?.data || error?.message);
 
-
-
-
-    // Network / backend unavailable
     return NextResponse.json(
       {
         success: false,
