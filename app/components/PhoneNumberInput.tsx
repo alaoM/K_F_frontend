@@ -26,7 +26,7 @@ export const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
       <div
         className={`
           relative flex items-center
-          rounded-none border bg-white p-3
+          rounded-lg border bg-white p-3
           ${error ? "border-red-500" : "border-gray-300"}
           focus-within:border-[#111111]
         `}

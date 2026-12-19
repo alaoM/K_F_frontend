@@ -102,7 +102,7 @@ const EmailVerificationContent: React.FC = () => {
 
   return (
     <div className="fixed inset-0 bg-[#f9fafb] flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-none border border-gray-200 shadow-xl overflow-hidden">
+      <div className="max-w-md w-full bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden">
 
         <div className="h-2 bg-[#111111]" />
 
@@ -119,7 +119,7 @@ const EmailVerificationContent: React.FC = () => {
 
           {status === "success" && (
             <>
-              <div className="w-16 h-16 mx-auto bg-green-100 rounded-none flex items-center justify-center text-green-700">
+              <div className="w-16 h-16 mx-auto bg-green-100 rounded-lg flex items-center justify-center text-green-700">
                 <ShieldCheck size={32} />
               </div>
               <h2 className="text-xl font-black uppercase text-[#111111]">Verification Successful</h2>
@@ -127,7 +127,7 @@ const EmailVerificationContent: React.FC = () => {
 
               <button
                 onClick={() => router.push("/login")}
-                className="mt-4 w-full bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest py-3.5 rounded-none transition-colors cursor-pointer"
+                className="mt-4 w-full bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest py-3.5 rounded-lg transition-colors cursor-pointer"
               >
                 Go to Login
               </button>
@@ -136,7 +136,7 @@ const EmailVerificationContent: React.FC = () => {
 
           {status === "error" && (
             <>
-              <div className="w-16 h-16 mx-auto bg-red-100 rounded-none flex items-center justify-center text-red-600">
+              <div className="w-16 h-16 mx-auto bg-red-100 rounded-lg flex items-center justify-center text-red-600">
                 <XCircle size={32} />
               </div>
 
@@ -146,10 +146,10 @@ const EmailVerificationContent: React.FC = () => {
 
               <p className="text-xs text-gray-500">{message}</p>
               <div className="flex gap-2 justify-between pt-2">
-                <Link href="/signup" className="flex-1 bg-[#111111] text-[#f6c947] hover:bg-black font-black text-xs uppercase tracking-wider rounded-none py-2.5 px-4 text-center">
+                <Link href="/signup" className="flex-1 bg-[#111111] text-[#f6c947] hover:bg-black font-black text-xs uppercase tracking-wider rounded-lg py-2.5 px-4 text-center">
                   Register
                 </Link>
-                <button className="flex-1 bg-red-600 text-white hover:bg-red-700 font-bold text-xs uppercase tracking-wider rounded-none py-2.5 px-4 text-center cursor-pointer" onClick={resendVerification}>
+                <button className="flex-1 bg-red-600 text-white hover:bg-red-700 font-bold text-xs uppercase tracking-wider rounded-lg py-2.5 px-4 text-center cursor-pointer" onClick={resendVerification}>
                   Resend Email
                 </button>
               </div>

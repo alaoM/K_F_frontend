@@ -18,6 +18,8 @@ import {
   Sparkles,
   FileText,
   BadgeCheck,
+  Wallet,
+  Mail,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import Image from "next/image";
@@ -62,12 +64,14 @@ const adminMenuSections: MenuSection[] = [
       { href: "/dashboard/admin/customers", label: "Customers", icon: <Users size={17} /> },
       { href: "/dashboard/admin/verify-sellers", label: "Verify Sellers", icon: <BadgeCheck size={17} /> },
       { href: "/dashboard/admin/disputes", label: "Disputes Center", icon: <Shield size={17} /> },
+      { href: "/dashboard/admin/withdrawals", label: "Payouts", icon: <Wallet size={17} /> },
     ],
   },
   {
     section: "Content & Platform",
     items: [
       { href: "/dashboard/admin/blog", label: "Blog Management", icon: <FileText size={17} /> },
+      { href: "/dashboard/admin/newsletter", label: "Newsletter", icon: <Mail size={17} /> },
       { href: "/dashboard/admin/settings", label: "Settings", icon: <Settings size={17} /> },
     ],
   },
@@ -85,6 +89,7 @@ const sellerMenuSections: MenuSection[] = [
     items: [
       { href: "/dashboard/seller/products", label: "My Products", icon: <ShoppingBag size={17} /> },
       { href: "/dashboard/seller/orders", label: "Orders", icon: <ClipboardList size={17} /> },
+      { href: "/dashboard/seller/disputes", label: "Disputes", icon: <Shield size={17} /> },
     ],
   },
   {
@@ -99,9 +104,10 @@ const buyerMenuSections: MenuSection[] = [
   {
     section: "Overview",
     items: [
-      { href: "/dashboard/buyer", label: "Dashboard", icon: <LayoutDashboard size={17} /> },
-      { href: "/dashboard/buyer/orders", label: "My Orders", icon: <ClipboardList size={17} /> },
-      { href: "/dashboard/buyer/settings", label: "Settings", icon: <Settings size={17} /> },
+      { href: "/account", label: "My Account", icon: <LayoutDashboard size={17} /> },
+      { href: "/orders", label: "My Orders", icon: <ClipboardList size={17} /> },
+      { href: "/account?tab=tickets", label: "My Disputes", icon: <Shield size={17} /> },
+      { href: "/account?tab=security", label: "Security", icon: <Settings size={17} /> },
     ],
   },
 ];
@@ -156,19 +162,19 @@ const AdminSidebar: React.FC<SidebarProps> = ({
         {/* Header Branding */}
         <div className="p-4 sm:p-5 border-b border-white/[0.08] flex items-center justify-between min-h-[72px] relative bg-black/40">
           {!collapsed ? (
-            <Link href="/" className="transition-transform hover:opacity-90 flex items-center gap-2">
-              <Image src="/logo.png" alt="logo" width={130} height={36} className="object-contain" priority />
+            <Link href="/" className="transition-transform hover:opacity-95 flex items-center bg-white/95 px-3 py-1.5 rounded-lg shadow-sm">
+              <Image src="/logo.png" alt="FaanKs Logo" width={140} height={48} className="object-contain h-8 w-auto" priority />
             </Link>
           ) : (
-            <Link href="/" className="w-10 h-10 bg-[#f6c947] rounded-none flex items-center justify-center text-[#111111] font-black text-xl mx-auto shadow-md hover:scale-105 transition-transform">
-              F
+            <Link href="/" className="w-10 h-10 bg-white rounded-lg flex items-center justify-center p-1 mx-auto shadow-md hover:scale-105 transition-transform">
+              <Image src="/favicon.png" alt="FaanKs" width={32} height={32} className="object-contain w-full h-full" priority />
             </Link>
           )}
 
           {/* Mobile Close Button */}
           <button
             onClick={() => setMobileOpen?.(false)}
-            className="lg:hidden p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-none transition-colors cursor-pointer"
+            className="lg:hidden p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
             aria-label="Close menu"
           >
             <X size={20} />
@@ -178,7 +184,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
           <div className="absolute -right-3 hidden lg:block">
             <button
               onClick={() => setCollapsed(!collapsed)}
-              className="flex text-[#111111] hover:text-[#f6c947] hover:bg-[#111111] border border-white/20 rounded-none w-6 h-6 bg-[#f6c947] transition-all items-center justify-center cursor-pointer shadow-md"
+              className="flex text-[#111111] hover:text-[#f6c947] hover:bg-[#111111] border border-white/20 rounded-lg w-6 h-6 bg-[#f6c947] transition-all items-center justify-center cursor-pointer shadow-md"
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               <ChevronRight
@@ -198,7 +204,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
                 Portal Active
               </span>
             </div>
-            <span className="bg-[#f6c947] text-[#111111] text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-none shadow-xs">
+            <span className="bg-[#f6c947] text-[#111111] text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg shadow-xs">
               {user.role}
             </span>
           </div>
@@ -230,7 +236,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
                         onClick={() => setMobileOpen?.(false)}
                         title={collapsed ? item.label : undefined}
                         className={`
-                          w-full flex items-center justify-between px-3 py-2.5 transition-all text-xs font-black uppercase tracking-wider rounded-none group border-l-[3px]
+                          w-full flex items-center justify-between px-3 py-2.5 transition-all text-xs font-black uppercase tracking-wider rounded-lg group border-l-[3px]
                           ${active
                             ? "bg-white/[0.08] text-[#f6c947] border-[#f6c947] shadow-xs"
                             : "border-transparent text-gray-400 hover:text-white hover:bg-white/[0.04]"
@@ -245,7 +251,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
                         </div>
 
                         {!collapsed && active && (
-                          <div className="w-1.5 h-1.5 rounded-none bg-[#f6c947]" />
+                          <div className="w-1.5 h-1.5 rounded-lg bg-[#f6c947]" />
                         )}
                       </Link>
                     </li>
@@ -260,7 +266,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
         <div className="p-3 border-t border-white/[0.08] bg-black/40">
           <button
             onClick={() => logout()}
-            className="flex items-center gap-3 text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 px-3 py-2.5 w-full text-xs font-black uppercase tracking-wider transition-all rounded-none cursor-pointer border border-transparent hover:border-rose-500/20"
+            className="flex items-center gap-3 text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 px-3 py-2.5 w-full text-xs font-black uppercase tracking-wider transition-all rounded-lg cursor-pointer border border-transparent hover:border-rose-500/20"
           >
             <LogOut size={16} className="shrink-0" />
             {!collapsed && <span>Sign Out</span>}

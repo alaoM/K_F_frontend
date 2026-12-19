@@ -49,17 +49,17 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-none w-full max-w-md shadow-2xl overflow-hidden border border-gray-200 animate-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-lg w-full max-w-md shadow-2xl overflow-hidden border border-gray-200 animate-in zoom-in-95 duration-200">
         
         {/* Body */}
         <div className="p-6 space-y-4">
           <div className="flex items-start justify-between gap-4">
-            <div className={`w-10 h-10 rounded-none flex items-center justify-center shrink-0 ${style.iconBg}`}>
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${style.iconBg}`}>
               {style.icon}
             </div>
             <button
               onClick={onClose}
-              className="p-1 text-gray-400 hover:text-gray-600 rounded-none hover:bg-gray-100 transition-colors cursor-pointer"
+              className="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -77,7 +77,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 rounded-none text-xs font-bold uppercase tracking-wider text-gray-600 hover:bg-gray-200 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-600 hover:bg-gray-200 transition-colors cursor-pointer"
           >
             {cancelText}
           </button>
@@ -88,7 +88,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
               onClose();
             }}
             disabled={isLoading}
-            className={`px-5 py-2 rounded-none text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${style.button} disabled:opacity-50`}
+            className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${style.button} disabled:opacity-50`}
           >
             {isLoading ? 'Processing...' : confirmText}
           </button>

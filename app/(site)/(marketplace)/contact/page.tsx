@@ -9,18 +9,30 @@ export default function ContactPage() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       toast.error('Please fill in all required fields.');
       return;
     }
     setSubmitting(true);
-    setTimeout(() => {
-      toast.success('Thank you! Your message has been sent to F&K Support.');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const json = await res.json();
+      if (!res.ok || json.success === false) {
+        throw new Error(json.message || 'Could not send message');
+      }
+      toast.success('Thank you! Your message has been sent to our support team.');
       setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to send message. Please try again.');
+    } finally {
       setSubmitting(false);
-    }, 800);
+    }
   };
 
   return (
@@ -39,7 +51,7 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           
           {/* INFO SIDEBAR */}
-          <div className="md:col-span-4 bg-[#222222] text-white p-8 rounded-none flex flex-col justify-between space-y-8">
+          <div className="md:col-span-4 bg-[#222222] text-white p-8 rounded-xl flex flex-col justify-between space-y-8">
             <div>
               <h2 className="text-lg font-black uppercase tracking-wider mb-6 text-[#f6c947]">F&K Hub</h2>
               
@@ -76,7 +88,7 @@ export default function ContactPage() {
           </div>
 
           {/* CONTACT FORM */}
-          <div className="md:col-span-8 bg-white border border-gray-200 p-8 rounded-none">
+          <div className="md:col-span-8 bg-white border border-gray-200 p-8 rounded-xl">
             <h2 className="text-lg font-black uppercase tracking-wider text-[#222222] mb-6">Send A Message</h2>
             
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -89,7 +101,7 @@ export default function ContactPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Enter your name"
-                    className="w-full border border-gray-300 rounded-none p-3 text-xs outline-none focus:border-[#222222] transition-colors"
+                    className="w-full border border-gray-300 rounded-lg p-3 text-xs outline-none focus:border-[#222222] transition-colors"
                   />
                 </div>
                 <div>
@@ -100,7 +112,7 @@ export default function ContactPage() {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="Enter your email"
-                    className="w-full border border-gray-300 rounded-none p-3 text-xs outline-none focus:border-[#222222] transition-colors"
+                    className="w-full border border-gray-300 rounded-lg p-3 text-xs outline-none focus:border-[#222222] transition-colors"
                   />
                 </div>
               </div>
@@ -112,7 +124,7 @@ export default function ContactPage() {
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                   placeholder="Order Inquiry / Support Request"
-                  className="w-full border border-gray-300 rounded-none p-3 text-xs outline-none focus:border-[#222222] transition-colors"
+                  className="w-full border border-gray-300 rounded-lg p-3 text-xs outline-none focus:border-[#222222] transition-colors"
                 />
               </div>
 
@@ -123,14 +135,14 @@ export default function ContactPage() {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Describe your request or question in detail..."
-                  className="w-full border border-gray-300 rounded-none p-3 text-xs outline-none focus:border-[#222222] transition-colors h-32 resize-none"
+                  className="w-full border border-gray-300 rounded-lg p-3 text-xs outline-none focus:border-[#222222] transition-colors h-32 resize-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-[#222222] hover:bg-[#f6c947] hover:text-[#222222] text-white px-8 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors rounded-none flex items-center gap-2"
+                className="bg-[#222222] hover:bg-[#f6c947] hover:text-[#222222] text-white px-8 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors rounded-lg flex items-center gap-2"
               >
                 <Send size={14} /> {submitting ? 'Sending...' : 'Send Message'}
               </button>

@@ -65,7 +65,7 @@ const Settings: React.FC = () => {
 
   const renderNotifications = () => (
     <div className="space-y-6">
-      <div className="bg-white p-6 sm:p-8 rounded-none border-2 border-gray-200 shadow-xs space-y-6">
+      <div className="bg-white p-6 sm:p-8 rounded-lg border-2 border-gray-200 shadow-xs space-y-6">
         <div className="border-b-2 border-gray-200 pb-5">
           <div className="flex items-center gap-2 text-[#111111] mb-1">
             <Bell size={20} className="text-[#f6c947]" />
@@ -85,7 +85,7 @@ const Settings: React.FC = () => {
             {/* Email */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-2 border-gray-200 bg-gray-50/50">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-[#111111] text-[#f6c947] border border-[#111111] rounded-none flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 bg-[#111111] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
                   <Mail size={22} />
                 </div>
                 <div>
@@ -100,14 +100,14 @@ const Settings: React.FC = () => {
                 type="button"
                 onClick={() => updatingNotif !== 'emailNotificationsEnabled' && handleToggle('emailNotificationsEnabled')}
                 disabled={updatingNotif === 'emailNotificationsEnabled'}
-                className={`w-16 h-8 rounded-none relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
+                className={`w-16 h-8 rounded-lg relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
                   notifSettings.emailNotificationsEnabled 
                     ? 'bg-[#111111] border-[#111111]' 
                     : 'bg-gray-200 border-gray-300'
                 }`}
               >
                 <div
-                  className={`absolute top-0.5 w-6 h-6 rounded-none transition-all duration-200 flex items-center justify-center font-black text-[9px] ${
+                  className={`absolute top-0.5 w-6 h-6 rounded-lg transition-all duration-200 flex items-center justify-center font-black text-[9px] ${
                     notifSettings.emailNotificationsEnabled 
                       ? 'right-0.5 bg-[#f6c947] text-[#111111]' 
                       : 'left-0.5 bg-white text-gray-400'
@@ -123,7 +123,7 @@ const Settings: React.FC = () => {
             {/* Push */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-2 border-gray-200 bg-gray-50/50">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-[#111111] text-[#f6c947] border border-[#111111] rounded-none flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 bg-[#111111] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
                   <Zap size={22} />
                 </div>
                 <div>
@@ -138,14 +138,14 @@ const Settings: React.FC = () => {
                 type="button"
                 onClick={() => updatingNotif !== 'pushNotificationsEnabled' && handleToggle('pushNotificationsEnabled')}
                 disabled={updatingNotif === 'pushNotificationsEnabled'}
-                className={`w-16 h-8 rounded-none relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
+                className={`w-16 h-8 rounded-lg relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
                   notifSettings.pushNotificationsEnabled 
                     ? 'bg-[#111111] border-[#111111]' 
                     : 'bg-gray-200 border-gray-300'
                 }`}
               >
                 <div
-                  className={`absolute top-0.5 w-6 h-6 rounded-none transition-all duration-200 flex items-center justify-center font-black text-[9px] ${
+                  className={`absolute top-0.5 w-6 h-6 rounded-lg transition-all duration-200 flex items-center justify-center font-black text-[9px] ${
                     notifSettings.pushNotificationsEnabled 
                       ? 'right-0.5 bg-[#f6c947] text-[#111111]' 
                       : 'left-0.5 bg-white text-gray-400'
@@ -161,7 +161,7 @@ const Settings: React.FC = () => {
             {/* SMS */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-2 border-gray-200 bg-gray-50/50 opacity-60">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-gray-200 text-gray-600 rounded-none flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 bg-gray-200 text-gray-600 rounded-lg flex items-center justify-center shrink-0">
                   <MessageSquare size={22} />
                 </div>
                 <div>
@@ -177,8 +177,8 @@ const Settings: React.FC = () => {
                 </div>
               </div>
 
-              <div className="w-16 h-8 rounded-none bg-gray-200 border-2 border-gray-300 relative cursor-not-allowed opacity-50 shrink-0">
-                <div className="absolute top-0.5 left-0.5 w-6 h-6 rounded-none bg-white flex items-center justify-center font-black text-[9px] text-gray-400">
+              <div className="w-16 h-8 rounded-lg bg-gray-200 border-2 border-gray-300 relative cursor-not-allowed opacity-50 shrink-0">
+                <div className="absolute top-0.5 left-0.5 w-6 h-6 rounded-lg bg-white flex items-center justify-center font-black text-[9px] text-gray-400">
                   OFF
                 </div>
               </div>
@@ -214,7 +214,7 @@ const Settings: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Settings Navigation Sidebar */}
         <div className="lg:col-span-1">
-          <nav className="bg-white border-2 border-gray-200 shadow-xs rounded-none p-2 space-y-1.5">
+          <nav className="bg-white border-2 border-gray-200 shadow-xs rounded-lg p-2 space-y-1.5">
             <div className="px-3 py-2 border-b-2 border-gray-100 mb-1">
               <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">
                 Settings Menu
@@ -228,7 +228,7 @@ const Settings: React.FC = () => {
                   key={item.id}
                   onClick={() => setActiveSubTab(item.id)}
                   className={`
-                    w-full flex items-center justify-between px-3.5 py-3 rounded-none text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-l-4
+                    w-full flex items-center justify-between px-3.5 py-3 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-l-4
                     ${active
                       ? 'bg-[#111111] text-[#f6c947] border-[#f6c947] shadow-sm'
                       : 'border-transparent text-gray-600 hover:bg-gray-100 hover:text-[#111111]'}

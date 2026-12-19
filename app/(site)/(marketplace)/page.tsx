@@ -6,21 +6,21 @@ export const dynamic = "force-dynamic";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://fkstores.com";
 
 export const metadata: Metadata = {
-  title: "Shop Fashion Online — Clothing, Accessories & More",
+  title: "Shop Fashion Online — Clothing, Fabrics & Accessories",
   description:
-    "Shop the latest fashion trends on fkstores. Browse thousands of verified sellers offering clothing, shoes, bags, and accessories. Secure escrow payments, fast delivery across Nigeria.",
+    "Shop curated fashion on FaanKs. Browse verified African and global brands offering clothing, shoes, bags, and accessories with escrow-protected checkout and fast delivery.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "fkstores — Nigeria's #1 Fashion Marketplace",
+    title: "FaanKs — Fashion & Lifestyle Marketplace",
     description:
-      "Shop the latest fashion trends from verified sellers. Secure escrow payments, free shipping on orders over ₦50k.",
+      "Shop verified fashion brands on FaanKs with escrow-protected checkout and free nationwide delivery on orders over ₦50,000.",
     url: SITE_URL,
     images: [
       {
         url: "/logo.png",
-        width: 1200,
-        height: 630,
-        alt: "fkstores — Nigeria's Fashion Marketplace",
+        width: 1000,
+        height: 353,
+        alt: "FaanKs Fashion Marketplace",
       },
     ],
   },
@@ -29,24 +29,24 @@ export const metadata: Metadata = {
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "fkstores",
+  name: "FaanKs",
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
   sameAs: [],
   description:
-    "Nigeria's premium online fashion marketplace connecting buyers with verified sellers.",
+    "FaanKs is a premier multi-vendor fashion marketplace connecting shoppers with verified storefronts.",
 };
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "fkstores",
+  name: "FaanKs",
   url: SITE_URL,
   potentialAction: {
     "@type": "SearchAction",
     target: {
       "@type": "EntryPoint",
-      urlTemplate: `${SITE_URL}/collections?q={search_term_string}`,
+      urlTemplate: `${SITE_URL}/collections?search={search_term_string}`,
     },
     "query-input": "required name=search_term_string",
   },
@@ -54,7 +54,7 @@ const websiteJsonLd = {
 
 async function getCategories() {
   try {
-    const baseUrl = process.env.BASE_URL || "https://api.fkstores.com";
+    const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://api.faanks.com";
     const res = await fetch(`${baseUrl}/categories`, {
       next: { revalidate: 60 },
     });

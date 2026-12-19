@@ -37,11 +37,11 @@ export default function Sidebar({
   }
 
   return (
-    <div className="bg-white h-full rounded-none border border-gray-200 overflow-hidden flex flex-col shadow-xs">
+    <div className="bg-white h-full rounded-xl border border-gray-200 overflow-hidden flex flex-col shadow-xs">
 
       {/* Profile */}
       <div className="p-4 sm:p-6 text-center border-b border-gray-200 bg-gray-50/50">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto relative rounded-none overflow-hidden border-2 border-gray-300 bg-white">
+        <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto relative rounded-xl overflow-hidden border-2 border-gray-300 bg-white">
           <Image
             fill
             src={user?.userAvatar || '/placeholder.png'}
@@ -74,7 +74,7 @@ export default function Sidebar({
             <span>{item.label}</span>
 
             {typeof item.count === 'number' && (
-              <span className={`text-[10px] font-black px-2 py-0.5 rounded-none ${active === item.key ? 'bg-[#f6c947] text-[#111111]' : 'bg-gray-200 text-gray-700'}`}>
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-lg ${active === item.key ? 'bg-[#f6c947] text-[#111111]' : 'bg-gray-200 text-gray-700'}`}>
                 {item.count}
               </span>
             )}
@@ -87,7 +87,7 @@ export default function Sidebar({
         <div className="p-4 bg-yellow-50/60 border-t border-yellow-100">
           <Link 
             href="/signup?intent=seller" 
-            className="flex items-center gap-2 justify-center w-full py-3 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-none hover:bg-[#f6c947] hover:text-[#111111] transition-all"
+            className="flex items-center gap-2 justify-center w-full py-3 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-[#f6c947] hover:text-[#111111] transition-all"
           >
             <Store size={14} />
             Setup My Shop

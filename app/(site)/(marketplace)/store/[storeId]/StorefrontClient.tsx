@@ -54,7 +54,7 @@ export default function StorefrontClient({
           <div className="relative flex flex-col md:flex-row items-center md:items-end gap-6 -mt-12 md:-mt-16 pb-8">
 
             {/* Logo */}
-            <div className="w-28 h-28 md:w-32 md:h-32 relative rounded-none border-4 border-white bg-white shadow-md overflow-hidden shrink-0">
+            <div className="w-28 h-28 md:w-32 md:h-32 relative rounded-xl border-4 border-white bg-white shadow-md overflow-hidden shrink-0">
               <Image
                 src={store.logo || '/default-logo.png'}
                 alt={store.businessName}
@@ -76,7 +76,7 @@ export default function StorefrontClient({
             </div>
 
             {/* Contact / Action Button */}
-            <button className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-6 py-2.5 rounded-none font-black text-xs uppercase tracking-widest transition-all cursor-pointer">
+            <button className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-6 py-2.5 rounded-lg font-black text-xs uppercase tracking-widest transition-all cursor-pointer">
               Contact Seller
             </button>
           </div>
@@ -96,7 +96,7 @@ export default function StorefrontClient({
               placeholder="Search in this store..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-none text-xs focus:border-[#111111] outline-none"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-xs focus:border-[#111111] outline-none"
             />
             <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
           </div>
@@ -104,7 +104,7 @@ export default function StorefrontClient({
 
         {/* Product Grid */}
         {products.length === 0 ? (
-          <div className="text-center py-20 text-gray-400 text-xs font-bold uppercase tracking-wider bg-white border border-gray-200 p-8 rounded-none">
+          <div className="text-center py-20 text-gray-400 text-xs font-bold uppercase tracking-wider bg-white border border-gray-200 p-8 rounded-xl">
             This seller hasn&apos;t uploaded any products yet.
           </div>
         ) : (
@@ -112,7 +112,7 @@ export default function StorefrontClient({
             {products
               .filter(p => p.title.toLowerCase().includes(search.toLowerCase()))
               .map((p) => (
-                <div key={p.id} className="bg-white border border-gray-200 rounded-none text-center shadow-xs overflow-hidden flex flex-col group hover:border-[#111111] transition-all">
+                <div key={p.id} className="bg-white border border-gray-200 rounded-xl text-center shadow-xs overflow-hidden flex flex-col group hover:border-[#111111] transition-all">
 
                   <div className="relative h-56 w-full bg-gray-100 cursor-pointer overflow-hidden" onClick={() => setQuickView(p)}>
                     <Image src={p.primaryImage} alt={p.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -129,7 +129,7 @@ export default function StorefrontClient({
                       </p>
                       <button
                         onClick={() => { addItem(p, 1); setCartOpen(true); }}
-                        className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-3 py-1.5 text-xs font-black uppercase rounded-none transition-all cursor-pointer"
+                        className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-3 py-1.5 text-xs font-black uppercase rounded-lg transition-all cursor-pointer"
                       >
                         + Add
                       </button>

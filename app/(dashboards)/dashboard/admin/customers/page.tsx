@@ -155,7 +155,7 @@ const CustomerList: React.FC = () => {
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-none border-2 border-gray-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-lg border-2 border-gray-200 shadow-xs overflow-hidden">
         {/* Search, Filter & Pagination Bar */}
         <div className="p-4 border-b-2 border-gray-200 flex flex-wrap items-center justify-between gap-4 bg-gray-50/50">
           <div className="relative flex-1 min-w-[240px] max-w-md">
@@ -167,14 +167,14 @@ const CustomerList: React.FC = () => {
                 setPage(1);
               }}
               placeholder="Search by customer name, email..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-none text-xs font-medium text-[#111111] bg-white outline-none focus:border-[#111111] transition-all"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-xs font-medium text-[#111111] bg-white outline-none focus:border-[#111111] transition-all"
             />
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Role Filter */}
-            <div className="flex items-center gap-2 border border-gray-300 bg-white px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <div className="flex items-center gap-2 border border-gray-300 bg-white px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#111111]">
               <Filter size={13} className="text-gray-400" />
               <span>Role:</span>
               <select 
@@ -193,7 +193,7 @@ const CustomerList: React.FC = () => {
             </div>
 
             {/* Status Filter */}
-            <div className="flex items-center gap-2 border border-gray-300 bg-white px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <div className="flex items-center gap-2 border border-gray-300 bg-white px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#111111]">
               <Shield size={13} className="text-gray-400" />
               <span>Status:</span>
               <select 
@@ -216,7 +216,7 @@ const CustomerList: React.FC = () => {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage(p => Math.max(1, p - 1))}
-                className="px-3 py-1.5 bg-white text-[#111111] border border-gray-300 text-xs font-black uppercase tracking-wider rounded-none hover:bg-[#111111] hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-[#111111] cursor-pointer"
+                className="px-3 py-1.5 bg-white text-[#111111] border border-gray-300 text-xs font-black uppercase tracking-wider rounded-lg hover:bg-[#111111] hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-[#111111] cursor-pointer"
               >
                 Prev
               </button>
@@ -226,7 +226,7 @@ const CustomerList: React.FC = () => {
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => p + 1)}
-                className="px-3 py-1.5 bg-white text-[#111111] border border-gray-300 text-xs font-black uppercase tracking-wider rounded-none hover:bg-[#111111] hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-[#111111] cursor-pointer"
+                className="px-3 py-1.5 bg-white text-[#111111] border border-gray-300 text-xs font-black uppercase tracking-wider rounded-lg hover:bg-[#111111] hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-[#111111] cursor-pointer"
               >
                 Next
               </button>
@@ -286,7 +286,7 @@ const CustomerList: React.FC = () => {
                         className="flex items-center gap-3.5 cursor-pointer"
                         onClick={() => setSelectedUser(user)}
                       >
-                        <div className="w-10 h-10 rounded-none bg-[#111111] text-[#f6c947] border border-[#111111] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
+                        <div className="w-10 h-10 rounded-lg bg-[#111111] text-[#f6c947] border border-[#111111] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
                           {initials}
                         </div>
                         <div>
@@ -300,7 +300,7 @@ const CustomerList: React.FC = () => {
 
                     {/* ROLE */}
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-none text-[10px] font-black uppercase tracking-wider border ${
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${
                         user.role === 'admin'
                           ? 'bg-[#111111] text-[#f6c947] border-[#111111]'
                           : user.role === 'seller'
@@ -321,15 +321,15 @@ const CustomerList: React.FC = () => {
                     {/* STATUS */}
                     <td className="px-6 py-4">
                       {isDeleted ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-300">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-300">
                           Deleted
                         </span>
                       ) : user.status === 'suspended' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none text-[10px] font-black uppercase tracking-wider bg-red-50 text-red-700 border border-red-300">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-red-50 text-red-700 border border-red-300">
                           Suspended
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300">
                           Active
                         </span>
                       )}
@@ -353,7 +353,7 @@ const CustomerList: React.FC = () => {
                         <Link
                           href={`mailto:${user.email}`}
                           title="Send Email"
-                          className="p-1.5 text-gray-500 hover:text-[#111111] hover:bg-gray-100 rounded-none border border-transparent hover:border-gray-300 transition-all"
+                          className="p-1.5 text-gray-500 hover:text-[#111111] hover:bg-gray-100 rounded-lg border border-transparent hover:border-gray-300 transition-all"
                         >
                           <Mail size={15} />
                         </Link>
@@ -363,7 +363,7 @@ const CustomerList: React.FC = () => {
                           <Link
                             href={`tel:${user.phoneNumber}`}
                             title="Call Phone"
-                            className="p-1.5 text-gray-500 hover:text-[#111111] hover:bg-gray-100 rounded-none border border-transparent hover:border-gray-300 transition-all"
+                            className="p-1.5 text-gray-500 hover:text-[#111111] hover:bg-gray-100 rounded-lg border border-transparent hover:border-gray-300 transition-all"
                           >
                             <Phone size={15} />
                           </Link>
@@ -372,7 +372,7 @@ const CustomerList: React.FC = () => {
                         {/* VIEW PROFILE BUTTON */}
                         <button
                           onClick={() => setSelectedUser(user)}
-                          className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 rounded-none transition-all cursor-pointer"
+                          className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 rounded-lg transition-all cursor-pointer"
                         >
                           Details
                         </button>
@@ -386,7 +386,7 @@ const CustomerList: React.FC = () => {
                                 user.status === 'active' ? 'suspend' : 'activate'
                               )
                             }
-                            className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-none border transition-all cursor-pointer ${
+                            className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-lg border transition-all cursor-pointer ${
                               user.status === 'active'
                                 ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
                                 : 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
@@ -403,14 +403,14 @@ const CustomerList: React.FC = () => {
                               e.stopPropagation();
                               setDeleteUser(user);
                             }}
-                            className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100 rounded-none transition-all cursor-pointer"
+                            className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100 rounded-lg transition-all cursor-pointer"
                           >
                             Delete
                           </button>
                         ) : (
                           <button
                             onClick={() => restoreUser(user.id)}
-                            className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 rounded-none transition-all cursor-pointer"
+                            className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 rounded-lg transition-all cursor-pointer"
                           >
                             Restore
                           </button>

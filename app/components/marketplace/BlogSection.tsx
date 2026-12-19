@@ -22,7 +22,7 @@ function BlogCard({ post, index }: { post: BlogPost; index: number }) {
     const [imgSrc, setImgSrc] = useState(post.image || fallbackBlogImages[index % fallbackBlogImages.length]);
 
     return (
-        <div className="bg-white group rounded-none border border-gray-200 hover:border-[#222222] transition-all duration-300 overflow-hidden flex flex-col">
+        <div className="bg-white group rounded-xl border border-gray-200 hover:border-[#222222] transition-all duration-300 overflow-hidden flex flex-col">
             <Link href={`/blog/${post.slug}`} className="block relative h-44 sm:h-48 overflow-hidden bg-[#111111]">
                 <Image
                     fill
@@ -32,7 +32,7 @@ function BlogCard({ post, index }: { post: BlogPost; index: number }) {
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     onError={() => setImgSrc(fallbackBlogImages[index % fallbackBlogImages.length])}
                 />
-                <div className="absolute top-3 left-3 bg-[#222222] text-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest rounded-none shadow-sm">
+                <div className="absolute top-3 left-3 bg-[#222222] text-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest rounded-xl shadow-sm">
                     {post.date}
                 </div>
             </Link>

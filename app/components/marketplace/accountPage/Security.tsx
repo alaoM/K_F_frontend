@@ -87,7 +87,7 @@ const Security = () => {
     return (
         <div className="space-y-6">
             <form onSubmit={handleChangePassword}>
-                <div className="bg-white p-6 rounded-none border border-gray-200 shadow-xs space-y-6">
+                <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-xs space-y-6">
                     <h3 className="font-black text-xs uppercase tracking-wider text-[#111111] border-b border-gray-200 pb-4">Change Password</h3>
                     <div className="space-y-4 max-w-md">
                         <div className="space-y-1.5">
@@ -98,7 +98,7 @@ const Security = () => {
                                     placeholder="••••••••"
                                     value={pwd.currentPassword}
                                     onChange={(e) => setPwd({ ...pwd, currentPassword: e.target.value })}
-                                    className="w-full border border-gray-300 rounded-none px-3.5 py-2.5 pr-11 outline-none focus:border-[#111111] transition-colors text-xs"
+                                    className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 pr-11 outline-none focus:border-[#111111] transition-colors text-xs"
                                 />
                                 <button
                                     type="button"
@@ -118,7 +118,7 @@ const Security = () => {
                                     placeholder="••••••••"
                                     value={pwd.newPassword}
                                     onChange={(e) => setPwd({ ...pwd, newPassword: e.target.value })}
-                                    className="w-full border border-gray-300 rounded-none px-3.5 py-2.5 pr-11 outline-none focus:border-[#111111] transition-colors text-xs"
+                                    className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 pr-11 outline-none focus:border-[#111111] transition-colors text-xs"
                                 />
                                 <button
                                     type="button"
@@ -138,7 +138,7 @@ const Security = () => {
                                     placeholder="••••••••"
                                     value={pwd.confirm}
                                     onChange={(e) => setPwd({ ...pwd, confirm: e.target.value })}
-                                    className="w-full border border-gray-300 rounded-none px-3.5 py-2.5 pr-11 outline-none focus:border-[#111111] transition-colors text-xs"
+                                    className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 pr-11 outline-none focus:border-[#111111] transition-colors text-xs"
                                 />
                                 <button
                                     type="button"
@@ -150,21 +150,21 @@ const Security = () => {
                                 </button>
                             </div>
                         </div>
-                        <button disabled={loading} className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-none transition-colors cursor-pointer disabled:opacity-50">
+                        <button disabled={loading} className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50">
                             {loading ? "Updating..." : "Update Password"}
                         </button>
                     </div>
                 </div>
             </form>
 
-            <div className="bg-white p-6 rounded-none border border-gray-200 shadow-xs space-y-6">
+            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-xs space-y-6">
                 <div className="flex items-center justify-between border-b border-gray-200 pb-4">
                     <div className="flex items-center gap-2">
                         <Shield size={18} className="text-[#111111]" />
                         <h3 className="font-black text-xs uppercase tracking-wider text-[#111111]">Two-Factor Authentication (2FA)</h3>
                     </div>
                     <span
-                        className={`text-[9px] font-black px-2 py-0.5 rounded-none uppercase ${is2FAEnabled
+                        className={`text-[9px] font-black px-2 py-0.5 rounded-lg uppercase ${is2FAEnabled
                             ? "text-emerald-800 bg-emerald-100"
                             : "text-rose-800 bg-rose-100"
                             }`}
@@ -190,7 +190,7 @@ const Security = () => {
                         </div>
                         <button
                             onClick={handleToggle2FA}
-                            className={`text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-none transition-all shadow-xs cursor-pointer ${is2FAEnabled
+                            className={`text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer ${is2FAEnabled
                                 ? "bg-red-50 text-red-700 hover:bg-red-100"
                                 : "bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111]"
                                 }`}
@@ -198,7 +198,7 @@ const Security = () => {
                             {is2FAEnabled ? "Disable 2FA" : "Enable 2FA"}
                         </button>
                     </div>
-                    <div className="w-28 h-28 bg-gray-50 border-2 border-dashed border-gray-200 rounded-none flex items-center justify-center">
+                    <div className="w-28 h-28 bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center">
                         <Smartphone size={40} className="text-gray-300" />
                     </div>
                 </div>

@@ -163,12 +163,12 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-none border-2 border-[#111111] w-full max-w-lg shadow-2xl overflow-hidden my-8">
+      <div className="bg-white rounded-lg border-2 border-[#111111] w-full max-w-lg shadow-2xl overflow-hidden my-8">
 
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#f6c947] border border-[#111111] rounded-none flex items-center justify-center text-[#111111]">
+            <div className="w-10 h-10 bg-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center text-[#111111]">
               <Save size={18} />
             </div>
             <div>
@@ -180,7 +180,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
               </span>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-[#111111] text-gray-600 hover:text-white border border-gray-300 rounded-none transition-colors">
+          <button onClick={onClose} className="p-1.5 hover:bg-[#111111] text-gray-600 hover:text-white border border-gray-300 rounded-lg transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -193,7 +193,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             <label className="text-xs font-black uppercase tracking-wider text-[#111111]">Parent Category (Optional)</label>
             <select
               {...register('parentId')}
-              className="w-full border border-gray-300 rounded-none px-4 py-2.5 bg-white text-xs font-semibold outline-none focus:border-[#111111]"
+              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-white text-xs font-semibold outline-none focus:border-[#111111]"
             >
               <option value="">Top Level Category (Generation 1)</option>
               {flatOptions
@@ -211,7 +211,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             <label className="text-xs font-black uppercase tracking-wider text-[#111111]">Category Name</label>
             <input
               {...register('name', { required: 'Category name is required', minLength: { value: 2, message: 'Minimum 2 characters' } })}
-              className="w-full border border-gray-300 rounded-none px-4 py-2.5 focus:border-[#111111] outline-none text-xs font-semibold bg-white"
+              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:border-[#111111] outline-none text-xs font-semibold bg-white"
               placeholder="E.g. Electronics, Laptops, Gaming Laptops"
             />
             {errors.name && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.name.message}</p>}
@@ -219,7 +219,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
 
           {!editingCategory && targetGeneration < 5 && (
             /* Bulk Sub-Categories Addition */
-            <div className="bg-gray-50 p-4 rounded-none border border-gray-300 space-y-3">
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-300 space-y-3">
               <div>
                 <label className="text-xs font-black text-[#111111] uppercase tracking-wider block">
                   Add Sub-Categories in Bulk (Optional)
@@ -236,12 +236,12 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                   onChange={(e) => setBulkInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddBulkSub(); } }}
                   placeholder="E.g. Gaming, Business, Ultrabooks"
-                  className="flex-1 border border-gray-300 rounded-none px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#111111]"
+                  className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#111111]"
                 />
                 <button
                   type="button"
                   onClick={handleAddBulkSub}
-                  className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-4 py-2 rounded-none text-xs font-black uppercase tracking-wider flex items-center gap-1 transition-all"
+                  className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider flex items-center gap-1 transition-all"
                 >
                   <Plus size={14} /> Add
                 </button>
@@ -252,7 +252,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                   {bulkSubcategories.map((sub, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-gray-300 rounded-none text-xs font-bold text-[#111111] shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-gray-300 rounded-lg text-xs font-bold text-[#111111] shadow-xs"
                     >
                       {sub}
                       <button
@@ -276,18 +276,18 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
               <div className="flex items-center gap-2">
                 <input
                   {...register('icon')}
-                  className="flex-1 border border-gray-300 rounded-none px-3 py-2 text-xs font-semibold focus:border-[#111111] outline-none"
+                  className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-xs font-semibold focus:border-[#111111] outline-none"
                   placeholder="📁"
                 />
                 <div
-                  className="w-9 h-9 rounded-none bg-gray-100 border border-gray-300 flex items-center justify-center text-lg overflow-hidden shrink-0 whitespace-nowrap px-1 select-none relative group/icon cursor-help"
+                  className="w-9 h-9 rounded-lg bg-gray-100 border border-gray-300 flex items-center justify-center text-lg overflow-hidden shrink-0 whitespace-nowrap px-1 select-none relative group/icon cursor-help"
                   title={currentIcon || '📁'}
                 >
                   <span className="whitespace-nowrap truncate max-w-full leading-none tracking-tighter text-center">
                     {currentIcon || '📁'}
                   </span>
                   {currentIcon && (
-                    <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover/icon:flex items-center gap-1 bg-[#111111] text-[#f6c947] text-xs px-2.5 py-1.5 rounded-none shadow-2xl whitespace-nowrap z-[100] border border-gray-700 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover/icon:flex items-center gap-1 bg-[#111111] text-[#f6c947] text-xs px-2.5 py-1.5 rounded-lg shadow-2xl whitespace-nowrap z-[100] border border-gray-700 animate-in fade-in zoom-in-95 duration-150">
                       <span className="text-sm">{currentIcon}</span>
                       <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#111111]" />
                     </div>
@@ -303,7 +303,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                 type="number"
                 step="0.01"
                 {...register('commissionPercent', { min: 0, max: 100 })}
-                className="w-full border border-gray-300 rounded-none px-3 py-2 text-xs font-semibold focus:border-[#111111] outline-none"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs font-semibold focus:border-[#111111] outline-none"
                 placeholder="E.g. 5 for 5%"
               />
             </div>
@@ -312,19 +312,19 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
           {/* Banner Image Upload */}
           <div className="space-y-1">
             <label className="text-xs font-black uppercase tracking-wider text-[#111111] block mb-1">Category Banner Image</label>
-            <div className="relative group aspect-video rounded-none border-2 border-dashed border-gray-300 bg-gray-50 flex flex-col items-center justify-center overflow-hidden transition-all hover:border-[#111111]">
+            <div className="relative group aspect-video rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 flex flex-col items-center justify-center overflow-hidden transition-all hover:border-[#111111]">
               {currentImage ? (
                 <>
-                  <img src={currentImage} alt="Category preview" className="w-full h-full object-cover rounded-none" />
+                  <img src={currentImage} alt="Category preview" className="w-full h-full object-cover rounded-lg" />
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center gap-3">
-                    <label className="bg-[#f6c947] text-[#111111] px-4 py-2 rounded-none text-xs font-black uppercase tracking-wider cursor-pointer hover:bg-white">
+                    <label className="bg-[#f6c947] text-[#111111] px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider cursor-pointer hover:bg-white">
                       Change Image
                       <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
                     </label>
                     <button
                       type="button"
                       onClick={() => setValue('image', '')}
-                      className="bg-rose-600 text-white px-4 py-2 rounded-none text-xs font-black uppercase tracking-wider hover:bg-rose-700"
+                      className="bg-rose-600 text-white px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-rose-700"
                     >
                       Remove
                     </button>
@@ -332,7 +332,7 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
                 </>
               ) : (
                 <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer p-4">
-                  <div className="w-12 h-12 rounded-none bg-gray-100 border border-gray-200 flex items-center justify-center mb-2 text-gray-400 group-hover:text-[#111111] group-hover:bg-[#f6c947]">
+                  <div className="w-12 h-12 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center mb-2 text-gray-400 group-hover:text-[#111111] group-hover:bg-[#f6c947]">
                     {isUploading ? <Loader2 className="animate-spin" size={20} /> : <ImageIcon size={20} />}
                   </div>
                   <span className="text-xs font-black text-gray-600 uppercase tracking-wider">
@@ -346,13 +346,13 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
 
           {/* Actions */}
           <div className="flex gap-3 pt-4 border-t border-gray-200">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-none text-gray-700 font-black uppercase text-xs tracking-wider border border-gray-300 hover:bg-gray-100 transition-all">
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg text-gray-700 font-black uppercase text-xs tracking-wider border border-gray-300 hover:bg-gray-100 transition-all">
               Cancel
             </button>
             <button
               type="submit"
               disabled={isUploading}
-              className="flex-[2] bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] py-2.5 rounded-none font-black uppercase text-xs tracking-wider shadow-sm transition-all disabled:opacity-50"
+              className="flex-[2] bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] py-2.5 rounded-lg font-black uppercase text-xs tracking-wider shadow-sm transition-all disabled:opacity-50"
             >
               {editingCategory ? 'UPDATE CATEGORY' : `CREATE CATEGORY (${bulkSubcategories.length ? 1 + bulkSubcategories.length : 1} TOTAL)`}
             </button>

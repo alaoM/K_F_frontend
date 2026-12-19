@@ -159,7 +159,7 @@ export default function QuickViewModal({
             onClick={onClose}
         >
             <div
-                className="bg-white w-full max-w-4xl p-6 rounded-none border border-gray-200 shadow-2xl flex flex-col md:flex-row gap-8 relative max-h-[90vh] overflow-y-auto"
+                className="bg-white w-full max-w-4xl p-6 rounded-xl border border-gray-200 shadow-2xl flex flex-col md:flex-row gap-8 relative max-h-[90vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
@@ -173,7 +173,7 @@ export default function QuickViewModal({
                 {/* LEFT */}
                 <div className="w-full md:w-1/2 flex flex-col gap-4">
                     <div
-                        className="relative w-full h-80 bg-gray-100 rounded-none overflow-hidden border border-gray-200"
+                        className="relative w-full h-80 bg-gray-100 rounded-xl overflow-hidden border border-gray-200"
                         onTouchStart={handleTouchStart}
                         onTouchEnd={handleTouchEnd}
                     >
@@ -191,11 +191,11 @@ export default function QuickViewModal({
                                 <div
                                     key={i}
                                     onClick={() => setActiveIndex(i)}
-                                    className={`relative min-w-20 h-20 rounded-none border cursor-pointer overflow-hidden ${
+                                    className={`relative min-w-20 h-20 rounded-xl border cursor-pointer overflow-hidden ${
                                         activeIndex === i ? 'border-[#111111]' : 'border-gray-200'
                                     }`}
                                 >
-                                    <Image src={img} alt="thumb" fill className="object-cover rounded-none" />
+                                    <Image src={img} alt="thumb" fill className="object-cover rounded-lg" />
                                 </div>
                             ))}
                         </div>
@@ -234,7 +234,7 @@ export default function QuickViewModal({
                                                 key={colName}
                                                 type="button"
                                                 onClick={() => handleColorSelect(colName as string)}
-                                                className={`flex items-center gap-1.5 px-2 py-1 border text-[11px] font-bold rounded-none cursor-pointer ${
+                                                className={`flex items-center gap-1.5 px-2 py-1 border text-[11px] font-bold rounded-lg cursor-pointer ${
                                                     selectedColor === colName
                                                         ? 'border-[#111111] bg-[#111111] text-white'
                                                         : 'border-gray-300 bg-white text-[#111111] hover:border-gray-500'
@@ -273,7 +273,7 @@ export default function QuickViewModal({
                                                         key={sz}
                                                         type="button"
                                                         onClick={() => setSelectedSize(sz as string)}
-                                                        className={`px-2.5 py-1 border text-[11px] font-mono font-bold rounded-none relative cursor-pointer ${
+                                                        className={`px-2.5 py-1 border text-[11px] font-mono font-bold rounded-lg relative cursor-pointer ${
                                                             isSel
                                                                 ? 'border-[#111111] bg-[#111111] text-white'
                                                                 : isSold
@@ -300,7 +300,7 @@ export default function QuickViewModal({
                     <div className="flex items-center justify-between text-xs pt-1 border-t border-gray-100">
                         <p className="font-bold text-gray-700 uppercase">Availability:</p>
                         <div
-                            className={`text-xs font-bold uppercase px-2 py-0.5 rounded-none ${
+                            className={`text-xs font-bold uppercase px-2 py-0.5 rounded-lg ${
                                 effectiveStock > 0 ? 'text-emerald-700 bg-emerald-50' : 'text-rose-600 bg-rose-50'
                             }`}
                         >
@@ -310,7 +310,7 @@ export default function QuickViewModal({
                     <div className="flex items-center justify-between text-xs">
                         <p className="font-bold text-gray-700 uppercase">Quantity:</p>
                         <div className="flex items-center gap-3">
-                            <div className="flex items-center border border-gray-300 rounded-none overflow-hidden">
+                            <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden">
                                 <button
                                     disabled={effectiveStock <= 0 || qty <= 1}
                                     onClick={decreaseQty}
@@ -354,7 +354,7 @@ export default function QuickViewModal({
                             }
                             onAddToCart()
                         }}
-                        className={`w-full px-6 py-3 rounded-none font-black text-xs uppercase tracking-widest transition-colors mt-2 cursor-pointer ${
+                        className={`w-full px-6 py-3 rounded-lg font-black text-xs uppercase tracking-widest transition-colors mt-2 cursor-pointer ${
                             effectiveStock <= 0
                                 ? 'bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed'
                                 : 'bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white'

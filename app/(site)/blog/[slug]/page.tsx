@@ -4,7 +4,7 @@ import BlogDetailClient from './BlogDetailClient';
 export const dynamic = 'force-dynamic';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fkstores.com';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4001';
+const API_URL = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4002';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
   try {
-    const res = await fetch(`${API_URL}/blog/slug/${slug}`, {
+    const res = await fetch(`${API_URL}/blog/${slug}`, {
       next: { revalidate: 3600 },
     });
     if (!res.ok) throw new Error('Not found');
@@ -22,9 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const title = post?.title || 'Blog Post';
     const rawText = (post?.content || '').replace(/<[^>]*>/g, '');
-    const description = rawText.substring(0, 155) || `Read ${title} on the fkstores fashion blog.`;
+    const description = rawText.substring(0, 155) || `Read ${title} on the FaanKs fashion blog.`;
     const image = post?.featuredImage || '/logo.png';
-    const author = post?.author?.fullName || 'fkstores';
+    const author = post?.author?.fullName || 'FaanKs Editorial';
     const publishedTime = post?.createdAt || new Date().toISOString();
 
     return {
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       alternates: { canonical: `/blog/${slug}` },
       openGraph: {
-        title: `${title} | fkstores Blog`,
+        title: `${title} | FaanKs Blog`,
         description,
         url: `${SITE_URL}/blog/${slug}`,
         type: 'article',
@@ -42,15 +42,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
       twitter: {
         card: 'summary_large_image',
-        title: `${title} | fkstores Blog`,
+        title: `${title} | FaanKs Blog`,
         description,
         images: [image],
       },
     };
   } catch {
     return {
-      title: 'Blog Post | fkstores',
-      description: 'Read the latest fashion insights on the fkstores blog.',
+      title: 'Fashion Article',
+      description: 'Read curated fashion guides, fabric spotlights, and style trends on the FaanKs blog.',
     };
   }
 }
@@ -61,7 +61,7 @@ export default async function BlogDetailPage({ params }: Props) {
   // Fetch post server-side for Article JSON-LD
   let articleJsonLd: object | null = null;
   try {
-    const res = await fetch(`${API_URL}/blog/slug/${slug}`, {
+    const res = await fetch(`${API_URL}/blog/${slug}`, {
       next: { revalidate: 3600 },
     });
     if (res.ok) {
@@ -77,11 +77,11 @@ export default async function BlogDetailPage({ params }: Props) {
           dateModified: post.updatedAt || post.createdAt,
           author: {
             '@type': 'Person',
-            name: post.author?.fullName || 'fkstores',
+            name: post.author?.fullName || 'FaanKs Editorial',
           },
           publisher: {
             '@type': 'Organization',
-            name: 'fkstores',
+            name: 'FaanKs',
             logo: {
               '@type': 'ImageObject',
               url: `${SITE_URL}/logo.png`,

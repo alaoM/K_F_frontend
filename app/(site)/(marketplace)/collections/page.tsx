@@ -7,12 +7,12 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Browse All Collections',
   description:
-    'Explore our full range of fashion collections on fkstores. Filter by category, price, and brand to find exactly what you\'re looking for — clothing, shoes, bags, and accessories from verified sellers.',
+    'Explore all fashion collections on FaanKs. Filter by category, material type, and price to shop clothing, shoes, bags, and accessories from verified sellers.',
   alternates: { canonical: '/collections' },
   openGraph: {
-    title: 'Browse All Collections | fkstores',
+    title: 'Browse All Collections | FaanKs',
     description:
-      'Filter and shop thousands of fashion products from verified sellers across Nigeria.',
+      'Filter by category and fabric material to shop thousands of fashion products from verified sellers on FaanKs.',
     url: '/collections',
   },
 }

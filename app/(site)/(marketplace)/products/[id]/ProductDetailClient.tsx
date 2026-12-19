@@ -146,17 +146,17 @@ const ProductDetailClient = () => {
     return (
       <div className="min-h-screen bg-white py-12 px-4 md:px-8 lg:px-16 animate-pulse">
         {/* SKELETON BACK BUTTON */}
-        <div className="w-28 h-4 bg-gray-200 rounded-none mb-8" />
+        <div className="w-28 h-4 bg-gray-200 rounded-lg mb-8" />
 
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
           {/* SKELETON LEFT: IMAGES */}
           <div className="space-y-4">
-            <div className="aspect-[4/5] bg-gray-200 rounded-none border border-gray-100" />
+            <div className="aspect-[4/5] bg-gray-200 rounded-xl border border-gray-100" />
             <div className="flex gap-3 overflow-hidden">
-              <div className="w-[90px] h-24 bg-gray-200 rounded-none shrink-0" />
-              <div className="w-[90px] h-24 bg-gray-200 rounded-none shrink-0" />
-              <div className="w-[90px] h-24 bg-gray-200 rounded-none shrink-0" />
-              <div className="w-[90px] h-24 bg-gray-200 rounded-none shrink-0" />
+              <div className="w-[90px] h-24 bg-gray-200 rounded-lg shrink-0" />
+              <div className="w-[90px] h-24 bg-gray-200 rounded-lg shrink-0" />
+              <div className="w-[90px] h-24 bg-gray-200 rounded-lg shrink-0" />
+              <div className="w-[90px] h-24 bg-gray-200 rounded-lg shrink-0" />
             </div>
           </div>
 
@@ -164,55 +164,55 @@ const ProductDetailClient = () => {
           <div className="space-y-6">
             <div>
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-24 h-5 bg-gray-200 rounded-none" />
-                <div className="w-32 h-4 bg-gray-200 rounded-none" />
+                <div className="w-24 h-5 bg-gray-200 rounded-lg" />
+                <div className="w-32 h-4 bg-gray-200 rounded-lg" />
               </div>
-              <div className="w-3/4 h-8 bg-gray-200 rounded-none mb-3" />
+              <div className="w-3/4 h-8 bg-gray-200 rounded-lg mb-3" />
               <div className="flex items-center gap-4">
-                <div className="w-32 h-8 bg-gray-200 rounded-none" />
-                <div className="w-24 h-6 bg-gray-100 rounded-none" />
+                <div className="w-32 h-8 bg-gray-200 rounded-lg" />
+                <div className="w-24 h-6 bg-gray-100 rounded-lg" />
               </div>
             </div>
 
             {/* SKELETON VARIATIONS */}
             <div className="space-y-4 border-t border-b border-gray-100 py-5">
               <div className="space-y-2">
-                <div className="w-20 h-3 bg-gray-200 rounded-none" />
+                <div className="w-20 h-3 bg-gray-200 rounded-lg" />
                 <div className="flex gap-2">
-                  <div className="w-20 h-8 bg-gray-200 rounded-none" />
-                  <div className="w-20 h-8 bg-gray-200 rounded-none" />
-                  <div className="w-20 h-8 bg-gray-200 rounded-none" />
+                  <div className="w-20 h-8 bg-gray-200 rounded-lg" />
+                  <div className="w-20 h-8 bg-gray-200 rounded-lg" />
+                  <div className="w-20 h-8 bg-gray-200 rounded-lg" />
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="w-16 h-3 bg-gray-200 rounded-none" />
+                <div className="w-16 h-3 bg-gray-200 rounded-lg" />
                 <div className="flex gap-2">
-                  <div className="w-12 h-10 bg-gray-200 rounded-none" />
-                  <div className="w-12 h-10 bg-gray-200 rounded-none" />
-                  <div className="w-12 h-10 bg-gray-200 rounded-none" />
+                  <div className="w-12 h-10 bg-gray-200 rounded-lg" />
+                  <div className="w-12 h-10 bg-gray-200 rounded-lg" />
+                  <div className="w-12 h-10 bg-gray-200 rounded-lg" />
                 </div>
               </div>
             </div>
 
             {/* SKELETON DESCRIPTION */}
             <div className="space-y-2 border-t border-gray-100 pt-4">
-              <div className="w-24 h-3 bg-gray-200 rounded-none mb-2" />
-              <div className="w-full h-3.5 bg-gray-200 rounded-none" />
-              <div className="w-11/12 h-3.5 bg-gray-200 rounded-none" />
-              <div className="w-4/5 h-3.5 bg-gray-200 rounded-none" />
+              <div className="w-24 h-3 bg-gray-200 rounded-lg mb-2" />
+              <div className="w-full h-3.5 bg-gray-200 rounded-lg" />
+              <div className="w-11/12 h-3.5 bg-gray-200 rounded-lg" />
+              <div className="w-4/5 h-3.5 bg-gray-200 rounded-lg" />
             </div>
 
             {/* SKELETON ACTION BUTTON */}
             <div className="space-y-4 pt-2 border-t border-gray-100">
-              <div className="w-32 h-10 bg-gray-200 rounded-none" />
-              <div className="w-full h-14 bg-gray-200 rounded-none" />
+              <div className="w-32 h-10 bg-gray-200 rounded-lg" />
+              <div className="w-full h-14 bg-gray-200 rounded-lg" />
             </div>
 
             {/* SKELETON TRUST BADGES */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-gray-100">
-              <div className="h-16 bg-gray-100 rounded-none" />
-              <div className="h-16 bg-gray-100 rounded-none" />
-              <div className="h-16 bg-gray-100 rounded-none" />
+              <div className="h-16 bg-gray-100 rounded-lg" />
+              <div className="h-16 bg-gray-100 rounded-lg" />
+              <div className="h-16 bg-gray-100 rounded-lg" />
             </div>
           </div>
         </div>
@@ -249,6 +249,19 @@ const ProductDetailClient = () => {
       selectedColor,
       selectedSize,
     });
+    fetch('/api/tracking', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        productId: product.id,
+        type: 'cart_add',
+        metadata: {
+          quantity: qty,
+          ...(selectedColor ? { color: selectedColor } : {}),
+          ...(selectedSize ? { size: selectedSize } : {}),
+        },
+      }),
+    }).catch(() => {});
     toast.success('Added to cart');
   };
 
@@ -267,7 +280,7 @@ const ProductDetailClient = () => {
 
         {/* LEFT: IMAGES */}
         <div className="space-y-4">
-          <div className="relative aspect-[6/5] rounded-none overflow-hidden bg-white shadow-xs group border border-gray-200">
+          <div className="relative aspect-[6/5] rounded-xl overflow-hidden bg-white shadow-xs group border border-gray-200">
             <Image
               src={images[activeIndex] || '/placeholder.png'}
               alt={product.title}
@@ -276,10 +289,10 @@ const ProductDetailClient = () => {
               priority
             />
             <div className="absolute top-4 right-4 flex flex-col gap-2">
-              <button className="p-2.5 bg-white/90 backdrop-blur-md rounded-none shadow-sm hover:bg-[#111111] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100">
+              <button className="p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm hover:bg-[#111111] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100">
                 <Heart size={18} />
               </button>
-              <button className="p-2.5 bg-white/90 backdrop-blur-md rounded-none shadow-sm hover:bg-[#111111] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100">
+              <button className="p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm hover:bg-[#111111] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100">
                 <Share2 size={18} />
               </button>
             </div>
@@ -290,7 +303,7 @@ const ProductDetailClient = () => {
               <button
                 key={i}
                 onClick={() => setActiveIndex(i)}
-                className={`relative min-w-[90px] h-24 rounded-none overflow-hidden border transition-all ${activeIndex === i ? 'border-[#111111]' : 'border-gray-200 hover:border-gray-400'
+                className={`relative min-w-[90px] h-24 rounded-xl overflow-hidden border transition-all ${activeIndex === i ? 'border-[#111111]' : 'border-gray-200 hover:border-gray-400'
                   }`}
               >
                 <Image src={img} alt="preview" fill className="object-cover" />
@@ -305,12 +318,12 @@ const ProductDetailClient = () => {
             <div className="flex items-center gap-2 mb-3">
               {product.seller?.id ? (
                 <Link href={`/store/${product.seller.id}`}>
-                  <span className="px-3 py-1 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-none hover:bg-[#f6c947] hover:text-[#111111] transition-all cursor-pointer">
+                  <span className="px-3 py-1 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-[#f6c947] hover:text-[#111111] transition-all cursor-pointer">
                     {product.seller.businessName}
                   </span>
                 </Link>
               ) : (
-                <span className="px-3 py-1 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-none">
+                <span className="px-3 py-1 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg">
                   Verified Vendor
                 </span>
               )}
@@ -336,7 +349,7 @@ const ProductDetailClient = () => {
               <p className="text-2xl md:text-3xl font-black text-[#111111]">
                 {formatCurrency(displayPrice)}
               </p>
-              <div className="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-none text-xs font-bold">
+              <div className="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg text-xs font-bold">
                 <Eye size={14} />
                 <span>{product.views || 0} Views</span>
               </div>
@@ -363,7 +376,7 @@ const ProductDetailClient = () => {
                           key={col.name}
                           type="button"
                           onClick={() => handleColorSelect(col.name)}
-                          className={`flex items-center gap-2 px-3 py-1.5 border rounded-none text-xs font-bold transition-all cursor-pointer ${isSelected
+                          className={`flex items-center gap-2 px-3 py-1.5 border rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected
                             ? 'border-[#111111] bg-[#111111] text-white shadow-xs'
                             : 'border-gray-300 bg-white text-[#111111] hover:border-gray-500'
                             }`}
@@ -422,7 +435,7 @@ const ProductDetailClient = () => {
                                 ? `${sz} is Sold Out`
                                 : `${sizeStock} units in stock`
                           }
-                          className={`min-w-[48px] h-10 px-3 border rounded-none text-xs font-black uppercase tracking-wider transition-all relative flex items-center justify-center cursor-pointer ${isSelected
+                          className={`min-w-[48px] h-10 px-3 border rounded-lg text-xs font-black uppercase tracking-wider transition-all relative flex items-center justify-center cursor-pointer ${isSelected
                             ? 'border-[#111111] bg-[#111111] text-white'
                             : !isProduced
                               ? 'border-dashed border-gray-200 bg-gray-50/70 text-gray-300 cursor-not-allowed opacity-50'
@@ -442,7 +455,7 @@ const ProductDetailClient = () => {
 
                           {/* LOW STOCK BADGE */}
                           {isProduced && !sizeSoldOut && sizeStock > 0 && sizeStock <= 3 && !isSelected && (
-                            <span className="absolute -top-2 -right-1 bg-amber-500 text-white text-[8px] font-black px-1 rounded-none shadow-xs">
+                            <span className="absolute -top-2 -right-1 bg-amber-500 text-white text-[8px] font-black px-1 rounded-xl shadow-xs">
                               {sizeStock} left
                             </span>
                           )}
@@ -462,11 +475,20 @@ const ProductDetailClient = () => {
             </p>
           </div>
 
-          {/* ATTRIBUTES */}
-          {product.attributes && Object.keys(product.attributes).length > 0 && (
+          {/* MATERIAL & ATTRIBUTES */}
+          {(product.material || (product.attributes && Object.keys(product.attributes).length > 0)) && (
             <div className="grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
-              {Object.entries(product.attributes).map(([key, value]) => (
-                <div key={key} className="p-3 bg-gray-50 border border-gray-200 rounded-none">
+              {product.material && (
+                <Link
+                  href={`/collections?material=${encodeURIComponent(product.material)}`}
+                  className="p-3 bg-gray-50 border border-gray-200 hover:border-[#111111] rounded-xl transition-colors"
+                >
+                  <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">Material</p>
+                  <p className="text-[#111111] font-bold text-xs">{product.material}</p>
+                </Link>
+              )}
+              {product.attributes && Object.entries(product.attributes).map(([key, value]) => (
+                <div key={key} className="p-3 bg-gray-50 border border-gray-200 rounded-xl">
                   <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">{key}</p>
                   <p className="text-[#111111] font-bold text-xs">{value}</p>
                 </div>
@@ -479,11 +501,11 @@ const ProductDetailClient = () => {
             <div className="flex items-center gap-6">
               <div className="space-y-1">
                 <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Quantity</p>
-                <div className="flex items-center bg-white border border-gray-300 rounded-none p-0.5">
+                <div className="flex items-center bg-white border border-gray-300 rounded-lg p-0.5">
                   <button
                     disabled={isSoldOut}
                     onClick={() => setQty(Math.max(1, qty - 1))}
-                    className="p-2 hover:bg-gray-100 disabled:opacity-30 rounded-none transition-colors text-gray-600 cursor-pointer"
+                    className="p-2 hover:bg-gray-100 disabled:opacity-30 rounded-lg transition-colors text-gray-600 cursor-pointer"
                   >
                     <Minus size={14} />
                   </button>
@@ -491,7 +513,7 @@ const ProductDetailClient = () => {
                   <button
                     disabled={isSoldOut || qty >= effectiveStock}
                     onClick={() => setQty(Math.min(effectiveStock, qty + 1))}
-                    className="p-2 hover:bg-gray-100 disabled:opacity-30 rounded-none transition-colors text-[#111111] cursor-pointer"
+                    className="p-2 hover:bg-gray-100 disabled:opacity-30 rounded-lg transition-colors text-[#111111] cursor-pointer"
                   >
                     <Plus size={14} />
                   </button>
@@ -513,7 +535,7 @@ const ProductDetailClient = () => {
             <button
               onClick={handleAddToCart}
               disabled={isSoldOut}
-              className={`w-full h-14 rounded-none flex items-center justify-center gap-3 font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-98 cursor-pointer ${isSoldOut
+              className={`w-full h-14 rounded-lg flex items-center justify-center gap-3 font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-98 cursor-pointer ${isSoldOut
                 ? 'bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed'
                 : 'bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white'
                 }`}
@@ -529,8 +551,8 @@ const ProductDetailClient = () => {
 
           {/* TRUST BADGES */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-gray-100">
-            <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-none">
-              <div className="p-2.5 bg-white text-[#111111] rounded-none border border-gray-200">
+            <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-lg">
+              <div className="p-2.5 bg-white text-[#111111] rounded-lg border border-gray-200">
                 <Truck size={20} />
               </div>
               <div>
@@ -538,8 +560,8 @@ const ProductDetailClient = () => {
                 <p className="text-[10px] text-gray-400 font-bold">On orders &gt; ₦50k</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-none">
-              <div className="p-2.5 bg-white text-[#111111] rounded-none border border-gray-200">
+            <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-lg">
+              <div className="p-2.5 bg-white text-[#111111] rounded-lg border border-gray-200">
                 <ShieldCheck size={20} />
               </div>
               <div>
@@ -547,8 +569,8 @@ const ProductDetailClient = () => {
                 <p className="text-[10px] text-gray-400 font-bold">100% money back</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-none">
-              <div className="p-2.5 bg-white text-[#111111] rounded-none border border-gray-200">
+            <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-lg">
+              <div className="p-2.5 bg-white text-[#111111] rounded-lg border border-gray-200">
                 <ArrowLeftRight size={20} />
               </div>
               <div>

@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { AlertCircle, Search, Filter } from 'lucide-react'
 import DisputeDetails from '@/app/components/AdminComponents/DisputeDetails'
 import { useApi } from '@/hooks/useApi'
-import { toast } from 'react-toastify'
+import { useAuth } from '@/context/AuthContext'
 import { formatCurrency } from '@/helpers/functions'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryKeys'
@@ -80,8 +80,10 @@ export const getStatusColor = (status: string) => STATUS_STYLE[status] ?? 'bg-gr
 
 const DisputeCenter = () => {
     const fetcher = useApi()
+    const { user } = useAuth()
     const [selectedDispute, setSelectedDispute] = useState<ApiDispute | null>(null)
     const [search, setSearch] = useState('')
+    const viewMode = user?.role === 'admin' ? 'admin' : user?.role === 'seller' ? 'seller' : 'buyer'
 
     const { data: disputes = [], isLoading: loading, refetch: loadDisputes } = useQuery({
         queryKey: queryKeys.disputes.list(),
@@ -101,16 +103,19 @@ const DisputeCenter = () => {
 
     if (selectedDispute) {
         return (
-            <DisputeDetails
-                dispute={selectedDispute}
-                onBack={() => setSelectedDispute(null)}
-                onResolved={loadDisputes}
-            />
+            <div className="max-w-7xl mx-auto p-4 sm:p-6">
+                <DisputeDetails
+                    dispute={selectedDispute}
+                    viewMode={viewMode}
+                    onBack={() => setSelectedDispute(null)}
+                    onResolved={loadDisputes}
+                />
+            </div>
         )
     }
 
     return (
-        <div className="space-y-6">
+        <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-extrabold text-[#243e6b]">Dispute Center</h1>
@@ -123,14 +128,14 @@ const DisputeCenter = () => {
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             placeholder="Search by ID, buyer, reason..."
-                            className="pl-10 pr-4 py-2 border border-gray-300 rounded-none text-xs w-64 outline-none focus:border-[#111111]"
+                            className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-xs w-64 outline-none focus:border-[#111111]"
                         />
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                     </div>
                 </div>
             </div>
 
-            <div className="bg-white rounded-none border border-gray-200 shadow-xs overflow-hidden">
+            <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
@@ -202,14 +207,14 @@ const DisputeCenter = () => {
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <span className={`px-2.5 py-0.5 rounded-none text-[10px] font-black uppercase tracking-wide ${STATUS_STYLE[dispute.status] ?? 'bg-gray-100 text-gray-600'}`}>
+                                        <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wide ${STATUS_STYLE[dispute.status] ?? 'bg-gray-100 text-gray-600'}`}>
                                             {STATUS_LABEL[dispute.status] ?? dispute.status}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <button
                                             onClick={() => setSelectedDispute(dispute)}
-                                            className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-none transition-colors cursor-pointer"
+                                            className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer"
                                         >
                                             View case
                                         </button>

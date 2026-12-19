@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   Search,
   Home,
-  ShoppingBag,
+  ShoppingCart,
   Store,
   ArrowRight,
   HelpCircle,
@@ -47,7 +47,7 @@ export default function NotFound() {
         <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-16 sm:py-24 bg-gradient-to-b from-gray-50/80 via-white to-gray-50/50">
           <div className="max-w-2xl w-full text-center space-y-8">
             {/* Top Status Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#f6c947]/20 border border-[#f6c947] text-[#111111] text-[11px] font-black uppercase tracking-widest rounded-none shadow-xs animate-in fade-in duration-300">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#f6c947]/20 border border-[#f6c947] text-[#111111] text-[11px] font-black uppercase tracking-widest rounded-xl shadow-xs animate-in fade-in duration-300">
               <AlertTriangle size={14} className="text-[#111111]" />
               <span>404 Error · Page or Product Missing</span>
             </div>
@@ -68,20 +68,20 @@ export default function NotFound() {
 
             {/* Direct Search Bar */}
             <div className="max-w-md mx-auto w-full">
-              <form onSubmit={handleSearch} className="flex border-2 border-[#111111] bg-white shadow-md">
+              <form onSubmit={handleSearch} className="flex border-2 border-[#111111] bg-white shadow-md rounded-full overflow-hidden">
                 <div className="relative flex-1 flex items-center">
-                  <Search size={16} className="absolute left-3.5 text-gray-400" />
+                  <Search size={16} className="absolute left-4 text-[#f6c947]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search for items, brands, or categories..."
-                    className="w-full pl-10 pr-3 py-3 text-xs font-medium outline-none bg-transparent placeholder:text-gray-400"
+                    className="w-full pl-11 pr-3 py-3 text-xs font-medium outline-none bg-transparent placeholder:text-gray-400"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] px-5 sm:px-6 font-black uppercase text-xs tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                  className="bg-[#f6c947] text-[#111111] hover:bg-[#e5b836] px-5 sm:px-6 font-black uppercase text-xs tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
                 >
                   <span>Search</span>
                   <ArrowRight size={14} />
@@ -93,7 +93,7 @@ export default function NotFound() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] text-xs font-black uppercase tracking-widest transition-all shadow-md active:scale-98"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] text-xs font-black uppercase tracking-widest transition-all shadow-md active:scale-98 rounded-xl"
               >
                 <Home size={15} />
                 <span>Back to Homepage</span>
@@ -101,15 +101,15 @@ export default function NotFound() {
 
               <Link
                 href="/collections"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#111111] border-2 border-[#111111] hover:bg-[#111111] hover:text-white text-xs font-black uppercase tracking-widest transition-all shadow-xs active:scale-98"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#111111] border-2 border-[#111111] hover:bg-[#111111] hover:text-white text-xs font-black uppercase tracking-widest transition-all shadow-xs active:scale-98 rounded-xl"
               >
-                <ShoppingBag size={15} />
+                <ShoppingCart size={15} />
                 <span>Explore Collections</span>
               </Link>
 
               <Link
                 href="/shops"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-800 hover:bg-[#111111] hover:text-[#f6c947] text-xs font-black uppercase tracking-widest transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-800 hover:bg-[#111111] hover:text-[#f6c947] text-xs font-black uppercase tracking-widest transition-all rounded-xl"
               >
                 <Store size={15} />
                 <span>Verified Shops</span>
@@ -127,7 +127,7 @@ export default function NotFound() {
                   <Link
                     key={cat.slug}
                     href={`/collections?category=${cat.slug}`}
-                    className="px-3 py-1.5 text-xs font-bold text-gray-700 bg-white border border-gray-300 hover:border-[#111111] hover:bg-[#111111] hover:text-[#f6c947] transition-all"
+                    className="px-3.5 py-1.5 text-xs font-bold text-gray-700 bg-white border border-gray-300 hover:border-[#111111] hover:bg-[#111111] hover:text-[#f6c947] transition-all rounded-full"
                   >
                     {cat.name}
                   </Link>

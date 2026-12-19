@@ -29,6 +29,7 @@ export interface Product {
     logo?: string;
   };
   views: number;
+  material?: string;
   attributes: Record<string, any>;
   status: string;
   hasVariants?: boolean;
@@ -71,6 +72,8 @@ export interface AddItemOptions {
 
 interface CartState {
   items: CartItem[];
+  orderNote: string;
+  setOrderNote: (note: string) => void;
   addItem: (product: Product, quantityOrOptions?: number | AddItemOptions, options?: AddItemOptions) => void;
   removeItem: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
@@ -83,6 +86,9 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      orderNote: '',
+
+      setOrderNote: (note) => set({ orderNote: note }),
 
       addItem: (product, quantityOrOptions = 1, options) => {
         let quantity = 1;
@@ -163,7 +169,7 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      clearCart: () => set({ items: [] }),
+      clearCart: () => set({ items: [], orderNote: '' }),
 
       getTotalPrice: () => {
         return get().items.reduce((acc, item) => acc + item.price * item.quantity, 0);

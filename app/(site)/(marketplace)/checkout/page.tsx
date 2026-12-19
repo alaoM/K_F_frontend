@@ -1,7 +1,15 @@
+import type { Metadata } from 'next'
 import CheckoutPage from '@/app/components/marketplace/Checkout'
 import React, { Suspense } from 'react'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Secure Escrow Checkout',
+  description:
+    'Complete your FaanKs order with Paystack or Flutterwave. Every payment is protected in escrow until your delivery is confirmed.',
+  robots: { index: false, follow: false },
+}
 
 const Page = () => {
   return (

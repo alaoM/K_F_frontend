@@ -10,10 +10,10 @@ import { formatCurrency } from '@/helpers/functions'
 
 export default function CartPage() {
     const router = useRouter()
-    const { items, updateQuantity, removeItem, getTotalPrice, clearCart } = useCartStore()
+    const { items, orderNote, setOrderNote, updateQuantity, removeItem, getTotalPrice, clearCart } = useCartStore()
 
     const subtotal = getTotalPrice()
-    const freeShippingThreshold = 100
+    const freeShippingThreshold = 50000
     const progressToFreeShipping = Math.min(100, (subtotal / freeShippingThreshold) * 100)
 
     return (
@@ -41,7 +41,7 @@ export default function CartPage() {
                 </div>
 
                 {/* FREE SHIPPING PROGRESS */}
-                <div className="bg-white p-4 border border-gray-200 rounded-none mb-6">
+                <div className="bg-white p-4 border border-gray-200 rounded-lg mb-6">
                     <div className="flex justify-between items-center mb-2">
                         <span className="text-xs font-bold uppercase tracking-wider text-[#222222] flex items-center gap-2">
                             <Truck size={16} className="text-[#f6c947]" />
@@ -53,9 +53,9 @@ export default function CartPage() {
                         </span>
                         <span className="text-xs font-bold text-gray-400">{Math.round(progressToFreeShipping)}%</span>
                     </div>
-                    <div className="w-full bg-gray-100 h-2 rounded-none overflow-hidden">
+                    <div className="w-full bg-gray-100 h-2 rounded-xl overflow-hidden">
                         <div
-                            className="bg-[#f6c947] h-full transition-all duration-500 rounded-none"
+                            className="bg-[#f6c947] h-full transition-all duration-500 rounded-lg"
                             style={{ width: `${progressToFreeShipping}%` }}
                         />
                     </div>
@@ -63,8 +63,8 @@ export default function CartPage() {
 
                 {items.length === 0 ? (
                     /* EMPTY CART STATE */
-                    <div className="bg-white border border-gray-200 p-12 text-center rounded-none my-8">
-                        <div className="w-16 h-16 bg-gray-100 flex items-center justify-center mx-auto mb-4 rounded-none text-gray-400">
+                    <div className="bg-white border border-gray-200 p-12 text-center rounded-xl my-8">
+                        <div className="w-16 h-16 bg-gray-100 flex items-center justify-center mx-auto mb-4 rounded-lg text-gray-400">
                             <ShoppingCart size={32} />
                         </div>
                         <h2 className="text-xl font-black text-[#222222] uppercase tracking-tight mb-2">Your Cart is Empty</h2>
@@ -73,7 +73,7 @@ export default function CartPage() {
                         </p>
                         <Link
                             href="/collections"
-                            className="inline-block bg-[#222222] text-white hover:bg-[#f6c947] hover:text-[#222222] px-8 py-3 text-xs font-bold uppercase tracking-widest transition-colors rounded-none"
+                            className="inline-block bg-[#222222] text-white hover:bg-[#f6c947] hover:text-[#222222] px-8 py-3 text-xs font-bold uppercase tracking-widest transition-colors rounded-lg"
                         >
                             Explore Collections
                         </Link>
@@ -84,7 +84,7 @@ export default function CartPage() {
 
                         {/* LEFT: CART ITEMS LIST (8 cols) */}
                         <div className="lg:col-span-8 space-y-4">
-                            <div className="bg-white border border-gray-200 rounded-none overflow-hidden">
+                            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
                                 
                                 {/* Table Header */}
                                 <div className="hidden sm:grid grid-cols-12 gap-4 bg-gray-50 p-4 border-b border-gray-200 text-[11px] font-black uppercase tracking-wider text-gray-500">
@@ -101,7 +101,7 @@ export default function CartPage() {
                                             
                                             {/* Product Info (Col 6) */}
                                             <div className="sm:col-span-6 flex items-center gap-4 w-full">
-                                                <div className="relative w-20 h-24 shrink-0 bg-gray-100 border border-gray-200 rounded-none overflow-hidden">
+                                                <div className="relative w-20 h-24 shrink-0 bg-gray-100 border border-gray-200 rounded-xl overflow-hidden">
                                                     <Image
                                                         src={item.primaryImage || '/placeholder.png'}
                                                         alt={item.title}
@@ -118,8 +118,25 @@ export default function CartPage() {
                                                     <h3 className="text-xs font-bold text-[#222222] uppercase tracking-wide truncate">
                                                         {item.title}
                                                     </h3>
-                                                    {item.color && (
-                                                        <p className="text-[11px] text-gray-500 mt-1">Color: {item.color}</p>
+                                                    {(item.color || item.size) && (
+                                                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                                                            {item.color && (
+                                                                <span className="inline-flex items-center gap-1 bg-gray-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-700 border border-gray-200">
+                                                                    {item.colorHex && (
+                                                                        <span
+                                                                            className="w-2.5 h-2.5 rounded-full border border-gray-400 shrink-0"
+                                                                            style={{ backgroundColor: item.colorHex }}
+                                                                        />
+                                                                    )}
+                                                                    Color: {item.color}
+                                                                </span>
+                                                            )}
+                                                            {item.size && (
+                                                                <span className="inline-block bg-gray-100 px-1.5 py-0.5 text-[10px] font-mono font-bold text-gray-700 border border-gray-200">
+                                                                    Size: {item.size}
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     )}
                                                     <button
                                                         onClick={() => removeItem(item.id)}
@@ -139,10 +156,10 @@ export default function CartPage() {
                                             {/* Quantity (Col 2) */}
                                             <div className="sm:col-span-2 text-center w-full flex justify-between sm:justify-center items-center">
                                                 <span className="sm:hidden text-xs text-gray-400 font-bold uppercase">Qty:</span>
-                                                <div className="inline-flex items-center border border-gray-300 rounded-none">
+                                                <div className="inline-flex items-center border border-gray-300 rounded-lg">
                                                     <button
                                                         onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
-                                                        className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600 rounded-none"
+                                                        className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600 rounded-lg"
                                                     >
                                                         <Minus size={12} />
                                                     </button>
@@ -151,7 +168,7 @@ export default function CartPage() {
                                                     </span>
                                                     <button
                                                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                                        className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600 rounded-none"
+                                                        className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600 rounded-lg"
                                                     >
                                                         <Plus size={12} />
                                                     </button>
@@ -186,20 +203,22 @@ export default function CartPage() {
                             </div>
 
                             {/* Special Instructions */}
-                            <div className="bg-white border border-gray-200 p-5 rounded-none">
+                            <div className="bg-white border border-gray-200 p-5 rounded-lg">
                                 <h3 className="text-xs font-black uppercase tracking-wider text-[#222222] mb-2">
                                     Order Notes / Instructions for Seller
                                 </h3>
                                 <textarea
+                                    value={orderNote}
+                                    onChange={(e) => setOrderNote(e.target.value)}
                                     placeholder="Add any special delivery instructions, size notes, or seller message here..."
-                                    className="w-full border border-gray-300 rounded-none p-3 text-xs outline-none focus:border-[#222222] transition-colors h-24 resize-none"
+                                    className="w-full border border-gray-300 rounded-lg p-3 text-xs outline-none focus:border-[#222222] transition-colors h-24 resize-none"
                                 />
                             </div>
                         </div>
 
                         {/* RIGHT: SUMMARY SIDEBAR (4 cols) */}
                         <div className="lg:col-span-4 space-y-4">
-                            <div className="bg-white border border-gray-200 p-6 rounded-none space-y-4">
+                            <div className="bg-white border border-gray-200 p-6 rounded-xl space-y-4">
                                 <h2 className="text-sm font-black uppercase tracking-widest text-[#222222] border-b border-gray-200 pb-3">
                                     Order Summary
                                 </h2>
@@ -213,26 +232,26 @@ export default function CartPage() {
                                     <div className="flex justify-between text-gray-600">
                                         <span>Estimated Shipping</span>
                                         <span className="font-bold text-[#222222]">
-                                            {subtotal >= freeShippingThreshold ? 'FREE' : '$15.00'}
+                                            {subtotal >= freeShippingThreshold ? 'FREE' : 'Calculated at checkout'}
                                         </span>
                                     </div>
 
                                     <div className="flex justify-between text-gray-600">
                                         <span>Taxes</span>
-                                        <span className="font-bold text-gray-400">Calculated at checkout</span>
+                                        <span className="font-bold text-gray-400">Included</span>
                                     </div>
 
                                     <div className="border-t border-gray-200 pt-3 flex justify-between text-sm font-black text-[#222222] uppercase tracking-wider">
                                         <span>Total Amount</span>
                                         <span className="text-[#f6c947] bg-[#222222] px-2 py-0.5">
-                                            {formatCurrency(subtotal >= freeShippingThreshold ? subtotal : subtotal + 15)}
+                                            {formatCurrency(subtotal)}
                                         </span>
                                     </div>
                                 </div>
 
                                 <button
                                     onClick={() => router.push('/checkout')}
-                                    className="w-full bg-[#222222] hover:bg-[#f6c947] hover:text-[#222222] text-white py-4 text-xs font-black uppercase tracking-[0.2em] transition-all rounded-none shadow-md mt-4"
+                                    className="w-full bg-[#222222] hover:bg-[#f6c947] hover:text-[#222222] text-white py-4 text-xs font-black uppercase tracking-[0.2em] transition-all rounded-lg shadow-md mt-4"
                                 >
                                     Proceed to Checkout
                                 </button>

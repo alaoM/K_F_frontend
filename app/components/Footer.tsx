@@ -51,24 +51,24 @@ export default function Footer() {
                             Join Our Newsletter
                         </h3>
                         <p className="text-gray-300 mt-1 text-xs uppercase tracking-widest font-bold">
-                            Get 20% off on your first purchase
+                            Get exclusive style drops and first-order deals
                         </p>
                     </div>
 
                     <div className="w-full max-w-xl">
-                        <div className="flex border border-gray-700 focus-within:border-[#f6c947] transition-colors rounded-none">
+                        <div className="flex border border-gray-700 focus-within:border-[#f6c947] transition-colors rounded-full overflow-hidden bg-[#222222] p-1">
                             <input
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="Enter your email.."
-                                className="flex-1 px-5 py-3.5 outline-none text-xs font-medium bg-[#222222] text-white placeholder-gray-400 rounded-none"
+                                placeholder="Enter your email address..."
+                                className="flex-1 px-5 py-2.5 outline-none text-xs font-medium bg-transparent text-white placeholder-gray-400"
                                 disabled={isSubmitting}
                             />
                             <button
                                 onClick={handleSubscribe}
                                 disabled={isSubmitting}
-                                className="bg-[#f6c947] text-[#111111] px-8 uppercase text-xs font-black tracking-[0.2em] hover:bg-white transition-colors disabled:opacity-50 rounded-none"
+                                className="bg-[#f6c947] text-[#111111] px-7 py-2.5 uppercase text-xs font-black tracking-[0.2em] hover:bg-white transition-colors disabled:opacity-50 rounded-full cursor-pointer"
                             >
                                 {isSubmitting ? "..." : "Subscribe"}
                             </button>
@@ -80,21 +80,30 @@ export default function Footer() {
             {/* Middle Footer */}
             <div className="container mx-auto px-4 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-                    {/* Logo & Follow Us */}
+                    {/* Logo & Follow Us (High-visibility light badge on dark footer) */}
                     <div className="space-y-6">
-                        <Link href="/" className="inline-block hover:opacity-90 transition-opacity">
-                            <Image src="/logo.png" alt="F&K logo" width={180} height={60} className="object-contain" />
+                        <Link
+                            href="/"
+                            className="inline-flex items-center bg-white/95 px-4 py-2 rounded-xl shadow-md hover:opacity-95 transition-opacity"
+                        >
+                            <Image
+                                src="/logo.png"
+                                alt="FaanKs Logo"
+                                width={190}
+                                height={66}
+                                className="object-contain h-11 w-auto"
+                            />
                         </Link>
                         <p className="text-gray-300 text-xs leading-relaxed font-normal">
-                            Premium fashion and lifestyle marketplace. Discover curated collections from top verified digital storefronts.
+                            FaanKs is a premier fashion and lifestyle marketplace connecting shoppers with curated collections from verified storefronts and escrow-protected checkout.
                         </p>
                         <div className="space-y-3">
                             <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#f6c947]">Follow Us</h4>
                             <div className="flex gap-2">
-                                <SocialIcon icon={<Facebook size={14} />} />
-                                <SocialIcon icon={<Twitter size={14} />} />
-                                <SocialIcon icon={<Instagram size={14} />} />
-                                <SocialIcon icon={<Youtube size={14} />} />
+                                <SocialIcon icon={<Facebook size={14} />} label="Facebook" />
+                                <SocialIcon icon={<Twitter size={14} />} label="Twitter" />
+                                <SocialIcon icon={<Instagram size={14} />} label="Instagram" />
+                                <SocialIcon icon={<Youtube size={14} />} label="YouTube" />
                             </div>
                         </div>
                     </div>
@@ -103,19 +112,22 @@ export default function Footer() {
                     <div className="lg:pl-6">
                         <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#f6c947] mb-6">Shop</h4>
                         <ul className="space-y-3">
-                            <li><FooterLink label="Shops" href="/shops" /></li>
-                            <li><FooterLink label="Categories" href="/collections" /></li>
-                            <li><FooterLink label="Blogs" href="/blog" /></li>
+                            <li><FooterLink label="All Collections" href="/collections" /></li>
+                            <li><FooterLink label="Verified Stores" href="/shops" /></li>
+                            <li><FooterLink label="Shopping Cart" href="/cart" /></li>
+                            <li><FooterLink label="Track My Orders" href="/orders" /></li>
+                            <li><FooterLink label="Fashion Blog" href="/blog" /></li>
                         </ul>
                     </div>
 
-                    {/* Company Links */}
+                    {/* Company & Help Links (Moved from Navbar) */}
                     <div>
-                        <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#f6c947] mb-6">Company</h4>
+                        <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#f6c947] mb-6">Company &amp; Support</h4>
                         <ul className="space-y-3">
-                            <li><FooterLink label="Sell on F&K" href="/onboarding/become-a-seller" /></li>
+                            <li><FooterLink label="Sell on FaanKs" href="/onboarding/become-a-seller" /></li>
                             <li><FooterLink label="About Us" href="/about" /></li>
                             <li><FooterLink label="Contact Us" href="/contact" /></li>
+                            <li><FooterLink label="Dispute Center" href="/disputes" /></li>
                             <li><FooterLink label="Privacy Policy" href="/privacy" /></li>
                             <li><FooterLink label="Terms & Conditions" href="/terms" /></li>
                         </ul>
@@ -123,7 +135,7 @@ export default function Footer() {
 
                     {/* Blogpost Section */}
                     <div>
-                        <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#f6c947] mb-6">Latest Blog</h4>
+                        <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#f6c947] mb-6">Latest from Blog</h4>
                         <div className="space-y-4">
                             {recentPosts.map((post, index) => (
                                 <Link key={index} href={`/blog/${post.slug}`} className="group block">
@@ -144,7 +156,7 @@ export default function Footer() {
             {/* Bottom Bar */}
             <div className="bg-[#0a0a0a] py-6 border-t border-gray-900">
                 <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-3 text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em]">
-                    <p>© {new Date().getFullYear()} F&K Fashion Hub. All Rights Reserved.</p>
+                    <p>© {new Date().getFullYear()} FaanKs. All Rights Reserved.</p>
                     <p>Powered by <span className="text-white font-black">Xeeneey</span></p>
                 </div>
             </div>
@@ -152,18 +164,23 @@ export default function Footer() {
     );
 }
 
-function FooterLink({ label, href = "#" }: { label: string; href?: string }) {
+function FooterLink({ label, href }: { label: string; href: string }) {
     return (
-        <Link href={href} className="text-xs text-gray-300 hover:text-[#f6c947] transition-colors font-semibold uppercase tracking-wider">
+        <Link href={href} className="text-gray-300 hover:text-[#f6c947] transition-all text-xs font-semibold flex items-center gap-2 group">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#f6c947] opacity-0 group-hover:opacity-100 transition-opacity" />
             {label}
         </Link>
     );
 }
 
-function SocialIcon({ icon }: { icon: React.ReactNode }) {
+function SocialIcon({ icon, label }: { icon: React.ReactNode; label: string }) {
     return (
-        <div className="w-8 h-8 border border-gray-700 flex items-center justify-center text-white hover:bg-[#f6c947] hover:text-[#111111] hover:border-[#f6c947] transition-all cursor-pointer rounded-none">
+        <a
+            href="#"
+            aria-label={label}
+            className="w-9 h-9 bg-[#1a1a1a] hover:bg-[#f6c947] hover:text-[#111111] flex items-center justify-center transition-all text-gray-300 rounded-full border border-gray-800"
+        >
             {icon}
-        </div>
+        </a>
     );
 }

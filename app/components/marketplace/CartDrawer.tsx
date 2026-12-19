@@ -3,7 +3,7 @@
 import React from 'react';
 import { formatCurrency } from '@/helpers/functions';
 import { useCartStore } from '@/store/useCartStore';
-import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingCart, ArrowRight, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
@@ -40,14 +40,14 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
         {/* Drawer Header */}
         <div className="p-4 sm:p-5 bg-[#111111] text-white flex justify-between items-center shrink-0 border-b-2 border-white/10">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag size={18} className="text-[#f6c947]" />
+            <ShoppingCart size={18} className="text-[#f6c947]" />
             <h3 className="font-black text-xs uppercase tracking-widest text-white">
               Shopping Cart ({totalItemCount})
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors rounded-none cursor-pointer"
+            className="p-1.5 text-gray-400 hover:text-white hover:bg-white/10 transition-colors rounded-lg cursor-pointer"
             aria-label="Close cart drawer"
           >
             <X size={20} />
@@ -67,7 +67,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
               </span>
               <span>{freeShippingProgress}%</span>
             </div>
-            <div className="w-full h-1.5 bg-gray-200 rounded-none overflow-hidden">
+            <div className="w-full h-1.5 bg-gray-200 rounded-xl overflow-hidden">
               <div
                 className="h-full bg-[#f6c947] transition-all duration-300"
                 style={{ width: `${freeShippingProgress}%` }}
@@ -80,8 +80,8 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-gray-500 gap-4 text-center py-12">
-              <div className="w-16 h-16 bg-gray-100 border border-gray-200 flex items-center justify-center rounded-none text-2xl">
-                🛍️
+              <div className="w-16 h-16 bg-gray-100 border border-gray-200 flex items-center justify-center rounded-full text-[#111111]">
+                <ShoppingCart size={26} />
               </div>
               <div className="space-y-1">
                 <p className="text-xs font-black uppercase tracking-wider text-[#111111]">Your cart is currently empty</p>
@@ -92,7 +92,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                   onClose();
                   router.push('/collections');
                 }}
-                className="text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] border border-[#f6c947] px-6 py-2.5 hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all rounded-none cursor-pointer mt-2"
+                className="text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] border border-[#f6c947] px-6 py-2.5 hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all rounded-lg cursor-pointer mt-2"
               >
                 Explore Marketplace
               </button>
@@ -103,7 +103,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                 <div key={item.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
                   <div className="flex gap-3.5">
                     {/* Item Thumbnail */}
-                    <div className="relative w-20 h-24 border border-gray-200 shrink-0 rounded-none overflow-hidden bg-gray-100">
+                    <div className="relative w-20 h-24 border border-gray-200 shrink-0 rounded-xl overflow-hidden bg-gray-100">
                       <Image
                         src={item.primaryImage || '/placeholder.png'}
                         alt={item.title}
@@ -151,9 +151,9 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
 
                   {/* Quantity Increment Controls & Remove Action */}
                   <div className="flex justify-between items-center pt-1">
-                    <div className="flex items-center border border-gray-300 rounded-none overflow-hidden bg-white">
+                    <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white">
                       <button
-                        className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 disabled:opacity-30 rounded-none text-gray-700 transition-colors cursor-pointer"
+                        className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 disabled:opacity-30 rounded-lg text-gray-700 transition-colors cursor-pointer"
                         disabled={item.quantity <= 1}
                         onClick={() => item.quantity > 1 && updateQuantity(item.id, item.quantity - 1)}
                         aria-label="Decrease quantity"
@@ -166,7 +166,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                       </span>
 
                       <button
-                        className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 rounded-none text-gray-700 transition-colors cursor-pointer"
+                        className="w-7 h-7 flex items-center justify-center hover:bg-gray-100 rounded-lg text-gray-700 transition-colors cursor-pointer"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         aria-label="Increase quantity"
                       >
@@ -208,7 +208,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                   onClose();
                   router.push('/checkout');
                 }}
-                className="w-full bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] py-3 text-xs font-black uppercase tracking-widest transition-all rounded-none flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] py-3 text-xs font-black uppercase tracking-widest transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight size={14} />
@@ -219,7 +219,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                   onClose();
                   router.push('/cart');
                 }}
-                className="w-full bg-white text-[#111111] border-2 border-[#111111] hover:bg-[#111111] hover:text-white py-2.5 text-xs font-black uppercase tracking-widest transition-all rounded-none text-center cursor-pointer"
+                className="w-full bg-white text-[#111111] border-2 border-[#111111] hover:bg-[#111111] hover:text-white py-2.5 text-xs font-black uppercase tracking-widest transition-all rounded-lg text-center cursor-pointer"
               >
                 View Full Cart
               </button>

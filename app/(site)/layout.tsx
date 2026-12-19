@@ -5,7 +5,7 @@ import Footer from "../components/Footer";
 
 async function getCategories() {
   try {
-    const baseUrl = process.env.BASE_URL || "https://api.fkstores.com";
+    const baseUrl = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://api.faanks.com";
     const res = await fetch(`${baseUrl}/categories`, {
       next: { revalidate: 300, tags: ['categories'] },
     });

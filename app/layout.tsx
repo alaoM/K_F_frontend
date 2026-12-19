@@ -8,24 +8,25 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://fkstores.com";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "fkstores — Nigeria's Fashion Marketplace",
-    template: "%s | fkstores",
+    default: "FaanKs — Fashion & Lifestyle Marketplace",
+    template: "%s | FaanKs",
   },
   description:
-    "Discover thousands of verified fashion brands and sellers on fkstores — Nigeria's premium online fashion marketplace. Shop clothing, accessories, and more with secure escrow payments.",
+    "Discover verified fashion brands and independent designers on FaanKs. Shop clothing, fabrics, shoes, bags, and accessories with escrow-protected checkout and nationwide delivery.",
   keywords: [
+    "FaanKs",
     "fashion marketplace",
     "buy clothes online Nigeria",
     "Nigerian fashion",
     "online shopping Nigeria",
-    "fkstores",
     "verified sellers",
+    "Ankara fashion",
     "clothing store",
     "accessories Nigeria",
   ],
-  authors: [{ name: "fkstores" }],
-  creator: "fkstores",
-  publisher: "fkstores",
+  authors: [{ name: "FaanKs" }],
+  creator: "FaanKs",
+  publisher: "FaanKs",
   robots: {
     index: true,
     follow: true,
@@ -38,34 +39,35 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_NG",
     url: SITE_URL,
-    siteName: "fkstores",
-    title: "fkstores — Nigeria's Fashion Marketplace",
+    siteName: "FaanKs",
+    title: "FaanKs — Fashion & Lifestyle Marketplace",
     description:
-      "Discover thousands of verified fashion brands and sellers. Shop clothing, accessories, and more with secure escrow payments.",
+      "Shop verified fashion brands, curated collections, and quality materials on FaanKs with escrow-protected checkout.",
     images: [
       {
         url: "/logo.png",
-        width: 1200,
-        height: 630,
-        alt: "fkstores — Nigeria's Fashion Marketplace",
+        width: 1000,
+        height: 353,
+        alt: "FaanKs Fashion Marketplace",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "fkstores — Nigeria's Fashion Marketplace",
+    title: "FaanKs — Fashion & Lifestyle Marketplace",
     description:
-      "Discover thousands of verified fashion brands and sellers on fkstores.",
+      "Discover verified fashion brands and sellers on FaanKs with secure escrow payments.",
     images: ["/logo.png"],
-    creator: "@fkstores",
+    creator: "@faanks",
   },
   icons: {
     icon: [
-      { url: "/logo.png" },
+      { url: "/favicon.png", type: "image/png" },
+      { url: "/favicon.ico" },
     ],
-    shortcut: ["/logo.png"],
+    shortcut: ["/favicon.png"],
     apple: [
-      { url: "/logo.png" },
+      { url: "/apple-touch-icon.png" },
     ],
   },
 };
@@ -79,20 +81,7 @@ const poppins = Poppins({
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: [
-    "400",
-    "500",
-    "600",
-    "700",
-    "800",
-    "900",
-    "400",
-    "500",
-    "600",
-    "700",
-    "800",
-    "900",
-  ],
+  weight: ["400", "500", "600", "700", "800", "900"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
   display: "swap",

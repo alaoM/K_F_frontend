@@ -11,7 +11,7 @@ export default function TermsPage() {
           <h1 className="text-3xl font-black text-[#222222] uppercase tracking-tight">Terms & Conditions</h1>
         </div>
 
-        <div className="border border-gray-200 p-8 space-y-6 rounded-none bg-gray-50 text-xs text-gray-700 leading-relaxed font-medium">
+        <div className="border border-gray-200 p-8 space-y-6 rounded-xl bg-gray-50 text-xs text-gray-700 leading-relaxed font-medium">
           <h2 className="text-sm font-bold uppercase text-[#222222]">1. Acceptance of Terms</h2>
           <p>By accessing F&K Fashion Hub, users and sellers agree to follow platform policies, marketplace guidelines, and honest transaction terms.</p>
 

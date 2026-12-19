@@ -63,23 +63,23 @@ const NotificationList: React.FC = () => {
           <h1 className="text-2xl font-black text-[#111111] uppercase tracking-tight">Activity Center</h1>
           <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mt-1">Track your store alerts and system notifications</p>
         </div>
-        <div className="flex items-center gap-2 bg-white p-1 rounded-none border border-gray-300 shadow-sm">
+        <div className="flex items-center gap-2 bg-white p-1 rounded-lg border border-gray-300 shadow-sm">
           <button 
             onClick={() => setFilter('all')}
-            className={`px-5 py-2 rounded-none text-xs font-black uppercase tracking-wider transition-all ${filter === 'all' ? 'bg-[#111111] text-[#f6c947]' : 'text-gray-600 hover:text-[#111111]'}`}
+            className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${filter === 'all' ? 'bg-[#111111] text-[#f6c947]' : 'text-gray-600 hover:text-[#111111]'}`}
           >
             All Logs
           </button>
           <button 
             onClick={() => setFilter('unread')}
-            className={`px-5 py-2 rounded-none text-xs font-black uppercase tracking-wider transition-all ${filter === 'unread' ? 'bg-[#111111] text-[#f6c947]' : 'text-gray-600 hover:text-[#111111]'}`}
+            className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${filter === 'unread' ? 'bg-[#111111] text-[#f6c947]' : 'text-gray-600 hover:text-[#111111]'}`}
           >
             Unread
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-none border border-gray-300 shadow-sm overflow-hidden min-h-[450px]">
+      <div className="bg-white rounded-lg border border-gray-300 shadow-sm overflow-hidden min-h-[450px]">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-28 space-y-4">
              <div className="w-10 h-10 border-4 border-gray-200 border-t-[#f6c947] rounded-full animate-spin" />
@@ -87,7 +87,7 @@ const NotificationList: React.FC = () => {
           </div>
         ) : filteredNotifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-28 space-y-4 text-center">
-            <div className="w-16 h-16 bg-gray-100 border border-gray-200 rounded-none flex items-center justify-center">
+            <div className="w-16 h-16 bg-gray-100 border border-gray-200 rounded-lg flex items-center justify-center">
                <Inbox size={32} className="text-gray-400" />
             </div>
             <div>
@@ -96,7 +96,7 @@ const NotificationList: React.FC = () => {
             </div>
             <button 
               onClick={() => fetchNotifications()}
-              className="px-6 py-2.5 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] rounded-none text-xs font-black uppercase tracking-wider transition-all shadow-sm"
+              className="px-6 py-2.5 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-sm"
             >
               Refresh Logs
             </button>
@@ -108,7 +108,7 @@ const NotificationList: React.FC = () => {
                 key={n.id} 
                 className={`group flex items-start gap-4 p-6 hover:bg-gray-50/80 transition-all relative ${!n.isRead ? 'bg-amber-50/30' : ''}`}
               >
-                <div className={`shrink-0 w-10 h-10 rounded-none flex items-center justify-center border shadow-xs ${
+                <div className={`shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border shadow-xs ${
                   n.type === 'order' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' :
                   n.type === 'dispute' ? 'bg-rose-50 text-rose-700 border-rose-300' :
                   'bg-gray-100 text-[#111111] border-gray-300'
@@ -123,7 +123,7 @@ const NotificationList: React.FC = () => {
                          {n.title}
                        </h3>
                        {!n.isRead && (
-                         <span className="bg-[#f6c947] text-[#111111] text-[9px] px-2 py-0.5 rounded-none font-black uppercase tracking-wider border border-[#111111]">New</span>
+                         <span className="bg-[#f6c947] text-[#111111] text-[9px] px-2 py-0.5 rounded-lg font-black uppercase tracking-wider border border-[#111111]">New</span>
                        )}
                     </div>
                     <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">

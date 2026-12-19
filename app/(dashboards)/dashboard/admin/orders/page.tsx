@@ -6,7 +6,6 @@ import React, { useState } from 'react'
 import {
   Eye,
   Printer,
-  MoreVertical,
   Search,
   Filter,
   Download,
@@ -14,15 +13,12 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import { formatCurrency } from '@/helpers/functions'
-import OrderPreviewModal from '@/app/components/DashboardComponents/OrderPreviewModal'
+import OrderPreviewModal, { printOrderInvoice } from '@/app/components/DashboardComponents/OrderPreviewModal'
 import { useApi } from '@/hooks/useApi'
 import { toast } from 'react-toastify'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryKeys'
 
-
-
-// ✅ HELPERS
 const getStatusStyles = (status: string) => {
   switch (status) {
     case 'shipped':
@@ -37,89 +33,163 @@ const getStatusStyles = (status: string) => {
 }
 
 const getPaymentStyles = (status: string) => {
-  return status === 'released'
-    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 font-black'
-    : 'bg-amber-100 text-amber-800 border border-amber-300 font-black'
+  if (status === 'released') return 'bg-emerald-100 text-emerald-800 border border-emerald-300 font-black'
+  if (status === 'refunded') return 'bg-rose-100 text-rose-800 border border-rose-300 font-black'
+  return 'bg-amber-100 text-amber-800 border border-amber-300 font-black'
 }
 
 export default function OrderList() {
   const fetcher = useApi()
   const [previewOrder, setPreviewOrder] = useState<any>(null)
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [paymentFilter, setPaymentFilter] = useState('all')
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
 
   const { data: sales = [], isLoading: loading } = useQuery({
     queryKey: queryKeys.orders.admin(),
     queryFn: async () => {
-      const res = await fetcher('/api/admin/orders');
-      return (res || []) as any[];
+      const res = await fetcher('/api/admin/orders')
+      return (Array.isArray(res) ? res : res?.data || []) as any[]
     },
     staleTime: 30 * 1000,
-  });
+  })
 
   const filteredSales = sales.filter((sale) => {
-    if (!search) return true;
-    const q = search.toLowerCase();
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (sale.fulfillmentStatus || '').toLowerCase() === statusFilter
+
+    const matchesPayment =
+      paymentFilter === 'all' ||
+      (sale.order?.paymentStatus || '').toLowerCase() === paymentFilter
+
+    if (!matchesStatus || !matchesPayment) return false
+    if (!search) return true
+
+    const q = search.toLowerCase()
     return (
       sale.productSnapshotTitle?.toLowerCase().includes(q) ||
       sale.order?.buyer?.fullName?.toLowerCase().includes(q) ||
+      sale.seller?.businessName?.toLowerCase().includes(q) ||
       sale.order?.id?.toLowerCase().includes(q)
-    );
-  });
+    )
+  })
+
+  const handleExportCsv = () => {
+    if (filteredSales.length === 0) {
+      toast.info('No orders to export')
+      return
+    }
+    const headers = ['Order ID', 'Product', 'Variant', 'Qty', 'Seller', 'Customer', 'Date', 'Amount (NGN)', 'Fulfillment', 'Payment']
+    const rows = filteredSales.map((sale) => {
+      const variant = [sale.variantSnapshotColor, sale.variantSnapshotSize].filter(Boolean).join(' / ')
+      const total = Number(sale.quantity) * Number(sale.priceAtPurchase)
+      return [
+        sale.order?.id || '',
+        sale.productSnapshotTitle || '',
+        variant,
+        sale.quantity,
+        sale.seller?.businessName || '',
+        sale.order?.buyer?.fullName || 'Anonymous',
+        new Date(sale.order?.createdAt || Date.now()).toISOString(),
+        total.toFixed(2),
+        sale.fulfillmentStatus || '',
+        sale.order?.paymentStatus || '',
+      ]
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .join(',')
+    })
+
+    const csv = [headers.join(','), ...rows].join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `platform-orders-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
     <div className="space-y-6">
-
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#111111]">Orders</h1>
           <p className="text-gray-500 text-xs uppercase tracking-wider font-semibold mt-1">
-            Track and manage platform customer orders & fulfillment
+            Track and manage platform customer orders &amp; fulfillment ({filteredSales.length})
           </p>
         </div>
 
-        <button className="flex items-center gap-2 border-2 border-[#111111] bg-white text-[#111111] px-5 py-2.5 rounded-none text-xs font-black uppercase tracking-wider hover:bg-[#111111] hover:text-white transition-all">
+        <button
+          onClick={handleExportCsv}
+          className="flex items-center gap-2 border-2 border-[#111111] bg-white text-[#111111] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#111111] hover:text-white transition-all cursor-pointer"
+        >
           <Download size={15} />
           Export Orders
         </button>
       </div>
 
       {/* FILTER BAR */}
-      <div className="flex flex-col md:flex-row gap-3 bg-white p-4 rounded-none border border-gray-300 shadow-sm">
-
+      <div className="flex flex-col md:flex-row gap-3 bg-white p-4 rounded-lg border border-gray-300 shadow-sm">
         <div className="relative flex-1">
           <input
-            placeholder="Search orders by product, customer, or ID..."
+            placeholder="Search orders by product, seller, customer, or ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-none text-xs font-semibold outline-none focus:border-[#111111] bg-white"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-xs font-semibold outline-none focus:border-[#111111] bg-white"
           />
           <Search size={15} className="absolute left-3 top-2.5 text-gray-400" />
         </div>
 
-        <button className="flex items-center gap-2 border border-gray-300 px-4 py-2 rounded-none text-xs font-black uppercase tracking-wider text-gray-700 bg-gray-50 hover:bg-gray-100 transition-colors">
+        <button
+          type="button"
+          onClick={() => setShowAdvancedFilters((prev) => !prev)}
+          className={`flex items-center gap-2 border px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${
+            showAdvancedFilters || paymentFilter !== 'all'
+              ? 'border-[#111111] bg-[#111111] text-[#f6c947]'
+              : 'border-gray-300 text-gray-700 bg-gray-50 hover:bg-gray-100'
+          }`}
+        >
           <Filter size={15} />
-          Filters
+          Payment Filter
         </button>
 
-        <select className="border border-gray-300 px-3 py-2 rounded-none text-xs font-black uppercase tracking-wider text-gray-700 bg-white outline-none focus:border-[#111111]">
-          <option>All Status</option>
-          <option>Pending</option>
-          <option>Shipped</option>
-          <option>Delivered</option>
+        {showAdvancedFilters && (
+          <select
+            value={paymentFilter}
+            onChange={(e) => setPaymentFilter(e.target.value)}
+            className="border border-gray-300 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider text-gray-700 bg-white outline-none focus:border-[#111111]"
+          >
+            <option value="all">All Payments</option>
+            <option value="unpaid">Unpaid</option>
+            <option value="escrow_held">Escrow Held</option>
+            <option value="released">Released</option>
+            <option value="refunded">Refunded</option>
+          </select>
+        )}
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="border border-gray-300 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider text-gray-700 bg-white outline-none focus:border-[#111111]"
+        >
+          <option value="all">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="shipped">Shipped</option>
+          <option value="delivered">Delivered</option>
         </select>
       </div>
 
       {/* TABLE */}
-      <div className="bg-white rounded-none border border-gray-300 shadow-sm overflow-hidden">
-
+      <div className="bg-white rounded-lg border border-gray-300 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-sm">
-
-            {/* HEAD */}
+          <table className="w-full min-w-[960px] text-sm">
             <thead className="bg-gray-100 text-[#111111] font-black uppercase text-[11px] tracking-wider border-b-2 border-gray-200">
               <tr>
                 <th className="px-6 py-3.5 text-left">Product</th>
+                <th className="px-6 py-3.5 text-left">Seller</th>
                 <th className="px-6 py-3.5 text-left">Customer</th>
                 <th className="px-6 py-3.5 text-center">Date</th>
                 <th className="px-6 py-3.5 text-center">Amount</th>
@@ -129,34 +199,29 @@ export default function OrderList() {
               </tr>
             </thead>
 
-            {/* BODY */}
             <tbody className="divide-y divide-gray-200">
-
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-12 text-gray-400 text-xs font-bold uppercase tracking-wider">
+                  <td colSpan={8} className="text-center py-12 text-gray-400 text-xs font-bold uppercase tracking-wider">
                     Loading orders...
                   </td>
                 </tr>
               ) : filteredSales.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-12 text-gray-400 text-xs font-bold uppercase tracking-wider">
+                  <td colSpan={8} className="text-center py-12 text-gray-400 text-xs font-bold uppercase tracking-wider">
                     No orders found.
                   </td>
                 </tr>
               ) : (
                 filteredSales.map((sale) => {
-                  const total =
-                    sale.quantity * Number(sale.priceAtPurchase)
+                  const total = sale.quantity * Number(sale.priceAtPurchase)
 
                   return (
                     <tr key={sale.id} className="hover:bg-gray-50/80 transition-colors">
-
                       {/* PRODUCT */}
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-
-                          <div className="w-12 h-12 relative rounded-none overflow-hidden border border-gray-200 bg-gray-100 shrink-0">
+                          <div className="w-12 h-12 relative rounded-lg overflow-hidden border border-gray-200 bg-gray-100 shrink-0">
                             <Image
                               src={sale.productSnapshotImage || '/placeholder.png'}
                               alt={sale.productSnapshotTitle || 'Product'}
@@ -171,15 +236,24 @@ export default function OrderList() {
                             </p>
                             <p className="text-xs text-gray-500 font-semibold">
                               Qty: {sale.quantity}
+                              {sale.variantSnapshotColor ? ` · ${sale.variantSnapshotColor}` : ''}
+                              {sale.variantSnapshotSize ? ` · ${sale.variantSnapshotSize}` : ''}
                             </p>
                           </div>
                         </div>
                       </td>
 
+                      {/* SELLER */}
+                      <td className="px-6 py-4 text-left">
+                        <span className="text-xs font-bold text-gray-700">
+                          {sale.seller?.businessName || '—'}
+                        </span>
+                      </td>
+
                       {/* CUSTOMER */}
                       <td className="px-6 py-4 text-left">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-none bg-[#111111] text-[#f6c947] flex items-center justify-center text-xs font-black">
+                          <div className="w-7 h-7 rounded-lg bg-[#111111] text-[#f6c947] flex items-center justify-center text-xs font-black">
                             {sale.order?.buyer?.fullName?.charAt(0) || 'U'}
                           </div>
                           <span className="text-xs font-bold text-[#111111]">
@@ -192,9 +266,7 @@ export default function OrderList() {
                       <td className="px-6 py-4 text-center">
                         <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-600">
                           <Calendar size={13} />
-                          {new Date(
-                            sale.order?.createdAt || Date.now()
-                          ).toLocaleDateString()}
+                          {new Date(sale.order?.createdAt || Date.now()).toLocaleDateString()}
                         </div>
                       </td>
 
@@ -206,7 +278,7 @@ export default function OrderList() {
                       {/* STATUS */}
                       <td className="px-6 py-4 text-center">
                         <span
-                          className={`px-2.5 py-1 rounded-none text-[10px] uppercase tracking-wider ${getStatusStyles(
+                          className={`px-2.5 py-1 rounded-lg text-[10px] uppercase tracking-wider ${getStatusStyles(
                             sale.fulfillmentStatus
                           )}`}
                         >
@@ -217,48 +289,42 @@ export default function OrderList() {
                       {/* PAYMENT */}
                       <td className="px-6 py-4 text-center">
                         <span
-                          className={`px-2.5 py-1 rounded-none text-[10px] uppercase tracking-wider ${getPaymentStyles(
+                          className={`px-2.5 py-1 rounded-lg text-[10px] uppercase tracking-wider ${getPaymentStyles(
                             sale.order?.paymentStatus
                           )}`}
                         >
-                          {sale.order?.paymentStatus}
+                          {sale.order?.paymentStatus?.replace(/_/g, ' ')}
                         </span>
                       </td>
 
                       {/* ACTIONS */}
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-1.5">
-                          <button 
-                            onClick={() => setPreviewOrder(sale)} 
+                          <button
+                            onClick={() => setPreviewOrder(sale)}
                             title="Preview Order"
-                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-none transition-all duration-150 transform hover:scale-105 active:scale-95 shadow-sm"
+                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer"
                           >
                             <Eye size={14} />
                           </button>
-                          <button 
+                          <button
+                            onClick={() => printOrderInvoice(sale)}
                             title="Print invoice"
-                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-none transition-all duration-150 transform hover:scale-105 active:scale-95 shadow-sm"
+                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer"
                           >
                             <Printer size={14} />
                           </button>
-                          <button 
-                            title="More options"
-                            className="p-2 text-slate-500 hover:text-[#111111] bg-white hover:bg-gray-100 border border-gray-300 rounded-none transition-all duration-150 transform hover:scale-105 active:scale-95 shadow-sm"
-                          >
-                            <MoreVertical size={14} />
-                          </button>
                         </div>
                       </td>
-
                     </tr>
                   )
                 })
               )}
-
             </tbody>
           </table>
         </div>
       </div>
+
       {previewOrder && (
         <OrderPreviewModal
           orderItem={previewOrder}

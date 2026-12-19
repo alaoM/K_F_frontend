@@ -72,7 +72,7 @@ const BlogList: React.FC<{
         </div>
         <button
           onClick={onAddBlog}
-          className="flex items-center justify-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] px-6 py-2.5 rounded-none font-black text-xs uppercase tracking-wider hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all shadow-sm"
+          className="flex items-center justify-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] px-6 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all shadow-sm"
         >
           <Plus size={16} />
           Create New Post
@@ -80,7 +80,7 @@ const BlogList: React.FC<{
       </div>
 
       {/* FILTERS & SEARCH */}
-      <div className="bg-white p-4 rounded-none border border-gray-300 shadow-sm flex flex-col md:flex-row gap-4 items-center">
+      <div className="bg-white p-4 rounded-lg border border-gray-300 shadow-sm flex flex-col md:flex-row gap-4 items-center">
         <div className="relative flex-1 w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
           <input
@@ -88,13 +88,13 @@ const BlogList: React.FC<{
             placeholder="Search blog posts by title..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-none focus:border-[#111111] outline-none text-xs font-semibold transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-lg focus:border-[#111111] outline-none text-xs font-semibold transition-all"
           />
         </div>
       </div>
 
       {/* TABLE */}
-      <div className="bg-white rounded-none border border-gray-300 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-300 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -120,7 +120,7 @@ const BlogList: React.FC<{
                   <tr key={blog.id} className="hover:bg-gray-50/80 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-none bg-gray-100 border border-gray-200 overflow-hidden shrink-0">
+                        <div className="w-12 h-12 rounded-lg bg-gray-100 border border-gray-200 overflow-hidden shrink-0">
                           {blog.featuredImage ? (
                             <img src={blog.featuredImage} alt="" className="w-full h-full object-cover" />
                           ) : (
@@ -136,7 +136,7 @@ const BlogList: React.FC<{
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-xs font-mono font-semibold text-gray-700 bg-gray-100 px-2 py-1 border border-gray-200 rounded-none">/{blog.slug}</span>
+                      <span className="text-xs font-mono font-semibold text-gray-700 bg-gray-100 px-2 py-1 border border-gray-200 rounded-lg">/{blog.slug}</span>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
@@ -151,7 +151,7 @@ const BlogList: React.FC<{
                       <div className="flex items-center justify-end gap-1.5">
                         <button 
                           onClick={() => onEditBlog(blog)}
-                          className="p-2 bg-white hover:bg-[#111111] text-gray-700 hover:text-white border border-gray-300 rounded-none transition-all"
+                          className="p-2 bg-white hover:bg-[#111111] text-gray-700 hover:text-white border border-gray-300 rounded-lg transition-all"
                           title="Edit"
                         >
                           <Edit size={14} />
@@ -161,7 +161,7 @@ const BlogList: React.FC<{
                             setBlogToDelete(blog.id);
                             setShowDeleteModal(true);
                           }}
-                          className="p-2 bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 rounded-none transition-all"
+                          className="p-2 bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 rounded-lg transition-all"
                           title="Delete"
                         >
                           <Trash2 size={14} />

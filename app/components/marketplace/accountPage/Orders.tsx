@@ -122,8 +122,13 @@ export default function Orders({
     const pathname = usePathname()
     const router = useRouter()
     const { addItem } = useCartStore()
-    const reference = searchParams.get('reference')
-    const gatewayParam = searchParams.get('gateway') as PaymentMethod ?? 'paystack'
+    const reference =
+        searchParams.get('reference') ||
+        searchParams.get('tx_ref') ||
+        searchParams.get('transaction_id')
+    const gatewayParam =
+        (searchParams.get('gateway') as PaymentMethod) ||
+        (searchParams.get('tx_ref') ? 'flutterwave' : 'paystack')
 
     const queryClient = useQueryClient()
     const [isDisputeOpen, setIsDisputeOpen] = useState(false)
@@ -168,6 +173,25 @@ export default function Orders({
     )
 
     const [confirmDeliveryOrderId, setConfirmDeliveryOrderId] = useState<string | null>(null);
+    const [cancelOrderId, setCancelOrderId] = useState<string | null>(null);
+
+    const cancelOrderMutation = useMutation({
+        mutationFn: async (orderId: string) => {
+            const res = await fetch(`/api/orders/${orderId}/cancel`, { method: 'PATCH' })
+            const result = await res.json()
+            if (!res.ok) throw new Error(result.message || 'Could not cancel order')
+            return result
+        },
+        onSuccess: () => {
+            toast.success('Order cancelled and stock restored.')
+            queryClient.invalidateQueries({ queryKey: queryKeys.orders.all })
+            setCancelOrderId(null)
+        },
+        onError: (err: any) => {
+            toast.error(err.message || 'Failed to cancel order')
+            setCancelOrderId(null)
+        },
+    })
 
     // Confirm delivery mutation
     const confirmDeliveryMutation = useMutation({
@@ -257,7 +281,7 @@ export default function Orders({
                     <button
                         key={opt.value}
                         onClick={() => setFilter(opt.value)}
-                        className={`px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
                             filter === opt.value
                                 ? 'bg-[#111111] text-[#f6c947]'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -294,12 +318,12 @@ export default function Orders({
                         return (
                             <div
                                 key={order.id}
-                                className="border border-gray-200 rounded-none p-4 bg-white flex flex-col gap-3 shadow-xs"
+                                className="border border-gray-200 rounded-xl p-4 bg-white flex flex-col gap-3 shadow-xs"
                             >
                                 {/* Top row */}
                                 <div className="flex gap-3 items-start">
                                     {firstItem?.productSnapshotImage && (
-                                        <div className="relative w-12 h-12 rounded-none overflow-hidden border border-gray-200 shrink-0 bg-gray-50">
+                                        <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-gray-200 shrink-0 bg-gray-50">
                                             <Image
                                                 src={firstItem.productSnapshotImage}
                                                 fill
@@ -335,15 +359,15 @@ export default function Orders({
 
                                         {/* ✅ Status badges using correct API values */}
                                         <div className="flex gap-2 flex-wrap mt-2">
-                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-none text-[10px] font-black uppercase ${PAYMENT_STATUS_STYLE[order.paymentStatus]}`}>
+                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-black uppercase ${PAYMENT_STATUS_STYLE[order.paymentStatus]}`}>
                                                 {PAYMENT_STATUS_LABEL[order.paymentStatus]}
                                             </span>
-                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-none text-[10px] font-black uppercase ${ORDER_STATUS_STYLE[order.status]}`}>
+                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-black uppercase ${ORDER_STATUS_STYLE[order.status]}`}>
                                                 {ORDER_STATUS_LABEL[order.status]}
                                             </span>
                                             {/* ✅ Show fulfillment status only when payment is held */}
                                             {order.paymentStatus === 'escrow_held' && (
-                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-none text-[10px] font-black uppercase ${
+                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-black uppercase ${
                                                     allShipped
                                                         ? 'bg-green-50 text-green-800'
                                                         : 'bg-gray-100 text-gray-600'
@@ -359,20 +383,29 @@ export default function Orders({
                                 <div className="flex flex-wrap gap-2 pt-3 border-t border-gray-100">
 
                                     {canRetryPayment(order) && (
-                                        <button
-                                            onClick={() => handleRetryPayment(order.id)}
-                                            disabled={retryingId === order.id}
-                                            className="bg-[#111111] text-[#f6c947] px-3 py-1.5 rounded-none text-xs font-black uppercase tracking-wider disabled:opacity-60"
-                                        >
-                                            {retryingId === order.id ? 'Processing...' : 'Retry payment'}
-                                        </button>
+                                        <>
+                                            <button
+                                                onClick={() => handleRetryPayment(order.id)}
+                                                disabled={retryingId === order.id}
+                                                className="bg-[#111111] text-[#f6c947] px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-60 cursor-pointer"
+                                            >
+                                                {retryingId === order.id ? 'Processing...' : 'Retry payment'}
+                                            </button>
+                                            <button
+                                                onClick={() => setCancelOrderId(order.id)}
+                                                disabled={cancelOrderMutation.isPending && cancelOrderMutation.variables === order.id}
+                                                className="border border-gray-300 text-gray-700 hover:bg-gray-100 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider disabled:opacity-60 cursor-pointer"
+                                            >
+                                                Cancel order
+                                            </button>
+                                        </>
                                     )}
 
                                     {canConfirmDelivery(order) && (
                                         <button
                                             onClick={() => setConfirmDeliveryOrderId(order.id)}
                                             disabled={confirmingId === order.id}
-                                            className="bg-emerald-600 text-white px-3 py-1.5 rounded-none text-xs font-black uppercase tracking-wider disabled:opacity-60"
+                                            className="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-60"
                                         >
                                             {confirmingId === order.id ? 'Confirming...' : 'Confirm delivery'}
                                         </button>
@@ -381,7 +414,7 @@ export default function Orders({
                                     <button
                                         onClick={() => handleReorder(order)}
                                         disabled={!inStock}
-                                        className={`px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider ${
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider ${
                                             inStock
                                                 ? 'bg-gray-100 text-gray-800 hover:bg-gray-200'
                                                 : 'bg-gray-50 text-gray-400 cursor-not-allowed'
@@ -396,7 +429,7 @@ export default function Orders({
                                                 setSelectedOrderId(order.id)
                                                 setIsDisputeOpen(true)
                                             }}
-                                            className="bg-red-50 text-red-700 px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider hover:bg-red-100"
+                                            className="bg-red-50 text-red-700 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-red-100"
                                         >
                                             Dispute
                                         </button>
@@ -418,7 +451,7 @@ export default function Orders({
                         <button
                             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                             disabled={currentPage === 1}
-                            className="px-3 py-1.5 rounded-none text-xs font-bold uppercase bg-gray-100 text-gray-700 disabled:opacity-40 hover:bg-gray-200"
+                            className="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-gray-100 text-gray-700 disabled:opacity-40 hover:bg-gray-200"
                         >
                             Previous
                         </button>
@@ -428,7 +461,7 @@ export default function Orders({
                             <button
                                 key={page}
                                 onClick={() => setCurrentPage(page)}
-                                className={`w-8 h-8 rounded-none text-xs font-bold ${
+                                className={`w-8 h-8 rounded-lg text-xs font-bold ${
                                     page === currentPage
                                         ? 'bg-[#111111] text-[#f6c947]'
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -441,7 +474,7 @@ export default function Orders({
                         <button
                             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                             disabled={currentPage === totalPages}
-                            className="px-3 py-1.5 rounded-none text-xs font-bold uppercase bg-gray-100 text-gray-700 disabled:opacity-40 hover:bg-gray-200"
+                            className="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-gray-100 text-gray-700 disabled:opacity-40 hover:bg-gray-200"
                         >
                             Next
                         </button>
@@ -471,6 +504,19 @@ export default function Orders({
                 confirmText="Confirm & Release Payment"
                 variant="info"
                 isLoading={Boolean(confirmingId)}
+            />
+
+            <ConfirmModal
+                isOpen={Boolean(cancelOrderId)}
+                onClose={() => setCancelOrderId(null)}
+                onConfirm={() => {
+                    if (cancelOrderId) cancelOrderMutation.mutate(cancelOrderId);
+                }}
+                title="Cancel Unpaid Order"
+                message="Are you sure you want to cancel this unpaid order? Any reserved product stock will be released."
+                confirmText="Cancel Order"
+                variant="danger"
+                isLoading={cancelOrderMutation.isPending}
             />
         </div>
     )

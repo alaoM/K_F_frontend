@@ -63,7 +63,7 @@ const CategoryBanners = ({ categories = [] }: CategoryBannersProps) => {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-4">
             {topCategories.slice(0, 4).map((cat, i) => (
-              <div key={cat.id || i} className="aspect-square bg-gray-100 rounded-none border border-gray-200 relative overflow-hidden" />
+              <div key={cat.id || i} className="aspect-square bg-gray-100 rounded-xl border border-gray-200 relative overflow-hidden" />
             ))}
           </div>
         </div>
@@ -89,14 +89,14 @@ const CategoryBanners = ({ categories = [] }: CategoryBannersProps) => {
           <div className="flex items-center gap-2">
             <button
               id="cat-swiper-prev"
-              className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-white hover:bg-[#111111] text-[#111111] hover:text-white transition-colors flex items-center justify-center rounded-none shadow-sm cursor-pointer active:scale-95"
+              className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-white hover:bg-[#111111] text-[#111111] hover:text-white transition-colors flex items-center justify-center rounded-full shadow-sm cursor-pointer active:scale-95"
               aria-label="Previous Category"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               id="cat-swiper-next"
-              className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-white hover:bg-[#111111] text-[#111111] hover:text-white transition-colors flex items-center justify-center rounded-none shadow-sm cursor-pointer active:scale-95"
+              className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-white hover:bg-[#111111] text-[#111111] hover:text-white transition-colors flex items-center justify-center rounded-full shadow-sm cursor-pointer active:scale-95"
               aria-label="Next Category"
             >
               <ChevronRight size={20} />
@@ -140,7 +140,7 @@ const CategoryBanners = ({ categories = [] }: CategoryBannersProps) => {
           >
             {topCategories.map((cat, i) => (
               <SwiperSlide key={cat.id || i}>
-                <div className="group relative aspect-square overflow-hidden bg-[#111111] rounded-none border border-gray-200 transition-all duration-300 hover:shadow-xl hover:border-[#111111]">
+                <div className="group relative aspect-square overflow-hidden bg-[#111111] rounded-2xl border border-gray-200 transition-all duration-300 hover:shadow-xl hover:border-[#111111]">
                   {/* Category Image */}
                   <Image
                     src={cat.image || fallbackImages[i % fallbackImages.length]}
@@ -160,7 +160,7 @@ const CategoryBanners = ({ categories = [] }: CategoryBannersProps) => {
                   >
                     {/* Top Badge */}
                     <div className="flex items-center justify-between">
-                      <span className="inline-block bg-[#f6c947] text-[#111111] text-[9px] font-black uppercase tracking-[0.2em] px-2.5 py-1 shadow-sm">
+                      <span className="inline-block bg-[#f6c947] text-[#111111] text-[9px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full shadow-sm">
                         Category
                       </span>
                     </div>
@@ -175,7 +175,7 @@ const CategoryBanners = ({ categories = [] }: CategoryBannersProps) => {
                         <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-gray-200 group-hover:text-white transition-colors">
                           Explore Now
                         </span>
-                        <div className="w-8 h-8 bg-[#f6c947] text-[#111111] rounded-none flex items-center justify-center transform group-hover:translate-x-1.5 transition-transform shrink-0 shadow-sm">
+                        <div className="w-8 h-8 bg-[#f6c947] text-[#111111] rounded-full flex items-center justify-center transform group-hover:translate-x-1.5 transition-transform shrink-0 shadow-sm">
                           <ArrowRight size={15} />
                         </div>
                       </div>

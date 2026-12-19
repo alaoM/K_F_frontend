@@ -61,7 +61,7 @@ const ShopsClient = () => {
             placeholder="Search brands by name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-12 pl-11 pr-4 rounded-none bg-white border border-gray-300 outline-none text-xs font-medium text-gray-800"
+            className="w-full h-12 pl-11 pr-4 rounded-lg bg-white border border-gray-300 outline-none text-xs font-medium text-gray-800"
           />
           <Search className="absolute left-3.5 top-3.5 text-gray-400" size={18} />
         </div>
@@ -71,7 +71,7 @@ const ShopsClient = () => {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map(i => (
-              <div key={i} className="h-72 bg-gray-200 rounded-none animate-pulse" />
+              <div key={i} className="h-72 bg-gray-200 rounded-lg animate-pulse" />
             ))}
           </div>
         ) : filteredShops.length === 0 ? (
@@ -86,7 +86,7 @@ const ShopsClient = () => {
               <Link
                 key={shop.id}
                 href={`/store/${shop.id}`}
-                className="group bg-white rounded-none overflow-hidden border border-gray-200 hover:border-[#222222] transition-all duration-300 flex flex-col"
+                className="group bg-white rounded-xl overflow-hidden border border-gray-200 hover:border-[#222222] transition-all duration-300 flex flex-col"
               >
                 {/* BANNER */}
                 <div className="relative h-36 w-full overflow-hidden bg-gray-100">
@@ -99,7 +99,7 @@ const ShopsClient = () => {
                   <div className="absolute inset-0 bg-black/20" />
 
                   {shop.isVerified && (
-                    <div className="absolute top-3 right-3 bg-[#222222] text-[#f6c947] p-1.5 rounded-none">
+                    <div className="absolute top-3 right-3 bg-[#222222] text-[#f6c947] p-1.5 rounded-lg">
                       <ShieldCheck size={16} />
                     </div>
                   )}
@@ -107,7 +107,7 @@ const ShopsClient = () => {
 
                 {/* INFO */}
                 <div className="p-6 pt-0 -mt-8 relative flex-1 flex flex-col">
-                  <div className="w-16 h-16 relative rounded-none border-2 border-white bg-white shadow-md overflow-hidden mb-3 self-start">
+                  <div className="w-16 h-16 relative rounded-xl border-2 border-white bg-white shadow-md overflow-hidden mb-3 self-start">
                     <Image
                       src={shop.logo || '/default-logo.png'}
                       alt={shop.businessName}
@@ -138,10 +138,10 @@ const ShopsClient = () => {
                     </div>
 
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-[9px] font-black text-[#222222] px-2.5 py-1 bg-gray-100 uppercase tracking-widest rounded-none">
+                      <span className="text-[9px] font-black text-[#222222] px-2.5 py-1 bg-gray-100 uppercase tracking-widest rounded-lg">
                         Active Brand
                       </span>
-                      <div className="p-2 rounded-none bg-gray-100 group-hover:bg-[#222222] group-hover:text-white transition-colors">
+                      <div className="p-2 rounded-lg bg-gray-100 group-hover:bg-[#222222] group-hover:text-white transition-colors">
                         <ArrowRight size={16} />
                       </div>
                     </div>
@@ -155,7 +155,7 @@ const ShopsClient = () => {
 
       {/* BECOME A SELLER CTA */}
       <div className="bg-white border-t border-gray-200 py-16 px-4 text-center mt-12">
-        <div className="max-w-3xl mx-auto p-10 bg-[#222222] text-white rounded-none shadow-xl relative overflow-hidden">
+        <div className="max-w-3xl mx-auto p-10 bg-[#222222] text-white rounded-xl shadow-xl relative overflow-hidden">
           <div className="relative z-10">
             <h2 className="text-2xl md:text-3xl font-black mb-3 uppercase tracking-tight text-white">
               Want to launch your own brand?
@@ -165,7 +165,7 @@ const ShopsClient = () => {
             </p>
             <Link
               href="/signup?intent=seller"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#f6c947] text-[#222222] font-black text-xs uppercase tracking-widest hover:bg-yellow-400 transition-colors rounded-none"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#f6c947] text-[#222222] font-black text-xs uppercase tracking-widest hover:bg-yellow-400 transition-colors rounded-lg"
             >
               Get Started Now
               <ArrowRight size={16} />

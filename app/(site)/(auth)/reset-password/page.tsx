@@ -108,7 +108,7 @@ const ResetPasswordContent = () => {
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter new password"
-                  className="w-full border p-3 pr-11 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                  className="w-full border p-3 pr-11 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                   {...register("password", {
                     required: "Password is required",
                     minLength: {
@@ -142,7 +142,7 @@ const ResetPasswordContent = () => {
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm password"
-                  className="w-full border p-3 pr-11 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                  className="w-full border p-3 pr-11 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                   {...register("confirmPassword", {
                     required: "Confirm your password",
                     validate: (value) =>
@@ -176,7 +176,7 @@ const ResetPasswordContent = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest px-7 py-3.5 rounded-none transition mb-5 disabled:opacity-60 cursor-pointer"
+              className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest px-7 py-3.5 rounded-lg transition mb-5 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? "Resetting..." : "Reset Password"}
             </button>
@@ -184,7 +184,7 @@ const ResetPasswordContent = () => {
           </form>
 
           {/* Login CTA */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 bg-[#f6c947] rounded-none p-4 mt-8 text-center text-xs">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 bg-[#f6c947] rounded-lg p-4 mt-8 text-center text-xs">
             <span className="font-bold text-[#111111] uppercase tracking-wider">
               Remember your password?
             </span>

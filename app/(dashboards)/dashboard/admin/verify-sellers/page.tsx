@@ -118,7 +118,7 @@ export default function VerificationQueuePage() {
       </div>
 
       {/* Table Container */}
-      <div className="bg-white rounded-none border-2 border-gray-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-lg border-2 border-gray-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
@@ -173,7 +173,7 @@ export default function VerificationQueuePage() {
                         onClick={() => setSelectedSeller(user)}
                       >
                         {user.userAvatar || profile?.logoUrl ? (
-                          <div className="w-10 h-10 rounded-none overflow-hidden border border-[#111111] shrink-0 relative">
+                          <div className="w-10 h-10 rounded-lg overflow-hidden border border-[#111111] shrink-0 relative">
                             <Image
                               src={profile?.logoUrl || user.userAvatar}
                               alt={user.fullName || 'Seller'}
@@ -182,7 +182,7 @@ export default function VerificationQueuePage() {
                             />
                           </div>
                         ) : (
-                          <div className="w-10 h-10 rounded-none bg-[#111111] text-[#f6c947] border border-[#111111] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
+                          <div className="w-10 h-10 rounded-lg bg-[#111111] text-[#f6c947] border border-[#111111] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
                             {initials}
                           </div>
                         )}
@@ -244,7 +244,7 @@ export default function VerificationQueuePage() {
                         {/* VIEW DETAILS */}
                         <button
                           onClick={() => setSelectedSeller(user)}
-                          className="px-2.5 py-1.5 bg-white text-gray-800 hover:bg-gray-100 border border-gray-300 rounded-none text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                          className="px-2.5 py-1.5 bg-white text-gray-800 hover:bg-gray-100 border border-gray-300 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
                           title="View Full Application Dossier"
                         >
                           <Eye size={12} />
@@ -255,7 +255,7 @@ export default function VerificationQueuePage() {
                         <button
                           onClick={() => handleApprove(user.id)}
                           disabled={isCurrentProcessing && approveLoading}
-                          className="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 border border-emerald-600 rounded-none text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                          className="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 border border-emerald-600 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
                         >
                           {isCurrentProcessing && approveLoading ? (
                             <Loader2 size={12} className="animate-spin" />
@@ -269,7 +269,7 @@ export default function VerificationQueuePage() {
                         <button
                           onClick={() => setRejectTarget({ id: user.id, name: user.fullName || user.email })}
                           disabled={isCurrentProcessing && rejectLoading}
-                          className="px-3 py-1.5 bg-white text-rose-600 hover:bg-rose-50 border border-rose-300 rounded-none text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                          className="px-3 py-1.5 bg-white text-rose-600 hover:bg-rose-50 border border-rose-300 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
                         >
                           <XCircle size={12} />
                           Reject
@@ -287,7 +287,7 @@ export default function VerificationQueuePage() {
       {/* Seller Application Dossier Modal */}
       {selectedSeller && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-none border-2 border-[#111111] shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+          <div className="bg-white rounded-lg border-2 border-[#111111] shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b-2 border-gray-200 pb-4">
@@ -306,7 +306,7 @@ export default function VerificationQueuePage() {
               </div>
               <button
                 onClick={() => setSelectedSeller(null)}
-                className="p-1.5 text-gray-400 hover:text-[#111111] border border-gray-300 rounded-none hover:bg-gray-100 transition-colors cursor-pointer"
+                className="p-1.5 text-gray-400 hover:text-[#111111] border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -456,7 +456,7 @@ export default function VerificationQueuePage() {
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t-2 border-gray-200 pt-4">
               <button
                 onClick={() => setSelectedSeller(null)}
-                className="w-full sm:w-auto px-4 py-2 border border-gray-300 text-xs font-black uppercase tracking-wider text-gray-700 bg-white hover:bg-gray-100 rounded-none transition-all cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 border border-gray-300 text-xs font-black uppercase tracking-wider text-gray-700 bg-white hover:bg-gray-100 rounded-lg transition-all cursor-pointer"
               >
                 Close Dossier
               </button>
@@ -465,7 +465,7 @@ export default function VerificationQueuePage() {
                 <button
                   onClick={() => setRejectTarget({ id: selectedSeller.id, name: selectedSeller.fullName || selectedSeller.email })}
                   disabled={processingId === selectedSeller.id && rejectLoading}
-                  className="flex-1 sm:flex-initial px-4 py-2 bg-white text-rose-600 hover:bg-rose-50 border border-rose-300 rounded-none text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                  className="flex-1 sm:flex-initial px-4 py-2 bg-white text-rose-600 hover:bg-rose-50 border border-rose-300 rounded-lg text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
                 >
                   <XCircle size={14} />
                   Reject Application
@@ -474,7 +474,7 @@ export default function VerificationQueuePage() {
                 <button
                   onClick={() => handleApprove(selectedSeller.id)}
                   disabled={processingId === selectedSeller.id && approveLoading}
-                  className="flex-1 sm:flex-initial px-5 py-2 bg-emerald-600 text-white hover:bg-emerald-700 border border-emerald-600 rounded-none text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
+                  className="flex-1 sm:flex-initial px-5 py-2 bg-emerald-600 text-white hover:bg-emerald-700 border border-emerald-600 rounded-lg text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
                 >
                   {processingId === selectedSeller.id && approveLoading ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -492,7 +492,7 @@ export default function VerificationQueuePage() {
       {/* Styled Rejection Modal */}
       {rejectTarget && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-none border-2 border-[#111111] shadow-2xl max-w-md w-full p-6 space-y-4">
+          <div className="bg-white rounded-lg border-2 border-[#111111] shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b-2 border-gray-200 pb-3">
               <h3 className="text-sm font-black uppercase tracking-wider text-[#111111]">
                 Reject Seller Application
@@ -521,7 +521,7 @@ export default function VerificationQueuePage() {
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="e.g. Incomplete business documents or invalid identification details provided..."
                 rows={4}
-                className="w-full p-3 border border-gray-300 rounded-none text-xs text-[#111111] outline-none focus:border-[#111111] transition-all resize-none"
+                className="w-full p-3 border border-gray-300 rounded-lg text-xs text-[#111111] outline-none focus:border-[#111111] transition-all resize-none"
               />
             </div>
 
@@ -532,14 +532,14 @@ export default function VerificationQueuePage() {
                   setRejectReason('');
                 }}
                 disabled={rejectLoading}
-                className="px-4 py-2 border border-gray-300 text-xs font-black uppercase tracking-wider text-gray-700 bg-white hover:bg-gray-100 rounded-none transition-all cursor-pointer"
+                className="px-4 py-2 border border-gray-300 text-xs font-black uppercase tracking-wider text-gray-700 bg-white hover:bg-gray-100 rounded-lg transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRejectSubmit}
                 disabled={rejectLoading || !rejectReason.trim()}
-                className="px-4 py-2 bg-rose-600 text-white border border-rose-600 hover:bg-rose-700 text-xs font-black uppercase tracking-wider rounded-none transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                className="px-4 py-2 bg-rose-600 text-white border border-rose-600 hover:bg-rose-700 text-xs font-black uppercase tracking-wider rounded-lg transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
               >
                 {rejectLoading ? (
                   <Loader2 size={13} className="animate-spin" />

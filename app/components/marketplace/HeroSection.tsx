@@ -77,7 +77,7 @@ const HeroSection = () => {
           <button
             key={i}
             onClick={() => setCurrent(i)}
-            className={`h-1.5 rounded-none transition-all cursor-pointer ${i === current ? 'w-8 bg-[#222222]' : 'w-3 bg-[#cccccc] hover:bg-[#888888]'
+            className={`h-2 rounded-full transition-all cursor-pointer ${i === current ? 'w-8 bg-[#f6c947]' : 'w-3 bg-white/70 hover:bg-white'
               }`}
             aria-label={`Go to slide ${i + 1}`}
           />

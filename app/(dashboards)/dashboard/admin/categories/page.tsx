@@ -29,7 +29,7 @@ const RecursiveCategoryNode: React.FC<{
 
   return (
     <div className={`space-y-2 ${depth > 1 ? 'ml-3 sm:ml-6 pl-3 border-l-2 border-dashed border-gray-300 mt-2' : ''}`}>
-      <div className="flex items-center justify-between p-3.5 bg-white rounded-none border border-gray-300 shadow-xs hover:border-[#111111] transition-all group">
+      <div className="flex items-center justify-between p-3.5 bg-white rounded-lg border border-gray-300 shadow-xs hover:border-[#111111] transition-all group">
         <div className="flex items-center gap-3 min-w-0">
           {hasChildren ? (
             <button
@@ -43,7 +43,7 @@ const RecursiveCategoryNode: React.FC<{
           )}
 
           <div
-            className="w-9 h-9 rounded-none bg-gray-100 flex items-center justify-center text-lg border border-gray-300 shrink-0 bg-cover bg-center overflow-hidden px-1 select-none relative group/icon cursor-help"
+            className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center text-lg border border-gray-300 shrink-0 bg-cover bg-center overflow-hidden px-1 select-none relative group/icon cursor-help"
             style={category.image ? { backgroundImage: `url(${category.image})`, fontSize: '0' } : {}}
             title={category.icon || '📁'}
           >
@@ -53,7 +53,7 @@ const RecursiveCategoryNode: React.FC<{
                   {category.icon || '📁'}
                 </span>
                 {category.icon && (
-                  <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover/icon:flex items-center gap-1 bg-[#111111] text-[#f6c947] text-xs px-2.5 py-1.5 rounded-none shadow-2xl whitespace-nowrap z-[100] border border-gray-700 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover/icon:flex items-center gap-1 bg-[#111111] text-[#f6c947] text-xs px-2.5 py-1.5 rounded-lg shadow-2xl whitespace-nowrap z-[100] border border-gray-700 animate-in fade-in zoom-in-95 duration-150">
                     <span className="text-sm">{category.icon}</span>
                     <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#111111]" />
                   </div>
@@ -65,7 +65,7 @@ const RecursiveCategoryNode: React.FC<{
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h4 className="font-bold text-[#111111] text-sm truncate">{category.name}</h4>
-              <span className={`text-[10px] font-black px-2 py-0.5 rounded-none uppercase tracking-wider ${depthColors[depth] || 'bg-gray-700 text-white'}`}>
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-lg uppercase tracking-wider ${depthColors[depth] || 'bg-gray-700 text-white'}`}>
                 Gen {depth}
               </span>
             </div>
@@ -77,7 +77,7 @@ const RecursiveCategoryNode: React.FC<{
           {depth < 5 && (
             <button
               onClick={() => onAddSub(category.id)}
-              className="px-2.5 py-1 text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] border border-[#f6c947] hover:border-[#111111] rounded-none flex items-center gap-1 transition-all"
+              className="px-2.5 py-1 text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] border border-[#f6c947] hover:border-[#111111] rounded-lg flex items-center gap-1 transition-all"
               title="Add Subcategory"
             >
               <Plus size={13} /> Sub
@@ -85,7 +85,7 @@ const RecursiveCategoryNode: React.FC<{
           )}
           <button
             onClick={() => onEdit(category)}
-            className="p-1.5 text-gray-700 hover:text-white hover:bg-[#111111] border border-gray-300 rounded-none transition-all"
+            className="p-1.5 text-gray-700 hover:text-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all"
             title="Edit"
           >
             <Edit size={14} />
@@ -93,7 +93,7 @@ const RecursiveCategoryNode: React.FC<{
           {category.slug !== 'uncategorized' && (
             <button
               onClick={() => onDelete(category.id)}
-              className="p-1.5 text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 rounded-none transition-all"
+              className="p-1.5 text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 rounded-lg transition-all"
               title="Delete"
             >
               <Trash2 size={14} />
@@ -186,7 +186,7 @@ const CategoryList: React.FC = () => {
     <div className="space-y-6">
 
       {/* HEADER */}
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white p-6 rounded-none border border-gray-300 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-white p-6 rounded-lg border border-gray-300 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
             <FolderTree className="text-[#111111]" size={24} />
@@ -200,14 +200,14 @@ const CategoryList: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => refetch()}
-            className="p-2.5 rounded-none border border-gray-300 hover:bg-gray-100 text-[#111111] transition-colors"
+            className="p-2.5 rounded-lg border border-gray-300 hover:bg-gray-100 text-[#111111] transition-colors"
             title="Refresh Categories"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
           <button
             onClick={onCreateClick}
-            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-none shadow-sm transition-all"
+            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg shadow-sm transition-all"
           >
             <Plus size={16} /> New Root Category
           </button>
@@ -216,18 +216,18 @@ const CategoryList: React.FC = () => {
 
       {/* LIST */}
       {loading ? (
-        <div className="bg-white p-12 rounded-none border border-gray-300 text-center text-gray-400 font-bold uppercase tracking-wider text-xs">
+        <div className="bg-white p-12 rounded-lg border border-gray-300 text-center text-gray-400 font-bold uppercase tracking-wider text-xs">
           <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-[#111111]" />
           Loading category hierarchy...
         </div>
       ) : categories.length === 0 ? (
-        <div className="bg-white p-12 rounded-none border border-gray-300 text-center space-y-3">
+        <div className="bg-white p-12 rounded-lg border border-gray-300 text-center space-y-3">
           <FolderTree size={40} className="mx-auto text-gray-300" />
           <h3 className="font-black uppercase tracking-wider text-[#111111] text-sm">No categories found</h3>
           <p className="text-xs text-gray-500">Create your first root category to get started.</p>
           <button
             onClick={onCreateClick}
-            className="bg-[#111111] text-[#f6c947] px-5 py-2.5 rounded-none text-xs font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-all"
+            className="bg-[#111111] text-[#f6c947] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-all"
           >
             Create Category
           </button>

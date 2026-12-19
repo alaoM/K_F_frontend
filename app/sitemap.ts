@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fkstores.com';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4001';
+const API_URL = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4002';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -86,17 +86,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ── Dynamic: Seller storefronts ────────────────────────────────────────────
   let storeRoutes: MetadataRoute.Sitemap = [];
   try {
-    const res = await fetch(`${API_URL}/sellers?limit=500`, {
+    const res = await fetch(`${API_URL}/seller?limit=500`, {
       next: { revalidate: 86400 },
     });
     if (res.ok) {
       const json = await res.json();
-      const sellers: { id: string; updatedAt?: string }[] = Array.isArray(json)
+      const sellers: { id: string; storeSlug?: string; updatedAt?: string }[] = Array.isArray(json)
         ? json
         : json.data || [];
 
       storeRoutes = sellers.map((s) => ({
-        url: `${SITE_URL}/store/${s.id}`,
+        url: `${SITE_URL}/store/${s.storeSlug || s.id}`,
         lastModified: s.updatedAt ? new Date(s.updatedAt) : now,
         changeFrequency: 'weekly' as const,
         priority: 0.65,

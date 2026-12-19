@@ -22,7 +22,7 @@ const TopNotificationBar = ({ user }: { user: any }) => (
             <span className="opacity-40">|</span>
             <Link href="/signup" className="hover:opacity-80">Register</Link>
             <span className="opacity-40 hidden sm:inline">|</span>
-            <Link href="/signup?role=seller" className="hover:text-[#222222] transition-colors hidden sm:inline">Become a Seller</Link>
+            <Link href="/signup?role=seller" className="hover:text-[#222222] transition-colors hidden sm:inline">Sell on FaanKs</Link>
           </>
         ) : (
           <>
@@ -30,7 +30,7 @@ const TopNotificationBar = ({ user }: { user: any }) => (
             {user.role !== 'seller' && user.role !== 'admin' && (
               <>
                 <span className="opacity-40">|</span>
-                <Link href="/onboarding/become-a-seller" className="hover:text-[#222222] transition-colors underline decoration-2 underline-offset-4">Sell on F&K</Link>
+                <Link href="/onboarding/become-a-seller" className="hover:text-[#222222] transition-colors underline decoration-2 underline-offset-4">Sell on FaanKs</Link>
               </>
             )}
           </>
@@ -86,24 +86,24 @@ const Header = () => {
           <div className="flex items-center justify-between h-20 gap-4">
             {/* LOGO (Home function) */}
             <Link href="/" className="shrink-0 flex items-center gap-2">
-              <Image src="/logo.png" alt="F&K Logo" width={160} height={55} className="object-contain" priority />
+              <Image src="/logo.png" alt="FaanKs Logo" width={180} height={62} className="object-contain h-12 w-auto" priority />
             </Link>
 
             {/* SEARCH INPUT BAR ON NAVBAR (Desktop) */}
             <form onSubmit={handleSearchSubmit} className="hidden md:flex items-center flex-1 max-w-sm lg:max-w-md relative">
-              <Search className="absolute left-3.5 text-gray-400" size={16} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search products by title or category..."
-                className="w-full pl-10 pr-24 py-2 bg-gray-50 border border-gray-300 rounded-none text-xs font-medium focus:bg-white focus:border-[#222222] outline-none transition-all"
+                placeholder="Search products, brands, and categories..."
+                className="w-full pl-5 pr-12 py-2.5 bg-gray-50 border border-gray-300 rounded-full text-xs font-medium focus:bg-white focus:border-[#f6c947] outline-none transition-all"
               />
               <button
                 type="submit"
-                className="absolute right-1 bg-[#222222] hover:bg-[#f6c947] hover:text-[#222222] text-white px-4 py-1.5 rounded-none text-[10px] font-bold uppercase tracking-wider transition-colors"
+                aria-label="Search"
+                className="absolute right-1 inset-y-1 w-9 bg-[#f6c947] hover:bg-[#e5b836] text-[#111111] rounded-full flex items-center justify-center transition-colors cursor-pointer"
               >
-                Search
+                <Search size={16} strokeWidth={2.5} />
               </button>
             </form>
 
@@ -117,7 +117,7 @@ const Header = () => {
                   >
                     {link.title}
                     {link.label && (
-                      <span className="absolute top-3 -right-0 text-[8px] px-1.5 py-0.5 rounded-none text-white uppercase font-black bg-blue-500">
+                      <span className="absolute top-3 -right-0 text-[8px] px-1.5 py-0.5 rounded-lg text-white uppercase font-black bg-blue-500">
                         {link.label}
                       </span>
                     )}
@@ -128,7 +128,7 @@ const Header = () => {
 
                   {/* CATEGORIES DROPDOWN MENU - Sharp Rectangular Edges */}
                   {link.hasDropdown && (
-                    <div className="absolute top-full left-0 w-60 bg-white shadow-xl rounded-none border border-gray-200 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 transform translate-y-2 group-hover:translate-y-0">
+                    <div className="absolute top-full left-0 w-60 bg-white shadow-xl rounded-lg border border-gray-200 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 transform translate-y-2 group-hover:translate-y-0">
                       <div className="px-4 py-1 text-[10px] font-black uppercase tracking-widest text-gray-400 border-b border-gray-100 mb-1">
                         Select Category
                       </div>
@@ -195,7 +195,7 @@ const Header = () => {
               <Link href="/cart" className="text-[#222222] hover:text-[#f6c947] transition-colors relative p-1" title="Shopping Cart">
                 <ShoppingCart size={21} />
                 {mounted && cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-[#f6c947] text-[#222222] text-[10px] font-black w-4 h-4 flex items-center justify-center rounded-none shadow-sm">
+                  <span className="absolute -top-1.5 -right-1.5 bg-[#f6c947] text-[#222222] text-[10px] font-black w-4 h-4 flex items-center justify-center rounded-lg shadow-sm">
                     {cartCount}
                   </span>
                 )}
@@ -206,7 +206,7 @@ const Header = () => {
                 <button
                   onClick={() => logout(false)}
                   title="Logout"
-                  className="text-gray-700 hover:text-white hover:bg-red-600 border border-gray-200 transition-colors hidden sm:flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-gray-50 px-3 py-1.5 rounded-none"
+                  className="text-gray-700 hover:text-white hover:bg-red-600 border border-gray-200 transition-colors hidden sm:flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-gray-50 px-3 py-1.5 rounded-lg"
                 >
                   <LogOut size={16} />
                   <span>Logout</span>
@@ -227,7 +227,7 @@ const Header = () => {
 
         {/* MOBILE MENU */}
         {isMobileMenuOpen && (
-          <div className="xl:hidden bg-white border-t border-gray-200 py-4 absolute top-20 left-0 w-full shadow-lg z-50 rounded-none">
+          <div className="xl:hidden bg-white border-t border-gray-200 py-4 absolute top-20 left-0 w-full shadow-lg z-50 rounded-lg">
             <nav className="flex flex-col container mx-auto px-4 space-y-3">
 
               {/* MOBILE SEARCH BAR */}
@@ -238,11 +238,11 @@ const Header = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search products..."
-                  className="w-full pl-9 pr-20 py-2 bg-gray-50 border border-gray-300 rounded-none text-xs font-medium focus:bg-white focus:border-[#222222] outline-none"
+                  className="w-full pl-9 pr-20 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs font-medium focus:bg-white focus:border-[#222222] outline-none"
                 />
                 <button
                   type="submit"
-                  className="absolute right-1 bg-[#222222] text-white px-3 py-1 text-[10px] font-bold uppercase rounded-none"
+                  className="absolute right-1 bg-[#222222] text-white px-3 py-1 text-[10px] font-bold uppercase rounded-lg"
                 >
                   Search
                 </button>

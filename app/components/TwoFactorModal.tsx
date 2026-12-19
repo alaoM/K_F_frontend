@@ -103,15 +103,15 @@ export const TwoFactorModal = ({ isOpen, onClose, onSuccess }: TwoFactorModalPro
                             <p className="text-xs text-gray-500">Scan the QR code with Google Authenticator or Authy.</p>
                         </div>
 
-                        <div className="bg-gray-50 p-6 rounded-none flex flex-col items-center border border-gray-200 relative">
-                            {qrCodeUrl && <Image width={150} height={150} src={qrCodeUrl} className="rounded-none shadow-md border-4 border-white" alt="QR" />}
+                        <div className="bg-gray-50 p-6 rounded-lg flex flex-col items-center border border-gray-200 relative">
+                            {qrCodeUrl && <Image width={150} height={150} src={qrCodeUrl} className="rounded-lg shadow-md border-4 border-white" alt="QR" />}
 
                             <div className="mt-6 w-full space-y-2">
                                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">Manual Entry Key</p>
-                                <div className="flex items-center gap-2 bg-white p-2.5 rounded-none border border-gray-200">
+                                <div className="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-gray-200">
                                     <Key size={14} className="text-[#111111] shrink-0" />
                                     <code className="flex-1 text-xs font-mono font-bold text-gray-700 truncate">{setupData?.secret}</code>
-                                    <button onClick={copySecret} className="p-1.5 hover:bg-gray-100 rounded-none transition-colors cursor-pointer">
+                                    <button onClick={copySecret} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer">
                                         {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-gray-400" />}
                                     </button>
                                 </div>
@@ -119,7 +119,7 @@ export const TwoFactorModal = ({ isOpen, onClose, onSuccess }: TwoFactorModalPro
                         </div>
 
                         <div className='flex justify-end'>
-                            <button onClick={() => setStep('verify')} className="px-5 py-2.5 bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] rounded-none font-black uppercase tracking-widest text-xs transition-colors cursor-pointer">
+                            <button onClick={() => setStep('verify')} className="px-5 py-2.5 bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] rounded-lg font-black uppercase tracking-widest text-xs transition-colors cursor-pointer">
                                 I have linked my device
                             </button>
                         </div>
@@ -136,18 +136,18 @@ export const TwoFactorModal = ({ isOpen, onClose, onSuccess }: TwoFactorModalPro
                                 maxLength={6}
                                 value={verificationCode}
                                 onChange={(e) => setVerificationCode(e.target.value)}
-                                className="flex items-center justify-center p-2 rounded-none text-center text-3xl font-black tracking-[0.5em] bg-gray-50 border border-gray-300 outline-none focus:border-[#111111]"
+                                className="flex items-center justify-center p-2 rounded-lg text-center text-3xl font-black tracking-[0.5em] bg-gray-50 border border-gray-300 outline-none focus:border-[#111111]"
                             />
                         </div>
 
                         <div className="flex gap-2 justify-end">
-                            <button onClick={() => setStep('scan')} className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-none text-[#111111] font-bold text-xs uppercase tracking-wider cursor-pointer">
+                            <button onClick={() => setStep('scan')} className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-[#111111] font-bold text-xs uppercase tracking-wider cursor-pointer">
                                 Back
                             </button>
                             <button
                                 disabled={loading || verificationCode.length !== 6}
                                 onClick={handleVerify}
-                                className="px-5 py-2 bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] rounded-none font-black uppercase tracking-widest text-xs transition-colors cursor-pointer disabled:opacity-50"
+                                className="px-5 py-2 bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] rounded-lg font-black uppercase tracking-widest text-xs transition-colors cursor-pointer disabled:opacity-50"
                             >
                                 {loading ? <Loader2 className="animate-spin" size={14} /> : "Verify & Enable"}
                             </button>

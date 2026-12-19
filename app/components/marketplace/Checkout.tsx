@@ -38,14 +38,26 @@ export default function CheckoutPage() {
  
   const searchParams = useSearchParams()
  
-  const { items, getTotalPrice, removeItem, clearCart } = useCartStore()
+  const { items, orderNote, setOrderNote, getTotalPrice, removeItem, clearCart } = useCartStore()
   const { user, isLoading: isAuthLoading } = useAuth()
-  const reference = searchParams.get('reference')
+  const reference =
+    searchParams.get('reference') ||
+    searchParams.get('tx_ref') ||
+    searchParams.get('transaction_id')
+  const gatewayParam =
+    (searchParams.get('gateway') as PaymentMethod) ||
+    (searchParams.get('tx_ref') ? 'flutterwave' : 'paystack')
 
   const queryClient = useQueryClient()
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState(orderNote || '')
   const [shippingAddress, setShippingAddress] = useState('')
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (orderNote && !note) {
+      setNote(orderNote)
+    }
+  }, [orderNote])
 
   // Gateway selection state
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('paystack')
@@ -69,11 +81,14 @@ export default function CheckoutPage() {
     mutationFn: async () => {
       const payload = {
         items: items.map((item) => ({
-          productId: item.id,
+          productId: item.productId || item.id,
+          ...(item.variantId ? { variantId: item.variantId } : {}),
+          ...(item.color ? { selectedColor: item.color } : {}),
+          ...(item.size ? { selectedSize: item.size } : {}),
           quantity: item.quantity,
         })),
         shippingAddress,
-        noteToSeller: note,
+        ...(note.trim() ? { noteToSeller: note.trim() } : {}),
         paymentMethod,
       }
 
@@ -135,7 +150,7 @@ export default function CheckoutPage() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         {/* LEFT: Checkout Form */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-none shadow-sm border border-gray-200 space-y-6">
+        <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
           <h2 className="text-xl font-black uppercase text-[#111111]">Order details</h2>
 
           <div className="space-y-4">
@@ -147,7 +162,7 @@ export default function CheckoutPage() {
                 value={shippingAddress}
                 onChange={(e) => setShippingAddress(e.target.value)}
                 placeholder="Enter your full delivery address"
-                className="w-full h-24 p-3 border border-gray-300 rounded-none text-xs focus:border-[#111111] outline-none resize-none transition-all"
+                className="w-full h-24 p-3 border border-gray-300 rounded-lg text-xs focus:border-[#111111] outline-none resize-none transition-all"
               />
             </div>
 
@@ -157,9 +172,12 @@ export default function CheckoutPage() {
               </label>
               <textarea
                 value={note}
-                onChange={(e) => setNote(e.target.value)}
+                onChange={(e) => {
+                  setNote(e.target.value)
+                  setOrderNote(e.target.value)
+                }}
                 placeholder="Any special instructions for delivery?"
-                className="w-full h-24 p-3 border border-gray-300 rounded-none text-xs focus:border-[#111111] outline-none resize-none transition-all"
+                className="w-full h-24 p-3 border border-gray-300 rounded-lg text-xs focus:border-[#111111] outline-none resize-none transition-all"
               />
             </div>
 
@@ -174,7 +192,7 @@ export default function CheckoutPage() {
                     key={gw.value}
                     type="button"
                     onClick={() => setPaymentMethod(gw.value)}
-                    className={`flex items-center gap-3 p-4 rounded-none border transition-all text-left ${
+                    className={`flex items-center gap-3 p-4 rounded-lg border transition-all text-left ${
                       paymentMethod === gw.value
                         ? 'border-[#111111] bg-gray-50'
                         : 'border-gray-200 hover:border-gray-300 bg-white'
@@ -182,7 +200,7 @@ export default function CheckoutPage() {
                   >
                     {/* Radio indicator */}
                     <div
-                      className={`w-4 h-4 rounded-none border-2 flex items-center justify-center shrink-0 ${
+                      className={`w-4 h-4 rounded-lg border-2 flex items-center justify-center shrink-0 ${
                         paymentMethod === gw.value
                           ? 'border-[#111111] bg-[#111111]'
                           : 'border-gray-300'
@@ -199,7 +217,7 @@ export default function CheckoutPage() {
                     </div>
 
                     {gw.isDefault && (
-                      <span className="text-[10px] bg-green-100 text-green-800 px-2 py-0.5 rounded-none font-black uppercase">
+                      <span className="text-[10px] bg-green-100 text-green-800 px-2 py-0.5 rounded-lg font-black uppercase">
                         Default
                       </span>
                     )}
@@ -211,7 +229,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* RIGHT: Order Summary */}
-        <div className="bg-white p-6 rounded-none shadow-sm border border-gray-200 space-y-6 h-fit">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6 h-fit">
           <h2 className="text-base font-black uppercase text-[#111111]">
             Order Summary ({items.length})
           </h2>
@@ -225,13 +243,33 @@ export default function CheckoutPage() {
                   key={item.id}
                   className="flex gap-4 border-b border-gray-100 pb-4 mb-4 last:mb-0 last:border-0 last:pb-0"
                 >
-                  <div className="w-16 h-16 relative border border-gray-200 rounded-none overflow-hidden bg-gray-50 shrink-0">
+                  <div className="w-16 h-16 relative border border-gray-200 rounded-xl overflow-hidden bg-gray-50 shrink-0">
                     <Image src={item.primaryImage} alt={item.title} fill className="object-cover" />
                   </div>
                   <div className="text-xs flex-1 flex flex-col justify-between">
                     <div>
                       <p className="font-bold text-[#111111] line-clamp-1">{item.title}</p>
                       <p className="text-gray-400 text-[10px] mt-0.5">{item.businessName}</p>
+                      {(item.color || item.size) && (
+                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                          {item.color && (
+                            <span className="inline-flex items-center gap-1 bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold text-gray-700 border border-gray-200">
+                              {item.colorHex && (
+                                <span
+                                  className="w-2 h-2 rounded-full border border-gray-400 shrink-0"
+                                  style={{ backgroundColor: item.colorHex }}
+                                />
+                              )}
+                              {item.color}
+                            </span>
+                          )}
+                          {item.size && (
+                            <span className="bg-gray-100 px-1.5 py-0.5 text-[9px] font-mono font-bold text-gray-700 border border-gray-200">
+                              Size: {item.size}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                     <div className="flex justify-between items-center mt-2">
                       <p className="font-black text-[#111111]">
@@ -250,7 +288,7 @@ export default function CheckoutPage() {
             )}
           </div>
 
-          <div className="space-y-3 text-xs bg-gray-50 p-4 rounded-none border border-gray-100">
+          <div className="space-y-3 text-xs bg-gray-50 p-4 rounded-lg border border-gray-100">
             <div className="flex justify-between">
               <span className="text-gray-600 font-medium">Subtotal</span>
               <span className="font-bold">{formatCurrency(subtotal)}</span>
@@ -268,7 +306,7 @@ export default function CheckoutPage() {
           <button
             onClick={handlePlaceOrder}
             disabled={items.length === 0 || isSubmitting}
-            className="w-full bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] py-3.5 rounded-none font-black text-xs uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] py-3.5 rounded-lg font-black text-xs uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             {isSubmitting ? (
               <>
@@ -284,7 +322,7 @@ export default function CheckoutPage() {
 
       {reference && (
         <PaymentVerificationModal
-            gateway={searchParams.get('gateway') as PaymentMethod ?? 'paystack'}
+            gateway={gatewayParam}
         />
       )}
 

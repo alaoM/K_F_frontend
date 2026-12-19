@@ -114,7 +114,7 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
                             <button
                                 key={tab}
                                 onClick={() => setActiveTab(tab)}
-                                className={`whitespace-nowrap text-xs font-black uppercase tracking-[0.25em] transition-all relative pb-2 px-1 rounded-none ${activeTab === tab ? 'text-[#f6c947]' : 'text-gray-400 hover:text-[#222222]'
+                                className={`whitespace-nowrap text-xs font-black uppercase tracking-[0.25em] transition-all relative pb-2 px-1 rounded-lg ${activeTab === tab ? 'text-[#f6c947]' : 'text-gray-400 hover:text-[#222222]'
                                     }`}
                             >
                                 {tab}
@@ -153,7 +153,7 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
             <section className="py-12 border-t border-gray-200 bg-white">
                 <div className="container mx-auto px-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        <ServiceBlock icon={<Truck className="text-[#f6c947]" />} title="Free Shipping" desc="On all orders over $100" />
+                        <ServiceBlock icon={<Truck className="text-[#f6c947]" />} title="Free Shipping" desc="On all orders over ₦50,000" />
                         <ServiceBlock icon={<RefreshCw className="text-[#f6c947]" />} title="30 Days Return" desc="Money back guarantee" />
                         <ServiceBlock icon={<Headphones className="text-[#f6c947]" />} title="Online Support" desc="24/7 dedicated support" />
                         <ServiceBlock icon={<ShieldCheck className="text-[#f6c947]" />} title="Secure Payment" desc="100% secure payment" />
@@ -182,8 +182,8 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
 
 function ServiceBlock({ icon, title, desc }: { icon: React.ReactElement; title: string; desc: string }) {
     return (
-        <div className="flex items-center gap-4 group cursor-default p-4 border border-gray-100 rounded-none hover:border-[#222222] transition-colors">
-            <div className="w-12 h-12 rounded-none bg-[#f5f5f5] flex items-center justify-center transition-all group-hover:bg-[#222222] group-hover:text-white shrink-0">
+        <div className="flex items-center gap-4 group cursor-default p-4 border border-gray-100 rounded-lg hover:border-[#222222] transition-colors">
+            <div className="w-12 h-12 rounded-lg bg-[#f5f5f5] flex items-center justify-center transition-all group-hover:bg-[#222222] group-hover:text-white shrink-0">
                 {React.cloneElement(icon, { size: 22 } as any)}
             </div>
             <div>

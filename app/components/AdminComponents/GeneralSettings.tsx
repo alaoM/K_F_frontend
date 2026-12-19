@@ -227,7 +227,7 @@ const GeneralSettings = () => {
 
             {/* ================= ADMIN GLOBAL COMMISSION SETTINGS ================= */}
             {user.role === 'admin' && (
-                <div className="bg-white p-6 rounded-none border border-gray-300 shadow-sm space-y-5">
+                <div className="bg-white p-6 rounded-lg border border-gray-300 shadow-sm space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-4">
                         <div>
                             <h3 className="font-black uppercase tracking-tight text-[#111111] text-base">Global Platform Default Commission</h3>
@@ -239,7 +239,7 @@ const GeneralSettings = () => {
                             type="button"
                             onClick={handleSaveCommission}
                             disabled={loadingCommission}
-                            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-none transition-all shadow-sm disabled:opacity-50"
+                            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
                         >
                             <Save size={14} />
                             {loadingCommission ? "Saving..." : "Save Commission"}
@@ -257,13 +257,13 @@ const GeneralSettings = () => {
                                     max="100"
                                     value={globalCommission}
                                     onChange={(e) => setGlobalCommission(parseFloat(e.target.value) || 0)}
-                                    className="w-full border border-gray-300 rounded-none px-4 py-2.5 text-sm font-black text-[#111111] bg-white focus:border-[#111111] outline-none"
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm font-black text-[#111111] bg-white focus:border-[#111111] outline-none"
                                 />
                                 <span className="absolute right-4 top-2.5 text-xs font-black text-gray-400">%</span>
                             </div>
                         </div>
 
-                        <div className="p-3.5 bg-gray-50 rounded-none border border-gray-300 text-xs text-gray-700 space-y-1">
+                        <div className="p-3.5 bg-gray-50 rounded-lg border border-gray-300 text-xs text-gray-700 space-y-1">
                             <p className="font-black flex items-center gap-1 text-[#111111] uppercase tracking-wider text-[11px]">
                                 💡 Commission Resolution Hierarchy:
                             </p>
@@ -279,7 +279,7 @@ const GeneralSettings = () => {
             )}
 
             {/* ================= PROFILE ================= */}
-            <form onSubmit={profileForm.handleSubmit(updateProfile)} className="bg-white p-6 rounded-none border border-gray-300 shadow-sm space-y-6">
+            <form onSubmit={profileForm.handleSubmit(updateProfile)} className="bg-white p-6 rounded-lg border border-gray-300 shadow-sm space-y-6">
 
                 <div className="flex justify-between items-center border-b border-gray-200 pb-4">
                     <div>
@@ -290,7 +290,7 @@ const GeneralSettings = () => {
                     <button
                         type="submit"
                         disabled={loadingProfile}
-                        className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-none transition-all shadow-sm disabled:opacity-50"
+                        className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
                     >
                         <Save size={14} />
                         {loadingProfile ? "Saving..." : "Save Profile"}
@@ -299,11 +299,11 @@ const GeneralSettings = () => {
 
                 <div className="flex items-center gap-4">
                     <div className="relative group">
-                        <div className="w-32 h-32 rounded-none bg-gray-100 flex items-center justify-center border-2 border-gray-300 shadow-sm overflow-hidden relative">
+                        <div className="w-32 h-32 rounded-lg bg-gray-100 flex items-center justify-center border-2 border-gray-300 shadow-sm overflow-hidden relative">
                             {avatarSrc ? <Image unoptimized fill src={avatarSrc} className="object-cover" alt="Avatar" /> : <User size={48} className="text-gray-400" />}
                             {uploading && <div className="absolute inset-0 bg-white/70 flex items-center justify-center"><Loader2 className="animate-spin" /></div>}
                         </div>
-                        <button type="button" onClick={() => fileInputRef.current?.click()} className="absolute -bottom-2 -right-2 bg-[#111111] text-[#f6c947] p-2.5 rounded-none shadow-md hover:scale-105 transition-all border border-[#f6c947]"><Camera size={16} /></button>
+                        <button type="button" onClick={() => fileInputRef.current?.click()} className="absolute -bottom-2 -right-2 bg-[#111111] text-[#f6c947] p-2.5 rounded-lg shadow-md hover:scale-105 transition-all border border-[#f6c947]"><Camera size={16} /></button>
                         <input
                             type="file"
                             ref={fileInputRef}
@@ -348,7 +348,7 @@ const GeneralSettings = () => {
             </form>
 
             {/* ================= SELLER ================= */}
-            <form onSubmit={sellerForm.handleSubmit(updateSeller)} className="bg-white p-6 rounded-none border border-gray-300 shadow-sm space-y-6">
+            <form onSubmit={sellerForm.handleSubmit(updateSeller)} className="bg-white p-6 rounded-lg border border-gray-300 shadow-sm space-y-6">
 
                 <div className="flex justify-between items-center border-b border-gray-200 pb-4">
                     <div>
@@ -359,7 +359,7 @@ const GeneralSettings = () => {
                     <button
                         type="submit"
                         disabled={loadingSeller}
-                        className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-none transition-all shadow-sm disabled:opacity-50"
+                        className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
                     >
                         <Save size={14} />
                         {loadingSeller ? "Saving..." : "Save Store"}
@@ -371,7 +371,7 @@ const GeneralSettings = () => {
                     <div className="space-y-2">
                         <label className="text-xs font-black uppercase tracking-wider text-[#111111]">Store Logo</label>
 
-                        <div className="relative w-32 h-32 border border-gray-300 rounded-none bg-gray-50 overflow-hidden flex items-center justify-center">
+                        <div className="relative w-32 h-32 border border-gray-300 rounded-lg bg-gray-50 overflow-hidden flex items-center justify-center">
                             {logoPreview ? (
                                 <Image src={logoPreview} fill alt="Logo" className="object-cover" />
                             ) : (
@@ -388,7 +388,7 @@ const GeneralSettings = () => {
                         <button
                             type="button"
                             onClick={() => logoInputRef.current?.click()}
-                            className="text-xs bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase tracking-wider px-3 py-1.5 rounded-none transition-colors"
+                            className="text-xs bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors"
                         >
                             Upload Logo
                         </button>
@@ -413,7 +413,7 @@ const GeneralSettings = () => {
                     <div className="space-y-2">
                         <label className="text-xs font-black uppercase tracking-wider text-[#111111]">Store Banner</label>
 
-                        <div className="relative w-full h-32 border border-gray-300 rounded-none bg-gray-50 overflow-hidden flex items-center justify-center">
+                        <div className="relative w-full h-32 border border-gray-300 rounded-lg bg-gray-50 overflow-hidden flex items-center justify-center">
                             {bannerPreview ? (
                                 <Image src={bannerPreview} fill alt="Banner" className="object-cover" />
                             ) : (
@@ -430,7 +430,7 @@ const GeneralSettings = () => {
                         <button
                             type="button"
                             onClick={() => bannerInputRef.current?.click()}
-                            className="text-xs bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase tracking-wider px-3 py-1.5 rounded-none transition-colors"
+                            className="text-xs bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors"
                         >
                             Upload Banner
                         </button>
@@ -476,7 +476,7 @@ const Input = ({ label, register }: any) => (
         <label className="text-xs font-black uppercase tracking-wider text-[#111111]">{label}</label>
         <input
             {...register}
-            className="w-full border border-gray-300 rounded-none px-4 py-2 text-xs font-semibold bg-white focus:border-[#111111] outline-none"
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 text-xs font-semibold bg-white focus:border-[#111111] outline-none"
         />
     </div>
 )

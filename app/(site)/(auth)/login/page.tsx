@@ -108,7 +108,7 @@ const Page = () => {
                                     <input
                                         type="email"
                                         placeholder="Email address"
-                                        className="border p-3 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                                        className="border p-3 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                                         {...register("email", {
                                             required: "Email is required",
                                             pattern: {
@@ -130,7 +130,7 @@ const Page = () => {
                                         <input
                                             type={showPassword ? "text" : "password"}
                                             placeholder="Password"
-                                            className="w-full border p-3 pr-11 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                                            className="w-full border p-3 pr-11 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                                             {...register("password", {
                                                 required: "Password is required",
                                                 minLength: {
@@ -159,7 +159,7 @@ const Page = () => {
                                         type="checkbox"
                                         checked={rememberMe}
                                         onChange={(e) => setRememberMe(e.target.checked)}
-                                        className="h-4 w-4 rounded-none border-gray-300 text-[#111111] focus:ring-0 cursor-pointer"
+                                        className="h-4 w-4 rounded-lg border-gray-300 text-[#111111] focus:ring-0 cursor-pointer"
                                     />
                                     <label htmlFor="remember-me" className="block text-xs font-medium text-gray-600 uppercase tracking-wider cursor-pointer">
                                         Remember me
@@ -173,7 +173,7 @@ const Page = () => {
                                 <div className="flex flex-wrap items-center justify-between gap-5">
                                     <button
                                         type="submit"
-                                        className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] font-black text-xs uppercase tracking-widest px-8 py-3 rounded-none text-white transition mb-5 cursor-pointer disabled:opacity-50"
+                                        className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] font-black text-xs uppercase tracking-widest px-8 py-3 rounded-lg text-white transition mb-5 cursor-pointer disabled:opacity-50"
                                         disabled={isLoading}
                                     >
                                         {isLoading ? "Signing In..." : "Sign In"}
@@ -189,7 +189,7 @@ const Page = () => {
 
 
                     {/* Login link */}
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-2 bg-[#f6c947] rounded-none p-4 mt-8 text-center text-xs">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-2 bg-[#f6c947] rounded-lg p-4 mt-8 text-center text-xs">
                         <span className="font-bold text-[#111111] uppercase tracking-wider">
                             Don&apos;t have an account?
                         </span>

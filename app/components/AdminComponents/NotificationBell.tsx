@@ -137,12 +137,12 @@ const NotificationBell: React.FC = () => {
       {/* Bell Trigger Button */}
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="relative w-10 h-10 rounded-none bg-[#f8f8f8] border border-gray-200 text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] transition-all flex items-center justify-center cursor-pointer group"
+        className="relative w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all flex items-center justify-center cursor-pointer group"
         aria-label="Notifications"
       >
         <Bell size={18} className="group-hover:rotate-12 transition-transform" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-[#f6c947] text-[#111111] text-[9px] font-black min-w-[18px] h-[18px] px-1 rounded-none flex items-center justify-center border border-[#111111] animate-pulse">
+          <span className="absolute -top-1 -right-1 bg-[#f6c947] text-[#111111] text-[9px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border border-[#111111] animate-pulse">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -150,14 +150,14 @@ const NotificationBell: React.FC = () => {
 
       {/* Popover Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-none shadow-2xl border-2 border-[#111111] z-[200] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-[200] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
           {/* Header */}
           <div className="p-3.5 bg-[#111111] text-white flex items-center justify-between">
             <h3 className="font-black uppercase text-xs tracking-wider">
               Activity & Notifications
             </h3>
             {unreadCount > 0 && (
-              <span className="bg-[#f6c947] text-[#111111] text-[10px] px-2 py-0.5 rounded-none font-black uppercase tracking-wider">
+              <span className="bg-[#f6c947] text-[#111111] text-[10px] px-2 py-0.5 rounded-lg font-black uppercase tracking-wider">
                 {unreadCount} New
               </span>
             )}
@@ -180,7 +180,7 @@ const NotificationBell: React.FC = () => {
                   onClick={() => !n.isRead && markAsRead(n.id)}
                 >
                   <div className="flex gap-3 items-start">
-                    <div className={`w-2 h-2 rounded-none mt-1.5 shrink-0 ${!n.isRead ? 'bg-[#f6c947] border border-[#111111]' : 'bg-transparent'}`} />
+                    <div className={`w-2 h-2 rounded-lg mt-1.5 shrink-0 ${!n.isRead ? 'bg-[#f6c947] border border-[#111111]' : 'bg-transparent'}`} />
                     <div className="flex-1 space-y-1">
                       <div className="flex justify-between items-start gap-2">
                         <p className="text-xs font-black text-[#111111] leading-tight group-hover:text-[#f6c947] transition-colors uppercase tracking-tight">

@@ -4,7 +4,7 @@ import ProductDetailClient from './ProductDetailClient';
 export const dynamic = 'force-dynamic';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://fkstores.com';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4001';
+const API_URL = process.env.BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4002';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -17,22 +17,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const res = await fetch(`${API_URL}/products/${id}`, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error('Not found');
     const json = await res.json();
-    const product = json.data;
+    const product = json?.data ?? json;
 
     const title = product?.title || 'Product';
     const description = product?.description
       ? product.description.substring(0, 155)
-      : `Shop ${title} on fkstores. Secure escrow payment and fast delivery across Nigeria.`;
+      : `Shop ${title} on FaanKs. Secure escrow payment and fast delivery across Nigeria.`;
     const image = product?.primaryImage || '/logo.png';
-    const price = product?.price ? `₦${Number(product.price).toLocaleString()}` : '';
-    const seller = product?.seller?.businessName || 'fkstores';
+    const seller = product?.seller?.businessName || 'FaanKs';
 
     return {
       title,
       description,
       alternates: { canonical: `/products/${id}` },
       openGraph: {
-        title: `${title} | fkstores`,
+        title: `${title} | FaanKs`,
         description,
         url: `${SITE_URL}/products/${id}`,
         images: [{ url: image, width: 800, height: 800, alt: title }],
@@ -40,15 +39,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
       twitter: {
         card: 'summary_large_image',
-        title: `${title} | fkstores`,
+        title: `${title} | FaanKs`,
         description,
         images: [image],
       },
     };
   } catch {
     return {
-      title: 'Product | fkstores',
-      description: 'Shop fashion products from verified sellers on fkstores.',
+      title: 'Product Details',
+      description: 'Explore product details, fabric materials, and verified seller pricing on FaanKs.',
     };
   }
 }
@@ -62,7 +61,7 @@ export default async function ProductDetailPage({ params }: Props) {
     const res = await fetch(`${API_URL}/products/${id}`, { next: { revalidate: 3600 } });
     if (res.ok) {
       const json = await res.json();
-      const p = json.data;
+      const p = json?.data ?? json;
       if (p) {
         productJsonLd = {
           '@context': 'https://schema.org',
@@ -72,7 +71,7 @@ export default async function ProductDetailPage({ params }: Props) {
           image: [p.primaryImage, ...(p.otherImages || [])].filter(Boolean),
           brand: {
             '@type': 'Brand',
-            name: p.seller?.businessName || 'fkstores',
+            name: p.seller?.businessName || 'FaanKs',
           },
           offers: {
             '@type': 'Offer',
@@ -85,7 +84,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 : 'https://schema.org/OutOfStock',
             seller: {
               '@type': 'Organization',
-              name: p.seller?.businessName || 'fkstores',
+              name: p.seller?.businessName || 'FaanKs',
             },
           },
           aggregateRating: p.reviewCount > 0

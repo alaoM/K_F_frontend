@@ -5,11 +5,11 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
- 
+
 
 
     // 3. Call backend verification endpoint
-  const response =   await axios.post(
+    const response = await axios.post(
       `${process.env.BASE_URL}/auth/forgot-password`,
       body,
       {
@@ -19,7 +19,9 @@ export async function POST(request: Request) {
       }
     );
 
-   
+
+
+
     return NextResponse.json(
       {
         success: true,
@@ -32,9 +34,9 @@ export async function POST(request: Request) {
     const axiosError = error as AxiosError<any>;
 
     // Server-side logging ONLY
-    
 
-     
+
+
 
     // Network / backend unavailable
     return NextResponse.json(

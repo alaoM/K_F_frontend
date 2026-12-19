@@ -100,6 +100,7 @@ const DisputeCenter: React.FC = () => {
     return (
       <DisputeDetails
         dispute={selectedDispute as any}
+        viewMode="admin"
         onBack={() => setSelectedDispute(null)}
         onResolved={loadDisputes}
       />
@@ -121,7 +122,7 @@ const DisputeCenter: React.FC = () => {
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-none border-2 border-gray-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-lg border-2 border-gray-200 shadow-xs overflow-hidden">
         {/* Search & Filter Bar */}
         <div className="p-4 border-b-2 border-gray-200 flex flex-wrap items-center justify-between gap-4 bg-gray-50/50">
           <div className="relative flex-1 min-w-[240px] max-w-md">
@@ -130,13 +131,13 @@ const DisputeCenter: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by dispute ID, buyer, order #..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-none text-xs font-medium text-[#111111] bg-white outline-none focus:border-[#111111] transition-all"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-xs font-medium text-[#111111] bg-white outline-none focus:border-[#111111] transition-all"
             />
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 border border-gray-300 bg-white px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <div className="flex items-center gap-2 border border-gray-300 bg-white px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#111111]">
               <Filter size={13} className="text-gray-400" />
               <span>Status:</span>
               <select
@@ -241,7 +242,7 @@ const DisputeCenter: React.FC = () => {
 
                   {/* PRIORITY */}
                   <td className="px-6 py-4">
-                    <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-none text-[10px] font-black uppercase tracking-wider border ${getPriorityColor(dispute.priority)}`}>
+                    <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${getPriorityColor(dispute.priority)}`}>
                       <AlertCircle size={12} />
                       {dispute.priority}
                     </div>
@@ -249,7 +250,7 @@ const DisputeCenter: React.FC = () => {
 
                   {/* STATUS */}
                   <td className="px-6 py-4">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-none text-[10px] font-black uppercase tracking-wider border ${getStatusColor(dispute.status)}`}>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${getStatusColor(dispute.status)}`}>
                       {dispute.status.replace(/_/g, ' ')}
                     </span>
                   </td>
@@ -258,7 +259,7 @@ const DisputeCenter: React.FC = () => {
                   <td className="px-6 py-4 text-right">
                     <button
                       onClick={() => setSelectedDispute(dispute)}
-                      className="px-3 py-1.5 bg-[#f6c947] text-[#111111] border border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] rounded-none text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1"
+                      className="px-3 py-1.5 bg-[#f6c947] text-[#111111] border border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1"
                     >
                       <span>View Case</span>
                       <ArrowRight size={12} />

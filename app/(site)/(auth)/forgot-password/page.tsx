@@ -117,7 +117,7 @@ const Page = () => {
                 <input
                   type="email"
                   placeholder="Email address"
-                  className="border p-3 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                  className="border p-3 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                   {...register("email", {
                     required: "Email is required",
                     pattern: {
@@ -144,7 +144,7 @@ const Page = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] font-black text-xs uppercase tracking-widest px-7 py-3 rounded-none text-[#f6c947] transition mb-5 disabled:opacity-60 cursor-pointer"
+                className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] font-black text-xs uppercase tracking-widest px-7 py-3 rounded-lg text-[#f6c947] transition mb-5 disabled:opacity-60 cursor-pointer"
               >
                 {isLoading ? "Sending..." : "Send Reset Link"}
               </button>
@@ -155,7 +155,7 @@ const Page = () => {
           {/* Success UI */}
           {isSubmitted && (
             <div className="space-y-8 text-center animate-fadeIn">
-              <div className="w-20 h-20 bg-green-100 rounded-none flex items-center justify-center mx-auto mb-6">
+              <div className="w-20 h-20 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-6">
                 <span className="text-4xl">📩</span>
               </div>
 
@@ -191,7 +191,7 @@ const Page = () => {
           )}
 
           {/* Signup CTA */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 bg-[#f6c947] rounded-none p-4 mt-8 text-center text-xs">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 bg-[#f6c947] rounded-lg p-4 mt-8 text-center text-xs">
             <span className="font-bold text-[#111111] uppercase tracking-wider">
               Don&apos;t have an account?
             </span>

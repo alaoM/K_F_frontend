@@ -53,7 +53,7 @@ const PriceSlider = () => {
 
         {/* Active Range */}
         <div
-          className="absolute top-1/2 transform -translate-y-1/2 h-1 bg-[#111111] rounded-none"
+          className="absolute top-1/2 transform -translate-y-1/2 h-1 bg-[#111111] rounded-lg"
           style={{
             left: `${minPercent}%`,
             width: `${maxPercent - minPercent}%`
@@ -107,25 +107,25 @@ const PriceSlider = () => {
       {/* Inputs */}
       <div className="flex items-center gap-2 mt-4">
         
-        <div className="flex items-center border border-gray-300 rounded-none px-3 py-2 w-full text-xs">
+        <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 w-full text-xs">
           <span className="text-gray-500">$</span>
           <input
             type="number"
             value={minVal}
             onChange={(e) => handleMinChange(e)}
-            className="w-full outline-none ml-1 rounded-none text-xs"
+            className="w-full outline-none ml-1 rounded-lg text-xs"
           />
         </div>
 
         <span className="text-gray-400">-</span>
 
-        <div className="flex items-center border border-gray-300 rounded-none px-3 py-2 w-full text-xs">
+        <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 w-full text-xs">
           <span className="text-gray-500">$</span>
           <input
             type="number"
             value={maxVal}
             onChange={(e) => handleMaxChange(e)}
-            className="w-full outline-none ml-1 rounded-none text-xs"
+            className="w-full outline-none ml-1 rounded-lg text-xs"
           />
         </div>
 

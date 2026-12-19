@@ -16,7 +16,7 @@ const AdminUserDetailModal = ({ user, onClose, onSuspend, onActivate, onRestore 
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-      <div className="bg-white w-full max-w-2xl rounded-none border-2 border-[#111111] p-6 space-y-6 shadow-2xl">
+      <div className="bg-white w-full max-w-2xl rounded-lg border-2 border-[#111111] p-6 space-y-6 shadow-2xl">
 
         {/* Header */}
         <div className="flex justify-between items-center border-b-2 border-gray-200 pb-3">
@@ -34,7 +34,7 @@ const AdminUserDetailModal = ({ user, onClose, onSuspend, onActivate, onRestore 
           </div>
           <button 
             onClick={onClose} 
-            className="p-1 hover:bg-gray-100 text-gray-500 hover:text-[#111111] border border-gray-300 rounded-none transition-colors cursor-pointer"
+            className="p-1 hover:bg-gray-100 text-gray-500 hover:text-[#111111] border border-gray-300 rounded-lg transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -101,7 +101,7 @@ const AdminUserDetailModal = ({ user, onClose, onSuspend, onActivate, onRestore 
         <div className="flex justify-between items-center border-t-2 border-gray-200 pt-4">
           <button
             onClick={onClose}
-            className="text-xs font-black uppercase tracking-wider px-4 py-2 rounded-none border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 transition-colors cursor-pointer"
+            className="text-xs font-black uppercase tracking-wider px-4 py-2 rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 transition-colors cursor-pointer"
           >
             Close
           </button>
@@ -110,7 +110,7 @@ const AdminUserDetailModal = ({ user, onClose, onSuspend, onActivate, onRestore 
             {isDeleted ? (
               onRestore && (
                 <button
-                  className="text-xs font-black uppercase tracking-wider px-4 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-xs font-black uppercase tracking-wider px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-1.5 transition-colors cursor-pointer"
                   onClick={onRestore}
                 >
                   <RotateCcw size={13} />
@@ -119,14 +119,14 @@ const AdminUserDetailModal = ({ user, onClose, onSuspend, onActivate, onRestore 
               )
             ) : user.isSuspended || user.status === 'suspended' ? (
               <button
-                className="text-xs font-black uppercase tracking-wider px-4 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                className="text-xs font-black uppercase tracking-wider px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer"
                 onClick={onActivate}
               >
                 Activate Account
               </button>
             ) : (
               <button
-                className="text-xs font-black uppercase tracking-wider px-4 py-2 rounded-none bg-rose-50 text-rose-800 border border-rose-300 hover:bg-rose-100 transition-colors cursor-pointer"
+                className="text-xs font-black uppercase tracking-wider px-4 py-2 rounded-lg bg-rose-50 text-rose-800 border border-rose-300 hover:bg-rose-100 transition-colors cursor-pointer"
                 onClick={onSuspend}
               >
                 Suspend Account

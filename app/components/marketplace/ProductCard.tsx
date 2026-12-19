@@ -28,7 +28,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, view, onQuickView, o
 
   return (
     <div
-      className="group bg-white rounded-none border border-gray-200 hover:border-[#222222] transition-all duration-300 flex flex-col overflow-hidden"
+      className="group bg-white rounded-xl border border-gray-200 hover:border-[#222222] hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -43,11 +43,16 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, view, onQuickView, o
           />
         </Link>
 
-        {/* BADGE */}
-        <div className="absolute top-0 left-2 z-10">
-          <span className="bg-[#222222] text-white text-[9px] font-black px-2.5  uppercase tracking-widest rounded-none">
+        {/* BADGES */}
+        <div className="absolute top-2 left-2 z-10 flex flex-wrap gap-1">
+          <span className="bg-[#111111] text-white text-[9px] font-black px-2.5 py-0.5 uppercase tracking-widest rounded-full">
             New
           </span>
+          {product.material && (
+            <span className="bg-white/95 text-[#111111] border border-gray-200 text-[9px] font-bold px-2 py-0.5 uppercase tracking-wider rounded-full">
+              {product.material}
+            </span>
+          )}
         </div>
 
         {/* OVERLAY QUICK ACTIONS */}
@@ -55,21 +60,21 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, view, onQuickView, o
           <button
             onClick={(e) => { e.stopPropagation(); toast.info('Added to Wishlist'); }}
             title="Wishlist"
-            className="w-9 h-9 rounded-none border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-[#f6c947] hover:border-[#f6c947] hover:text-white transition-all"
+            className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-[#f6c947] hover:border-[#f6c947] hover:text-[#111111] transition-all cursor-pointer"
           >
             <Heart size={15} />
           </button>
           <button
             onClick={() => onQuickView(product)}
             title="Quick View"
-            className="w-9 h-9 rounded-none border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-[#f6c947] hover:border-[#f6c947] hover:text-white transition-all"
+            className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-[#f6c947] hover:border-[#f6c947] hover:text-[#111111] transition-all cursor-pointer"
           >
             <Eye size={15} />
           </button>
           <button
             onClick={handleAddToCart}
             title="Add to Cart"
-            className="w-9 h-9 rounded-none border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-[#f6c947] hover:border-[#f6c947] hover:text-white transition-all"
+            className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-[#f6c947] hover:border-[#f6c947] hover:text-[#111111] transition-all cursor-pointer"
           >
             <ShoppingCart size={15} />
           </button>

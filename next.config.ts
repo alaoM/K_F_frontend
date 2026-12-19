@@ -1,9 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -33,11 +30,16 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'assets.fkstores.com',
+        hostname: 'api.faanks.com',
+        pathname: '/uploads/**',
       },
       {
         protocol: 'https',
-        hostname: 'assets.example.com',
+        hostname: 'assets.faanks.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'assets.fkstores.com',
       },
       {
         protocol: 'https',

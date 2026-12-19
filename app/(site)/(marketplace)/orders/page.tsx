@@ -61,7 +61,7 @@ function OrdersContent() {
           <h1 className="text-base font-black uppercase text-[#111111]">My Orders</h1>
           <button
             onClick={() => setShowSidebar(true)}
-            className="px-4 py-2 bg-[#111111] text-[#f6c947] text-xs font-black uppercase tracking-wider rounded-none cursor-pointer"
+            className="px-4 py-2 bg-[#111111] text-[#f6c947] text-xs font-black uppercase tracking-wider rounded-lg cursor-pointer"
           >
             Menu
           </button>
@@ -74,7 +74,7 @@ function OrdersContent() {
           </div>
 
           {/* Content */}
-          <div className="col-span-1 lg:col-span-9 bg-white p-4 sm:p-6 rounded-none border border-gray-200 shadow-xs">
+          <div className="col-span-1 lg:col-span-9 bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-xs">
             <Orders setTotalOrders={setTotalOrders} />
           </div>
         </div>

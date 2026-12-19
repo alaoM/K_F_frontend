@@ -96,7 +96,7 @@ const onSubmit = async (data: FormData) => {
             )}
           </div>
           {error && (
-            <div className="mb-4 p-3 rounded-none bg-red-50 border border-red-200 text-xs text-center text-red-600 font-bold">
+            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-center text-red-600 font-bold">
               {error}
             </div>
           )}
@@ -107,7 +107,7 @@ const onSubmit = async (data: FormData) => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-gray-700">Name</label>
               <input
-                className="border p-3 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                className="border p-3 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                 placeholder="Full Name"
                 {...register("fullName", { required: "Name is required" })}
               />
@@ -122,7 +122,7 @@ const onSubmit = async (data: FormData) => {
               <input
                 type="email"
                 placeholder="Email address"
-                className="border p-3 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                className="border p-3 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                 {...register("email", {
                   required: "Email is required",
                   pattern: {
@@ -142,7 +142,7 @@ const onSubmit = async (data: FormData) => {
               <input
                 type="tel"
                 placeholder="Phone number"
-                className="border p-3 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                className="border p-3 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                 {...register("phoneNumber", { required: "Phone number is required" })}
               />
               {errors.phoneNumber && (
@@ -153,7 +153,7 @@ const onSubmit = async (data: FormData) => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-gray-700">Address</label>
               <input
-                className="border p-3 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                className="border p-3 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                 placeholder="Address"
                 {...register("address")}
               />
@@ -163,7 +163,7 @@ const onSubmit = async (data: FormData) => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-gray-700">City</label>
               <input
-                className="border p-3 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                className="border p-3 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                 placeholder="Location / City"
                 {...register("location")}
               />
@@ -177,7 +177,7 @@ const onSubmit = async (data: FormData) => {
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Password"
-                  className="w-full border p-3 pr-11 rounded-none border-gray-300 text-xs outline-none focus:border-[#111111]"
+                  className="w-full border p-3 pr-11 rounded-lg border-gray-300 text-xs outline-none focus:border-[#111111]"
                   {...register("password", {
                     required: "Password is required",
                     minLength: {
@@ -208,7 +208,7 @@ const onSubmit = async (data: FormData) => {
             <div className="flex items-start gap-2 text-xs">
               <input
                 type="checkbox"
-                className="mt-0.5 rounded-none border-gray-300 text-[#111111] focus:ring-0"
+                className="mt-0.5 rounded-lg border-gray-300 text-[#111111] focus:ring-0"
                 {...register("terms", {
                   required: "You must accept the terms"
                 })}
@@ -232,7 +232,7 @@ const onSubmit = async (data: FormData) => {
             <button
               disabled={isLoading}
               type="submit"
-              className="w-full bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest px-6 py-3.5 rounded-none transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest px-6 py-3.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
             >
               {isLoading ? 'Creating Account...' : 'Get Started'}
             </button>
@@ -240,7 +240,7 @@ const onSubmit = async (data: FormData) => {
           </form>
 
           {/* Login link */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 rounded-none p-4 mt-8 text-center text-xs bg-gray-50 border border-gray-100">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 rounded-lg p-4 mt-8 text-center text-xs bg-gray-50 border border-gray-100">
             <span className="font-bold text-gray-700 uppercase tracking-wider">
               Already have an account?
             </span>

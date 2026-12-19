@@ -8,12 +8,25 @@ import { formatDate } from '@/helpers/functions';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/context/AuthContext';
 
+/**
+ * Strips executable tags, inline event handlers, and javascript: URIs before rendering blog HTML.
+ */
+function sanitizeHtml(dirty: string): string {
+    if (!dirty) return '';
+    return dirty
+        .replace(/<\s*(script|iframe|object|embed|style|link|meta)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/<\s*(script|iframe|object|embed|link|meta)[^>]*\/?>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/(href|src)\s*=\s*(['"])\s*javascript:[^'"]*\2/gi, '$1="#"');
+}
+
 export default function BlogDetailClient() {
     const { slug } = useParams();
     const { user } = useAuth();
     const [post, setPost] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [recentPosts, setRecentPosts] = useState<any[]>([]);
+    const [topicCounts, setTopicCounts] = useState<{ name: string; count: number }[]>([]);
 
     const [commentData, setCommentData] = useState({
         name: '',
@@ -22,7 +35,6 @@ export default function BlogDetailClient() {
     });
     const [submittingComment, setSubmittingComment] = useState(false);
 
-    // Sync user info to comment form
     useEffect(() => {
         if (user) {
             setCommentData(prev => ({
@@ -63,64 +75,94 @@ export default function BlogDetailClient() {
             } else {
                 toast.error(data.message || "Failed to submit comment");
             }
-        } catch (error) {
+        } catch {
             toast.error("An error occurred. Please try again.");
         } finally {
             setSubmittingComment(false);
         }
     };
 
-    const dummypost = {
-        title: "The Future of Sustainable Fashion in Digital Marketplaces",
-        author: "fkstores",
-        date: "May 16, 2026",
-        comments: 12,
-        image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop",
-        content: `
-            <p class="text-gray-600 leading-relaxed mb-6">
-                Sustainable fashion is no longer just a trend; it's a necessity. As we move further into 2026, the digital marketplace landscape is evolving to prioritize eco-friendly brands and transparent supply chains. Consumers are increasingly demanding accountability from the brands they support.
-            </p>
-        `,
-        tags: ["Fashion", "Sustainability", "Digital", "Tech"],
-    };
+    const handleShare = (platform: 'facebook' | 'twitter' | 'linkedin' | 'copy') => {
+        if (typeof window === 'undefined') return;
+        const url = window.location.href;
+        const title = post?.title || 'Blog Post';
 
-    const dummyrecentPosts = [
-        { title: "Top 10 Fashion Trends for Summer 2026", date: "May 14, 2026", image: "https://images.unsplash.com/photo-1523381235208-2592a89034d8?w=500&auto=format&fit=crop" },
-    ];
+        if (platform === 'copy') {
+            navigator.clipboard?.writeText(url).then(
+                () => toast.success('Article link copied to clipboard'),
+                () => toast.error('Could not copy link')
+            );
+            return;
+        }
+
+        const shareUrls: Record<'facebook' | 'twitter' | 'linkedin', string> = {
+            facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+            twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+            linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+        };
+
+        window.open(shareUrls[platform], '_blank', 'noopener,noreferrer,width=640,height=520');
+    };
 
     useEffect(() => {
         const fetchData = async () => {
+            setLoading(true);
             try {
                 const res = await fetch(`/api/blog/slug/${slug}`);
-                const data = await res.json();
-
-                if (data && data.title) {
-                    setPost({
-                        title: data.title,
-                        author: data.author?.fullName || 'Admin',
-                        date: formatDate(data.createdAt),
-                        comments: data.comments || [],
-                        image: data.featuredImage || "/blog/placeholder.jpg",
-                        content: data.content,
-                        tags: data.tags || []
-                    });
+                if (res.ok) {
+                    const raw = await res.json();
+                    const data = raw?.data ?? raw;
+                    if (data && data.title) {
+                        setPost({
+                            title: data.title,
+                            author: data.author?.fullName || 'Editorial Team',
+                            date: formatDate(data.createdAt),
+                            comments: Array.isArray(data.comments) ? data.comments : [],
+                            image: data.featuredImage || "/placeholder.png",
+                            content: sanitizeHtml(data.content || ''),
+                            tags: Array.isArray(data.tags) ? data.tags : []
+                        });
+                    } else {
+                        setPost(null);
+                    }
                 } else {
-                    setPost(dummypost);
+                    setPost(null);
                 }
 
                 const recentRes = await fetch('/api/blog');
-                const recentData = await recentRes.json();
-                const mappedRecent = (Array.isArray(recentData) ? recentData : recentData.data || []).map((p: any) => ({
-                    title: p.title,
-                    slug: p.slug,
-                    date: formatDate(p.createdAt),
-                    image: p.featuredImage || "/blog/placeholder.jpg"
-                }));
-                setRecentPosts(mappedRecent.length > 0 ? mappedRecent.slice(0, 3) : dummyrecentPosts);
+                if (recentRes.ok) {
+                    const recentData = await recentRes.json();
+                    const list = Array.isArray(recentData) ? recentData : recentData.data || [];
+                    const mappedRecent = list
+                        .filter((p: any) => p.slug !== slug)
+                        .map((p: any) => ({
+                            title: p.title,
+                            slug: p.slug,
+                            date: formatDate(p.createdAt),
+                            image: p.featuredImage || "/placeholder.png"
+                        }));
+                    setRecentPosts(mappedRecent.slice(0, 3));
+
+                    // Build dynamic topic counts from real post tags
+                    const tagMap = new Map<string, number>();
+                    for (const p of list) {
+                        if (Array.isArray(p.tags)) {
+                            for (const tag of p.tags) {
+                                const trimmed = String(tag).trim();
+                                if (trimmed) tagMap.set(trimmed, (tagMap.get(trimmed) || 0) + 1);
+                            }
+                        }
+                    }
+                    setTopicCounts(
+                        Array.from(tagMap.entries())
+                            .map(([name, count]) => ({ name, count }))
+                            .sort((a, b) => b.count - a.count)
+                            .slice(0, 8)
+                    );
+                }
             } catch (err) {
                 console.error(err);
-                setPost(dummypost);
-                setRecentPosts(dummyrecentPosts);
+                setPost(null);
             } finally {
                 setLoading(false);
             }
@@ -138,9 +180,17 @@ export default function BlogDetailClient() {
 
     if (!post) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center space-y-4">
-                <h1 className="text-2xl font-black text-[#243e6b] uppercase">Post Not Found</h1>
-                <Link href="/blog" className="text-[#f6c947] font-bold uppercase tracking-widest text-xs border-b border-[#f6c947]">Back to Blog</Link>
+            <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4 px-4 text-center">
+                <h1 className="text-2xl font-black text-[#111111] uppercase tracking-tight">Article Not Found</h1>
+                <p className="text-xs text-gray-500 max-w-md">
+                    The blog post you are looking for may have been removed or the URL is incorrect.
+                </p>
+                <Link
+                    href="/blog"
+                    className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-6 py-3 font-black uppercase tracking-widest text-xs transition-colors"
+                >
+                    Back to Blog
+                </Link>
             </div>
         );
     }
@@ -186,7 +236,7 @@ export default function BlogDetailClient() {
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <MessageSquare size={14} className="text-[#f6c947]" />
-                                    <span>{Array.isArray(post.comments) ? post.comments.length : post.comments} Comments</span>
+                                    <span>{post.comments.length} Comments</span>
                                 </div>
                             </div>
 
@@ -195,32 +245,63 @@ export default function BlogDetailClient() {
                                 {post.title}
                             </h1>
 
-                            {/* Content */}
+                            {/* Sanitized Content */}
                             <div
                                 className="prose prose-lg max-w-none mb-12"
                                 dangerouslySetInnerHTML={{ __html: post.content }}
                             />
 
                             {/* Tags */}
-                            <div className="flex flex-wrap gap-2 mb-10 pt-10 border-t border-gray-100">
-                                {post.tags.map((tag: string, index: number) => (
-                                    <span
-                                        key={index}
-                                        className="px-4 py-1.5 bg-gray-50 text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:bg-[#f6c947] hover:text-white transition-all cursor-pointer border border-gray-100"
-                                    >
-                                        {tag}
-                                    </span>
-                                ))}
-                            </div>
+                            {post.tags.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-10 pt-10 border-t border-gray-100">
+                                    {post.tags.map((tag: string, index: number) => (
+                                        <Link
+                                            key={index}
+                                            href={`/blog?tag=${encodeURIComponent(tag)}`}
+                                            className="px-4 py-1.5 bg-gray-50 text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:bg-[#f6c947] hover:text-[#111111] transition-all border border-gray-100"
+                                        >
+                                            {tag}
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
 
                             {/* Share */}
                             <div className="flex items-center gap-4 py-8 border-t border-b border-gray-100 mb-12">
                                 <span className="text-[11px] font-bold uppercase tracking-widest text-[#222222]">Share:</span>
                                 <div className="flex gap-2">
-                                    <button className="w-10 h-10 flex items-center justify-center border border-gray-100 hover:bg-[#f6c947] hover:text-white hover:border-[#f6c947] transition-all"><Facebook size={16} /></button>
-                                    <button className="w-10 h-10 flex items-center justify-center border border-gray-100 hover:bg-[#f6c947] hover:text-white hover:border-[#f6c947] transition-all"><Twitter size={16} /></button>
-                                    <button className="w-10 h-10 flex items-center justify-center border border-gray-100 hover:bg-[#f6c947] hover:text-white hover:border-[#f6c947] transition-all"><Linkedin size={16} /></button>
-                                    <button className="w-10 h-10 flex items-center justify-center border border-gray-100 hover:bg-[#f6c947] hover:text-white hover:border-[#f6c947] transition-all"><Link2 size={16} /></button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleShare('facebook')}
+                                        aria-label="Share on Facebook"
+                                        className="w-10 h-10 flex items-center justify-center border border-gray-100 hover:bg-[#f6c947] hover:text-[#111111] hover:border-[#f6c947] transition-all cursor-pointer"
+                                    >
+                                        <Facebook size={16} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleShare('twitter')}
+                                        aria-label="Share on X/Twitter"
+                                        className="w-10 h-10 flex items-center justify-center border border-gray-100 hover:bg-[#f6c947] hover:text-[#111111] hover:border-[#f6c947] transition-all cursor-pointer"
+                                    >
+                                        <Twitter size={16} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleShare('linkedin')}
+                                        aria-label="Share on LinkedIn"
+                                        className="w-10 h-10 flex items-center justify-center border border-gray-100 hover:bg-[#f6c947] hover:text-[#111111] hover:border-[#f6c947] transition-all cursor-pointer"
+                                    >
+                                        <Linkedin size={16} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleShare('copy')}
+                                        aria-label="Copy article link"
+                                        className="w-10 h-10 flex items-center justify-center border border-gray-100 hover:bg-[#f6c947] hover:text-[#111111] hover:border-[#f6c947] transition-all cursor-pointer"
+                                    >
+                                        <Link2 size={16} />
+                                    </button>
                                 </div>
                             </div>
 
@@ -232,8 +313,8 @@ export default function BlogDetailClient() {
                                 <div className="space-y-8">
                                     {Array.isArray(post.comments) && post.comments.map((comment: any, index: number) => (
                                         <div key={comment.id || index} className="flex gap-6">
-                                            <div className="w-16 h-16 bg-gray-100 rounded-none flex-shrink-0 flex items-center justify-center text-xl font-bold text-gray-400">
-                                                {comment.name.substring(0, 2).toUpperCase()}
+                                            <div className="w-16 h-16 bg-gray-100 rounded-lg flex-shrink-0 flex items-center justify-center text-xl font-bold text-gray-400">
+                                                {(comment.name || 'AN').substring(0, 2).toUpperCase()}
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-4 mb-2">
@@ -247,13 +328,15 @@ export default function BlogDetailClient() {
                                         </div>
                                     ))}
                                     {(!post.comments || post.comments.length === 0) && (
-                                        <p className="text-gray-400 text-sm italic uppercase tracking-widest font-bold">No comments yet. Be the first to share your thoughts!</p>
+                                        <p className="text-gray-400 text-sm italic uppercase tracking-widest font-bold">
+                                            No comments yet. Be the first to share your thoughts!
+                                        </p>
                                     )}
                                 </div>
                             </div>
 
                             {/* Comment Form */}
-                            <div className="bg-gray-50 p-10 rounded-none">
+                            <div className="bg-gray-50 p-10 rounded-xl">
                                 <h3 className="text-xl font-bold uppercase tracking-[0.2em] text-[#222222] mb-10">Leave a comment</h3>
                                 <form className="space-y-6" onSubmit={handleCommentSubmit}>
                                     {!user && (
@@ -303,7 +386,7 @@ export default function BlogDetailClient() {
                                     <button
                                         type="submit"
                                         disabled={submittingComment}
-                                        className="bg-[#222222] text-white px-12 py-4 uppercase text-xs font-bold tracking-[0.25em] hover:bg-[#f6c947] transition-colors disabled:opacity-50"
+                                        className="bg-[#222222] text-white px-12 py-4 uppercase text-xs font-bold tracking-[0.25em] hover:bg-[#f6c947] hover:text-[#111111] transition-colors disabled:opacity-50 cursor-pointer"
                                     >
                                         {submittingComment ? "Submitting..." : "Post Comment"}
                                     </button>
@@ -315,44 +398,47 @@ export default function BlogDetailClient() {
                     {/* Sidebar */}
                     <div className="lg:w-1/3">
                         <aside className="sticky top-24 space-y-12">
-                            {/* Recent Posts */}
-                            <div className="p-8 border border-gray-100 rounded-none">
-                                <h4 className="text-sm font-bold uppercase tracking-widest text-[#222222] mb-8">Recent Posts</h4>
-                                <div className="space-y-8">
-                                    {recentPosts.map((post, index) => (
-                                        <Link key={index} href={`/blog/${post.slug}`} className="flex gap-4 group cursor-pointer">
-                                            <div className="w-20 h-20 overflow-hidden flex-shrink-0">
-                                                <img src={post.image} alt={post.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <h5 className="text-[13px] font-bold text-[#222222] leading-tight group-hover:text-[#f6c947] transition-colors line-clamp-2">
-                                                    {post.title}
-                                                </h5>
-                                                <span className="text-[10px] font-bold text-gray-300 uppercase tracking-wider">{post.date}</span>
-                                            </div>
-                                        </Link>
-                                    ))}
+                            {recentPosts.length > 0 && (
+                                <div className="p-8 border border-gray-100 rounded-xl">
+                                    <h4 className="text-sm font-bold uppercase tracking-widest text-[#222222] mb-8">Recent Posts</h4>
+                                    <div className="space-y-8">
+                                        {recentPosts.map((rp, index) => (
+                                            <Link key={rp.slug || index} href={`/blog/${rp.slug}`} className="flex gap-4 group cursor-pointer">
+                                                <div className="w-20 h-20 overflow-hidden flex-shrink-0">
+                                                    <img src={rp.image} alt={rp.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <h5 className="text-[13px] font-bold text-[#222222] leading-tight group-hover:text-[#f6c947] transition-colors line-clamp-2">
+                                                        {rp.title}
+                                                    </h5>
+                                                    <span className="text-[10px] font-bold text-gray-300 uppercase tracking-wider">{rp.date}</span>
+                                                </div>
+                                            </Link>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
+                            )}
 
-                            {/* Categories */}
-                            <div className="p-8 border border-gray-100 rounded-none">
-                                <h4 className="text-sm font-bold uppercase tracking-widest text-[#222222] mb-6">Categories</h4>
-                                <ul className="space-y-4">
-                                    {[
-                                        { name: "Fashion", count: 18 },
-                                        { name: "Technology", count: 12 },
-                                        { name: "Lifestyle", count: 15 },
-                                        { name: "Business", count: 7 },
-                                        { name: "Sustainability", count: 9 },
-                                    ].map((cat, i) => (
-                                        <li key={i} className="flex justify-between items-center group cursor-pointer">
-                                            <span className="text-sm text-gray-500 group-hover:text-[#f6c947] transition-colors">{cat.name}</span>
-                                            <span className="text-[10px] font-bold text-gray-300">({cat.count})</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                            {topicCounts.length > 0 && (
+                                <div className="p-8 border border-gray-100 rounded-xl">
+                                    <h4 className="text-sm font-bold uppercase tracking-widest text-[#222222] mb-6">Topics</h4>
+                                    <ul className="space-y-4">
+                                        {topicCounts.map((topic) => (
+                                            <li key={topic.name}>
+                                                <Link
+                                                    href={`/blog?tag=${encodeURIComponent(topic.name)}`}
+                                                    className="flex justify-between items-center group"
+                                                >
+                                                    <span className="text-sm text-gray-500 group-hover:text-[#f6c947] transition-colors">
+                                                        {topic.name}
+                                                    </span>
+                                                    <span className="text-[10px] font-bold text-gray-300">({topic.count})</span>
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                         </aside>
                     </div>
                 </div>

@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import {
   Search,
   User as UserIcon,
-  ShoppingBag,
+  ShoppingCart,
   Menu,
   X,
   ChevronDown,
@@ -16,19 +16,10 @@ import {
   Package,
   Sparkles,
   Store,
-  Tag,
   ArrowRight,
   Flame,
-  BadgePercent,
   ShieldCheck,
   FolderTree,
-  ExternalLink,
-  Layers,
-  CheckCircle2,
-  Trash2,
-  Clock,
-  SlidersHorizontal,
-  ChevronUp,
 } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
 import { useAuth } from '@/context/AuthContext';
@@ -59,16 +50,13 @@ interface ProductSearchResult {
   seller?: { businessName: string };
 }
 
-/* -------------------------------------------------------------------------- */
-/* HELPER: Count all deep nested children recursively                         */
-/* -------------------------------------------------------------------------- */
 function countTotalDescendants(cat: CategoryItem): number {
   if (!cat.children || cat.children.length === 0) return 0;
   return cat.children.reduce((acc, child) => acc + 1 + countTotalDescendants(child), 0);
 }
 
 /* -------------------------------------------------------------------------- */
-/* RECURSIVE MOBILE ACCORDION CATEGORY NODE (Supports Generations 1 to 5)    */
+/* RECURSIVE MOBILE ACCORDION CATEGORY NODE                                   */
 /* -------------------------------------------------------------------------- */
 const RecursiveMobileCategory: React.FC<{
   category: CategoryItem;
@@ -76,27 +64,18 @@ const RecursiveMobileCategory: React.FC<{
   onClose: () => void;
 }> = ({ category, depth, onClose }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const hasChildren = category.children && category.children.length > 0;
-  const totalSubCount = countTotalDescendants(category);
+  const hasChildren = Boolean(category.children && category.children.length > 0);
 
   const depthStyles: Record<number, string> = {
-    1: 'font-black text-xs text-[#111111]',
-    2: 'font-bold text-xs text-gray-800',
-    3: 'font-semibold text-[11px] text-gray-700',
+    1: 'font-bold text-xs text-[#111111]',
+    2: 'font-semibold text-xs text-gray-800',
+    3: 'font-medium text-[11px] text-gray-700',
     4: 'font-medium text-[11px] text-gray-600',
     5: 'font-normal text-[10px] text-gray-500',
   };
 
-  const depthBadges: Record<number, string> = {
-    1: 'bg-[#f6c947] text-[#111111]',
-    2: 'bg-[#111111] text-white',
-    3: 'bg-blue-600 text-white',
-    4: 'bg-emerald-600 text-white',
-    5: 'bg-purple-600 text-white',
-  };
-
   return (
-    <div className={`w-full ${depth > 1 ? 'ml-3 pl-2.5 border-l-2 border-dashed border-gray-200 mt-1.5' : ''}`}>
+    <div className={`w-full ${depth > 1 ? 'ml-3 pl-2.5 border-l border-gray-200 mt-1' : ''}`}>
       <div className="flex items-center justify-between py-1.5 group">
         <Link
           href={`/collections?category=${encodeURIComponent(category.name)}`}
@@ -106,29 +85,15 @@ const RecursiveMobileCategory: React.FC<{
           {category.icon ? (
             <span className="text-sm shrink-0">{category.icon}</span>
           ) : (
-            <span className="w-1.5 h-1.5 bg-[#f6c947] rounded-none shrink-0" />
+            <span className="w-1.5 h-1.5 bg-[#f6c947] rounded-full shrink-0" />
           )}
           <span className="line-clamp-1">{category.name}</span>
-
-          {/* Depth Badge */}
-          {depth > 1 && (
-            <span className={`text-[8px] font-black px-1.5 py-0.2 rounded-none uppercase ${depthBadges[depth] || 'bg-gray-200 text-gray-700'}`}>
-              G{depth}
-            </span>
-          )}
-
-          {/* Child count */}
-          {totalSubCount > 0 && (
-            <span className="text-[9px] font-bold text-gray-400">
-              ({totalSubCount})
-            </span>
-          )}
         </Link>
 
         {hasChildren && (
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="p-1.5 text-gray-400 hover:text-[#111111] hover:bg-gray-100 transition-colors cursor-pointer"
+            className="p-1.5 text-gray-400 hover:text-[#111111] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
             aria-label="Toggle subcategories"
           >
             <ChevronDown size={14} className={`transform transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
@@ -153,7 +118,7 @@ const RecursiveMobileCategory: React.FC<{
 };
 
 /* -------------------------------------------------------------------------- */
-/* RECURSIVE FLYOUT SUBTREE RENDERER (For Desktop Flyout Generations 3, 4, 5) */
+/* RECURSIVE FLYOUT SUBTREE RENDERER                                          */
 /* -------------------------------------------------------------------------- */
 const RecursiveFlyoutTree: React.FC<{
   category: CategoryItem;
@@ -161,50 +126,37 @@ const RecursiveFlyoutTree: React.FC<{
   onClose: () => void;
 }> = ({ category, depth, onClose }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const hasChildren = category.children && category.children.length > 0;
-  const childCount = countTotalDescendants(category);
+  const hasChildren = Boolean(category.children && category.children.length > 0);
 
   return (
     <div className={`${depth > 2 ? 'pl-2.5 ml-1.5 border-l border-gray-200 my-1' : ''}`}>
       <div className="flex items-center justify-between py-1 group/item">
         <Link
           href={`/collections?category=${encodeURIComponent(category.name)}`}
-          className={`flex items-center gap-1.5 text-xs transition-all flex-1 ${depth === 2
+          className={`flex items-center gap-1.5 text-xs transition-all flex-1 ${
+            depth === 2
               ? 'font-black text-[#111111] hover:text-[#f6c947] uppercase'
               : depth === 3
-                ? 'font-bold text-gray-700 hover:text-[#f6c947] hover:translate-x-1'
-                : 'font-medium text-gray-500 hover:text-[#111111] hover:translate-x-1 text-[11px]'
-            }`}
+                ? 'font-semibold text-gray-700 hover:text-[#f6c947] hover:translate-x-0.5'
+                : 'font-medium text-gray-500 hover:text-[#111111] hover:translate-x-0.5 text-[11px]'
+          }`}
           onClick={onClose}
         >
           {category.icon && <span className="text-xs">{category.icon}</span>}
           <span className="line-clamp-1">{category.name}</span>
-
-          {depth > 2 && (
-            <span className="text-[8px] font-black px-1 py-0.2 bg-gray-100 text-gray-600 uppercase">
-              G{depth}
-            </span>
-          )}
-
-          {childCount > 0 && depth === 2 && (
-            <span className="text-[9px] font-bold text-gray-400">
-              ({childCount})
-            </span>
-          )}
         </Link>
 
         {hasChildren && depth >= 3 && (
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 text-gray-400 hover:text-[#111111] cursor-pointer"
-            title="Toggle deeper levels"
+            className="p-1 text-gray-400 hover:text-[#111111] rounded cursor-pointer"
+            title="Show more"
           >
             <ChevronDown size={11} className={`transform transition-transform duration-150 ${isExpanded ? 'rotate-180' : ''}`} />
           </button>
         )}
       </div>
 
-      {/* Auto-expand Generation 2 children; for Gen 3+, allow smooth collapsible view up to Gen 5 */}
       {hasChildren && (depth === 2 || isExpanded) && depth < 5 && (
         <div className={`space-y-0.5 ${depth === 2 ? 'pt-1.5 pb-2' : 'pt-0.5'}`}>
           {category.children!.map((child) => (
@@ -222,7 +174,7 @@ const RecursiveFlyoutTree: React.FC<{
 };
 
 /* -------------------------------------------------------------------------- */
-/* MAIN NAVBAR COMPONENT                                                */
+/* MAIN NAVBAR COMPONENT                                                      */
 /* -------------------------------------------------------------------------- */
 const EMPTY_CATEGORIES: CategoryItem[] = [];
 
@@ -239,35 +191,26 @@ export default function Navbar({
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
 
-  // Desktop Categories Dropdown & Hovered Root Node
   const [isCatMenuOpen, setIsCatMenuOpen] = useState(false);
   const [hoveredRootCat, setHoveredRootCat] = useState<CategoryItem | null>(
     initialCategories && initialCategories.length > 0 ? initialCategories[0] : null
   );
   const [categoryFilterQuery, setCategoryFilterQuery] = useState('');
+  const [mobileCatOpen, setMobileCatOpen] = useState(true);
 
-  // Mobile Accordion States
-  const [mobileCatOpen, setMobileCatOpen] = useState(false);
-  const [mobileHomeOpen, setMobileHomeOpen] = useState(false);
-  const [mobileShopOpen, setMobileShopOpen] = useState(false);
-  const [mobileCollectionsOpen, setMobileCollectionsOpen] = useState(false);
-
-  // Live Instant Search State
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery.trim(), 300);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
-  // Cart Drawer State (Slide-in from right)
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-  // Dynamic Announcement Rotator
   const [announcementIndex, setAnnouncementIndex] = useState(0);
   const announcements = useMemo(
     () => [
       { text: 'FREE NATIONWIDE DELIVERY ON ORDERS OVER ₦50,000', icon: <Sparkles size={14} className="text-[#111111]" /> },
-      { text: 'MID-SEASON CLEARANCE SALE: UP TO 50% OFF VERIFIED BRANDS', icon: <Flame size={14} className="text-red-700" /> },
-      { text: 'VERIFIED ESCROW PROTECTION FOR BUYERS & SELLERS', icon: <ShieldCheck size={14} className="text-emerald-800" /> },
+      { text: 'SEASONAL STYLE DEALS: UP TO 50% OFF VERIFIED BRANDS', icon: <Flame size={14} className="text-red-700" /> },
+      { text: 'VERIFIED ESCROW PROTECTION FOR EVERY ORDER ON FAANKS', icon: <ShieldCheck size={14} className="text-emerald-800" /> },
     ],
     []
   );
@@ -279,16 +222,14 @@ export default function Navbar({
       (c: any) => c.slug !== 'uncategorized' && c.name?.toLowerCase() !== 'uncategorized'
     );
   }, [categoryData, initialCategories]);
+
   const catMenuRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const cartItems = useCartStore((state) => state.items);
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
-  const cartSubtotal = cartItems.reduce((acc, item) => acc + (item.price || 0) * (item.quantity || 1), 0);
-  const removeItem = useCartStore((state) => state.removeItem);
 
-  // Rotate Announcement ticker every 5 seconds
   useEffect(() => {
     const timer = setInterval(() => {
       setAnnouncementIndex((prev) => (prev + 1) % announcements.length);
@@ -296,7 +237,6 @@ export default function Navbar({
     return () => clearInterval(timer);
   }, [announcements.length]);
 
-  // Set mounted and initial hovered category
   useEffect(() => {
     setMounted(true);
     if (categories.length > 0 && !hoveredRootCat) {
@@ -304,19 +244,14 @@ export default function Navbar({
     }
   }, [categories, hoveredRootCat]);
 
-  // Live Instant Search Query powered by TanStack Query
   const { data: searchResultsData, isFetching: isSearching } = useQuery({
     queryKey: queryKeys.products.list({ search: debouncedSearchQuery, limit: 5 }),
     queryFn: async () => {
       const res = await fetch(`/api/products?search=${encodeURIComponent(debouncedSearchQuery)}&limit=5`);
       const json = await res.json();
-      if (json && Array.isArray(json.products)) {
-        return json.products.slice(0, 5) as ProductSearchResult[];
-      } else if (Array.isArray(json)) {
-        return json.slice(0, 5) as ProductSearchResult[];
-      } else if (json.data && Array.isArray(json.data)) {
-        return json.data.slice(0, 5) as ProductSearchResult[];
-      }
+      if (json && Array.isArray(json.products)) return json.products.slice(0, 5) as ProductSearchResult[];
+      if (Array.isArray(json)) return json.slice(0, 5) as ProductSearchResult[];
+      if (json.data && Array.isArray(json.data)) return json.data.slice(0, 5) as ProductSearchResult[];
       return [] as ProductSearchResult[];
     },
     enabled: debouncedSearchQuery.length >= 2,
@@ -328,7 +263,6 @@ export default function Navbar({
     return searchResultsData || [];
   }, [debouncedSearchQuery, searchResultsData]);
 
-  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (catMenuRef.current && !catMenuRef.current.contains(event.target as Node)) {
@@ -345,7 +279,6 @@ export default function Navbar({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Close mobile drawer and dropdowns on route change
   useEffect(() => {
     setIsMobileDrawerOpen(false);
     setIsMobileSearchOpen(false);
@@ -378,7 +311,6 @@ export default function Navbar({
 
   const displayCategories = rootCategories.length > 0 ? rootCategories : categories;
 
-  // Filter root categories dynamically if user types in category search input
   const filteredRootCategories = useMemo(() => {
     if (!categoryFilterQuery.trim()) return displayCategories;
     const q = categoryFilterQuery.toLowerCase();
@@ -389,20 +321,18 @@ export default function Navbar({
     );
   }, [displayCategories, categoryFilterQuery]);
 
-  // Live Matching Category suggestions for the global search bar
   const matchingCategories = useMemo(() => {
     if (!searchQuery.trim() || searchQuery.trim().length < 2) return [];
     const q = searchQuery.toLowerCase();
-    const matches: { name: string; rootName?: string; depth: number }[] = [];
+    const matches: { name: string }[] = [];
 
-    const searchTree = (list: CategoryItem[], depth = 1, rootName?: string) => {
+    const searchTree = (list: CategoryItem[]) => {
       for (const item of list) {
-        const currentRoot = depth === 1 ? item.name : rootName;
         if (item.name.toLowerCase().includes(q)) {
-          matches.push({ name: item.name, rootName: currentRoot, depth });
+          matches.push({ name: item.name });
         }
         if (item.children && item.children.length > 0) {
-          searchTree(item.children, depth + 1, currentRoot);
+          searchTree(item.children);
         }
       }
     };
@@ -413,7 +343,7 @@ export default function Navbar({
 
   return (
     <header className="w-full font-sans sticky top-0 z-[100] bg-white shadow-xs transition-all duration-300">
-      {/* 1. TOP DYNAMIC ROTATING ANNOUNCEMENT BAR */}
+      {/* 1. TOP ANNOUNCEMENT BAR */}
       <div className="bg-[#f6c947] text-[#111111] py-2 px-4 text-[11px] font-bold uppercase tracking-widest border-b border-[#e5b836]">
         <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
           {/* Dynamic Rotating Promo Ticker */}
@@ -430,10 +360,10 @@ export default function Navbar({
           </div>
 
           <div className="hidden lg:block text-center text-[10px] font-extrabold tracking-widest opacity-90">
-            DISCOVER 500+ VERIFIED AFRICAN FASHION BRANDS
+            DISCOVER VERIFIED AFRICAN &amp; GLOBAL FASHION BRANDS
           </div>
 
-          {/* User Auth Quick Links */}
+          {/* Top Bar Auth & Seller CTA */}
           <div className="flex items-center gap-3 text-[10px]">
             {!mounted || !user ? (
               <>
@@ -441,8 +371,11 @@ export default function Navbar({
                 <span className="opacity-40">|</span>
                 <Link href="/signup" className="hover:opacity-75 transition-opacity font-extrabold">Register</Link>
                 <span className="opacity-40 hidden sm:inline">|</span>
-                <Link href="/signup?role=seller" className="hover:text-black font-extrabold underline decoration-2 underline-offset-2 transition-colors hidden sm:inline">
-                  Become a Seller
+                <Link
+                  href="/signup?role=seller"
+                  className="hover:text-black font-extrabold underline decoration-2 underline-offset-2 transition-colors hidden sm:inline"
+                >
+                  Sell on FaanKs
                 </Link>
               </>
             ) : (
@@ -460,8 +393,11 @@ export default function Navbar({
                 {user.role !== 'seller' && user.role !== 'admin' && (
                   <>
                     <span className="opacity-40">|</span>
-                    <Link href="/onboarding/become-a-seller" className="hover:text-black font-extrabold underline decoration-2 underline-offset-2 transition-colors">
-                      Sell on F&K
+                    <Link
+                      href="/onboarding/become-a-seller"
+                      className="hover:text-black font-extrabold underline decoration-2 underline-offset-2 transition-colors"
+                    >
+                      Sell on FaanKs
                     </Link>
                   </>
                 )}
@@ -471,39 +407,39 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* 2. HEADER TOP AREA: Logo, Live Autocomplete Search, User Profile & Live Mini-Cart */}
-      <div className="bg-white py-4 md:py-5 border-b border-gray-100">
+      {/* 2. HEADER MAIN BAR: Logo, Pill Search Bar (Yellow Search Icon), Icon-Only Account & Cart */}
+      <div className="bg-white py-3.5 md:py-4 border-b border-gray-100">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between gap-4 lg:gap-8">
-            {/* Mobile Toggler Button */}
+          <div className="flex items-center justify-between gap-3 lg:gap-8">
+            {/* Mobile Menu Toggler */}
             <button
               onClick={() => {
                 setIsMobileDrawerOpen(true);
                 setIsMobileSearchOpen(false);
                 setIsSearchFocused(false);
               }}
-              className="lg:hidden p-2 text-[#111111] hover:text-[#f6c947] transition-colors focus:outline-none cursor-pointer"
+              className="lg:hidden p-2 rounded-lg text-[#111111] hover:bg-gray-100 hover:text-[#f6c947] transition-colors focus:outline-none cursor-pointer"
               aria-label="Open mobile menu"
             >
-              <Menu size={26} />
+              <Menu size={24} />
             </button>
 
-            {/* Brand Logo */}
+            {/* Brand Logo (High Visibility) */}
             <div className="flex items-center shrink-0">
-              <Link href="/" className="flex items-center gap-2">
+              <Link href="/" className="flex items-center" aria-label="FaanKs Home">
                 <Image
                   src="/logo.png"
-                  alt="F&K Logo"
-                  width={190}
-                  height={65}
+                  alt="FaanKs Logo"
+                  width={220}
+                  height={78}
                   priority
-                  className="object-contain w-auto h-12 sm:h-14 md:h-16 max-w-[210px]"
+                  className="object-contain w-auto h-11 sm:h-12 md:h-14 max-w-[200px] sm:max-w-[220px]"
                 />
               </Link>
             </div>
 
-            {/* Desktop Live Autocomplete Search Bar */}
-            <div className="hidden lg:flex flex-1 max-w-xl mx-auto relative" ref={searchContainerRef}>
+            {/* Desktop Pill Search Bar with Yellow Search Button */}
+            <div className="hidden lg:flex flex-1 max-w-2xl mx-auto relative" ref={searchContainerRef}>
               <form onSubmit={handleSearchSubmit} className="w-full">
                 <div className="relative w-full flex items-center">
                   <input
@@ -511,23 +447,22 @@ export default function Navbar({
                     value={searchQuery}
                     onFocus={() => setIsSearchFocused(true)}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search products, brands, 5-gen categories..."
-                    className="w-full h-11 pl-4 pr-14 bg-[#f8f8f8] border border-gray-300 rounded-none text-xs font-medium text-[#111111] placeholder-gray-400 focus:bg-white focus:border-[#111111] outline-none transition-all"
+                    placeholder="Search products, brands, and categories..."
+                    className="w-full h-11 pl-5 pr-14 bg-[#f6f6f6] border border-gray-300 rounded-full text-xs font-medium text-[#111111] placeholder-gray-400 focus:bg-white focus:border-[#f6c947] focus:ring-2 focus:ring-[#f6c947]/30 outline-none transition-all"
                   />
                   <button
                     type="submit"
                     aria-label="Submit search"
-                    className="absolute right-0 inset-y-0 w-12 bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] transition-colors flex items-center justify-center rounded-none cursor-pointer"
+                    className="absolute right-1 inset-y-1 w-10 bg-[#f6c947] text-[#111111] hover:bg-[#e5b836] transition-colors flex items-center justify-center rounded-full cursor-pointer shadow-xs"
                   >
-                    <Search size={18} />
+                    <Search size={18} strokeWidth={2.5} />
                   </button>
                 </div>
               </form>
 
               {/* Live Instant Search Dropdown Panel */}
               {isSearchFocused && searchQuery.trim().length >= 2 && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 shadow-2xl z-[120] rounded-none animate-in fade-in slide-in-from-top-2 duration-150 divide-y divide-gray-100">
-                  {/* Category Matches */}
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 shadow-2xl z-[120] rounded-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150 divide-y divide-gray-100">
                   {matchingCategories.length > 0 && (
                     <div className="p-3 bg-gray-50/70">
                       <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 flex items-center gap-1.5 mb-2">
@@ -538,20 +473,16 @@ export default function Navbar({
                           <Link
                             key={i}
                             href={`/collections?category=${encodeURIComponent(c.name)}`}
-                            className="bg-white border border-gray-200 px-2.5 py-1 text-xs font-bold text-gray-800 hover:border-[#111111] hover:text-[#f6c947] hover:bg-[#111111] transition-all flex items-center gap-1.5"
+                            className="bg-white border border-gray-200 rounded-full px-3 py-1 text-xs font-bold text-gray-800 hover:border-[#111111] hover:text-[#f6c947] hover:bg-[#111111] transition-all"
                             onClick={() => setIsSearchFocused(false)}
                           >
-                            <span>{c.name}</span>
-                            <span className="text-[8px] bg-gray-100 text-gray-500 px-1 py-0.2">
-                              G{c.depth}
-                            </span>
+                            {c.name}
                           </Link>
                         ))}
                       </div>
                     </div>
                   )}
 
-                  {/* Product Matches */}
                   <div className="p-3 max-h-80 overflow-y-auto">
                     {isSearching ? (
                       <div className="py-6 text-center text-gray-400 text-xs flex items-center justify-center gap-2">
@@ -561,16 +492,16 @@ export default function Navbar({
                     ) : searchResults.length > 0 ? (
                       <div className="space-y-2">
                         <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 block mb-1">
-                          Product Matches
+                          Products
                         </span>
                         {searchResults.map((product) => (
                           <Link
                             key={product.id}
                             href={`/products/${product.id}`}
-                            className="flex items-center gap-3 p-2 hover:bg-gray-50 transition-colors group"
+                            className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors group"
                             onClick={() => setIsSearchFocused(false)}
                           >
-                            <div className="w-10 h-10 bg-gray-100 shrink-0 relative overflow-hidden border border-gray-200">
+                            <div className="w-10 h-10 bg-gray-100 shrink-0 relative overflow-hidden border border-gray-200 rounded-lg">
                               {product.primaryImage ? (
                                 <Image
                                   src={product.primaryImage}
@@ -603,8 +534,7 @@ export default function Navbar({
                     )}
                   </div>
 
-                  {/* View All Search Results Footer */}
-                  <div className="p-2 bg-gray-50 text-center">
+                  <div className="p-2.5 bg-gray-50 text-center">
                     <button
                       onClick={handleSearchSubmit}
                       className="w-full py-1.5 text-xs font-black uppercase tracking-wider text-[#111111] hover:text-[#f6c947] flex items-center justify-center gap-1 cursor-pointer"
@@ -616,68 +546,46 @@ export default function Navbar({
               )}
             </div>
 
-            {/* Header Action Elements */}
-            <div className="flex items-center gap-3 sm:gap-6 shrink-0">
-              {/* Mobile Search Trigger */}
+            {/* Header Action Icons (Clean Icon-Only Account & Cart, No Writeups) */}
+            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+              {/* Mobile Search Trigger (Yellow Icon) */}
               <button
                 onClick={() => {
                   setIsMobileSearchOpen(!isMobileSearchOpen);
                   setIsMobileDrawerOpen(false);
                 }}
-                className="lg:hidden p-1.5 text-[#111111] hover:text-[#f6c947] transition-colors cursor-pointer"
+                className="lg:hidden w-10 h-10 rounded-full bg-[#f6c947] text-[#111111] hover:bg-[#e5b836] flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Search"
               >
-                <Search size={22} />
+                <Search size={19} strokeWidth={2.5} />
               </button>
 
-              {/* Notification Bell (Live for logged in users) */}
+              {/* Notification Bell */}
               {mounted && user && (
                 <div className="flex items-center">
                   <NotificationBell />
                 </div>
               )}
 
-              {/* Dynamic User Profile Dropdown Widget */}
-              <div className="relative hidden md:block" ref={userMenuRef}>
-                <div
-                  className="flex items-center gap-2.5 group cursor-pointer"
+              {/* Account Icon Button (No text beside icon) */}
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  type="button"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  aria-label="Account menu"
+                  title={mounted && user ? user.fullName || 'Account' : 'Account'}
+                  className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-none bg-[#f8f8f8] border border-gray-200 flex items-center justify-center text-[#111111] group-hover:bg-[#111111] group-hover:text-white transition-all">
-                    <UserIcon size={19} />
-                  </div>
-                  <div className="flex flex-col text-left">
-                    {mounted && user ? (
-                      <>
-                        <span className="text-[11px] font-black uppercase text-[#111111] group-hover:text-[#f6c947] transition-colors line-clamp-1 flex items-center gap-1">
-                          {user.fullName?.split(' ')[0] || 'Account'}
-                          <ChevronDown size={11} className={`transform transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
-                        </span>
-                        <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">
-                          {user.role}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1">
-                          Account
-                          <ChevronDown size={10} className={`transform transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
-                        </span>
-                        <div className="flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#111111]">
-                          <span className="hover:text-[#f6c947] transition-colors">Sign In</span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
+                  <UserIcon size={19} />
+                </button>
 
-                {/* Logged-in User Dropdown Flyout Panel */}
+                {/* Logged-in User Dropdown */}
                 {mounted && user && isUserMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 shadow-2xl z-[120] rounded-none animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 shadow-2xl z-[120] rounded-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="p-4 bg-gray-50 border-b border-gray-100">
                       <h4 className="text-xs font-black uppercase text-[#111111] truncate">{user.fullName || 'User'}</h4>
                       <p className="text-[11px] text-gray-500 truncate">{user.email}</p>
-                      <span className="inline-block mt-1 text-[9px] font-black uppercase px-2 py-0.5 bg-[#f6c947] text-[#111111]">
+                      <span className="inline-block mt-1.5 text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#f6c947] text-[#111111]">
                         {user.role === 'seller' ? 'Verified Seller' : user.role === 'admin' ? 'Platform Admin' : 'Valued Buyer'}
                       </span>
                     </div>
@@ -685,14 +593,14 @@ export default function Navbar({
                     <div className="p-2 space-y-1 text-xs font-bold text-gray-700">
                       <Link
                         href={userDashboardUrl}
-                        className="block px-3 py-2 hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                        className="block px-3 py-2 rounded-lg hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
-                        Main Dashboard
+                        My Dashboard
                       </Link>
                       <Link
                         href="/orders"
-                        className="block px-3 py-2 hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                        className="block px-3 py-2 rounded-lg hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         My Orders
@@ -700,10 +608,10 @@ export default function Navbar({
                       {user.role !== 'seller' && user.role !== 'admin' && (
                         <Link
                           href="/onboarding/become-a-seller"
-                          className="block px-3 py-2 text-blue-600 hover:bg-blue-50 transition-colors"
+                          className="block px-3 py-2 rounded-lg text-[#243e6b] hover:bg-blue-50 transition-colors"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
-                          Become a Seller →
+                          Sell on FaanKs →
                         </Link>
                       )}
                     </div>
@@ -714,7 +622,7 @@ export default function Navbar({
                           setIsUserMenuOpen(false);
                           logout(false);
                         }}
-                        className="w-full px-3 py-2 text-xs font-bold uppercase tracking-wider text-red-600 hover:bg-red-50 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                        className="w-full px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-red-600 hover:bg-red-50 flex items-center justify-center gap-2 cursor-pointer transition-colors"
                       >
                         <LogOut size={14} /> Sign Out
                       </button>
@@ -722,23 +630,23 @@ export default function Navbar({
                   </div>
                 )}
 
-                {/* Guest User Dropdown Flyout Panel */}
+                {/* Guest User Dropdown */}
                 {mounted && !user && isUserMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 shadow-2xl z-[120] rounded-none animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 shadow-2xl z-[120] rounded-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="p-4 bg-gray-50 border-b border-gray-100">
                       <h4 className="text-xs font-black uppercase text-[#111111]">Welcome to FaanKs</h4>
-                      <p className="text-[11px] text-gray-500 mt-0.5">Sign in to track orders and save your favorites.</p>
+                      <p className="text-[11px] text-gray-500 mt-0.5">Sign in to track orders and manage your account.</p>
                       <div className="grid grid-cols-2 gap-2 mt-3">
                         <Link
                           href="/login"
-                          className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-center py-2 text-[10px] font-black uppercase tracking-wider transition-colors"
+                          className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-center py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
                           Log In
                         </Link>
                         <Link
                           href="/signup"
-                          className="bg-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] text-[#111111] text-center py-2 text-[10px] font-black uppercase tracking-wider transition-colors"
+                          className="bg-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] text-[#111111] text-center py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
                           Register
@@ -749,55 +657,42 @@ export default function Navbar({
                     <div className="p-2 space-y-1 text-xs font-bold text-gray-700">
                       <Link
                         href="/onboarding/become-a-seller"
-                        className="block px-3 py-2 text-blue-600 hover:bg-blue-50 transition-colors"
+                        className="block px-3 py-2 rounded-lg text-[#243e6b] hover:bg-blue-50 transition-colors"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
-                        Become a Seller →
+                        Sell on FaanKs →
                       </Link>
                       <Link
                         href="/orders"
-                        className="block px-3 py-2 hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                        className="block px-3 py-2 rounded-lg hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         Track My Orders
-                      </Link>
-                      <Link
-                        href="/contact"
-                        className="block px-3 py-2 hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
-                        onClick={() => setIsUserMenuOpen(false)}
-                      >
-                        Help & Support
                       </Link>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Dynamic Shopping Cart Trigger -> Opens Slider/Drawer from Right */}
-              <div
-                className="flex items-center gap-2.5 group cursor-pointer"
+              {/* Shopping Cart Icon Button (Cart icon, no text beside it) */}
+              <button
+                type="button"
                 onClick={() => setIsCartDrawerOpen(true)}
-                title="Open Shopping Bag"
+                aria-label="Open Shopping Cart"
+                title="Shopping Cart"
+                className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all relative cursor-pointer"
               >
-                <div className="w-10 h-10 rounded-none bg-[#f8f8f8] border border-gray-200 flex items-center justify-center text-[#111111] group-hover:bg-[#111111] group-hover:text-white transition-all relative">
-                  <ShoppingBag size={19} />
-                  {mounted && cartCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 bg-[#f6c947] text-[#111111] text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-none shadow-xs">
-                      {cartCount}
-                    </span>
-                  )}
-                </div>
-                <div className="hidden xl:flex flex-col text-left">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Shopping Cart</span>
-                  <span className="text-[11px] font-extrabold uppercase text-[#111111] group-hover:text-[#f6c947] transition-colors">
-                    {mounted && cartCount > 0 ? `₦${cartSubtotal.toLocaleString()}` : '₦0.00'}
+                <ShoppingCart size={19} />
+                {mounted && cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-[#f6c947] text-[#111111] text-[10px] font-black min-w-[20px] h-5 px-1 flex items-center justify-center rounded-full shadow-xs border border-[#111111]">
+                    {cartCount}
                   </span>
-                </div>
-              </div>
+                )}
+              </button>
             </div>
           </div>
 
-          {/* Collapsible Mobile Search Input */}
+          {/* Collapsible Mobile Pill Search Input */}
           {isMobileSearchOpen && (
             <form onSubmit={handleSearchSubmit} className="lg:hidden mt-3 pt-3 border-t border-gray-100">
               <div className="relative w-full flex items-center">
@@ -805,16 +700,16 @@ export default function Navbar({
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search products, brands, categories..."
-                  className="w-full h-10 pl-3 pr-12 bg-gray-50 border border-gray-300 text-xs font-medium text-[#111111] rounded-none outline-none focus:bg-white focus:border-[#111111] transition-all"
+                  placeholder="Search products, brands, and categories..."
+                  className="w-full h-10 pl-4 pr-12 bg-gray-50 border border-gray-300 text-xs font-medium text-[#111111] rounded-full outline-none focus:bg-white focus:border-[#f6c947] transition-all"
                   autoFocus
                 />
                 <button
                   type="submit"
                   aria-label="Submit search"
-                  className="absolute right-0 inset-y-0 w-11 bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] flex items-center justify-center rounded-none cursor-pointer transition-colors"
+                  className="absolute right-1 inset-y-1 w-9 bg-[#f6c947] text-[#111111] hover:bg-[#e5b836] flex items-center justify-center rounded-full cursor-pointer transition-colors"
                 >
-                  <Search size={16} />
+                  <Search size={16} strokeWidth={2.5} />
                 </button>
               </div>
             </form>
@@ -822,12 +717,12 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* 3. HEADER BOTTOM AREA: Dynamic "Shop Categories" Cascading 5-Gen Flyout & Mega Menus */}
+      {/* 3. PRODUCT-FOCUSED MAIN NAVIGATION BAR (Jumia / Shein Style) */}
       <div className="hidden lg:block bg-[#111111] text-white relative">
         <div className="container mx-auto px-4 relative">
-          <div className="flex items-stretch justify-between">
-            {/* Left: Shop Categories Cascading Dropdown */}
-            <div className="relative w-64 lg:w-72 shrink-0" ref={catMenuRef}>
+          <div className="flex items-stretch justify-between gap-2">
+            {/* Left: All Categories Dropdown Trigger */}
+            <div className="relative w-60 shrink-0" ref={catMenuRef}>
               <button
                 onClick={() => {
                   setIsCatMenuOpen(!isCatMenuOpen);
@@ -835,7 +730,7 @@ export default function Navbar({
                     setHoveredRootCat(displayCategories[0]);
                   }
                 }}
-                className="w-full h-12 bg-[#f6c947] text-[#111111] px-5 flex items-center justify-between font-black uppercase text-xs tracking-wider transition-colors hover:bg-white cursor-pointer rounded-none"
+                className="w-full h-12 bg-[#f6c947] text-[#111111] px-5 flex items-center justify-between font-black uppercase text-xs tracking-wider transition-colors hover:bg-[#ffe074] cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
                   <Menu size={18} />
@@ -847,10 +742,9 @@ export default function Navbar({
                 />
               </button>
 
-              {/* Dynamic 5-Generation Cascading Category Flyout Panel */}
+              {/* Cascading Category Flyout Panel */}
               {isCatMenuOpen && (
-                <div className="absolute top-full left-0 bg-white text-[#111111] shadow-2xl border border-gray-200 z-50 animate-in fade-in slide-in-from-top-2 duration-150 rounded-none flex">
-                  {/* Left Column: Root Categories List with Filter Input */}
+                <div className="absolute top-full left-0 bg-white text-[#111111] shadow-2xl border border-gray-200 z-50 animate-in fade-in slide-in-from-top-2 duration-150 rounded-b-xl overflow-hidden flex">
                   <div className="w-64 border-r border-gray-100 py-2 bg-gray-50/50 flex flex-col max-h-[460px]">
                     <div className="px-3 pb-2 border-b border-gray-200">
                       <div className="relative flex items-center">
@@ -859,13 +753,13 @@ export default function Navbar({
                           value={categoryFilterQuery}
                           onChange={(e) => setCategoryFilterQuery(e.target.value)}
                           placeholder="Filter categories..."
-                          className="w-full h-8 pl-7 pr-2 text-[11px] bg-white border border-gray-200 rounded-none outline-none focus:border-[#111111]"
+                          className="w-full h-8 pl-7 pr-6 text-[11px] bg-white border border-gray-200 rounded-full outline-none focus:border-[#f6c947]"
                         />
-                        <Search size={12} className="absolute left-2 text-gray-400" />
+                        <Search size={12} className="absolute left-2.5 text-gray-400" />
                         {categoryFilterQuery && (
                           <button
                             onClick={() => setCategoryFilterQuery('')}
-                            className="absolute right-2 text-gray-400 hover:text-black cursor-pointer text-xs"
+                            className="absolute right-2.5 text-gray-400 hover:text-black cursor-pointer text-xs"
                           >
                             ×
                           </button>
@@ -876,20 +770,17 @@ export default function Navbar({
                     <ul className="overflow-y-auto divide-y divide-gray-100 flex-1">
                       {filteredRootCategories.map((cat) => {
                         const isSelected = hoveredRootCat?.id === cat.id;
-                        const totalDesc = countTotalDescendants(cat);
-                        const hasChildren = cat.children && cat.children.length > 0;
+                        const hasChildren = Boolean(cat.children && cat.children.length > 0);
 
                         return (
-                          <li
-                            key={cat.id || cat.name}
-                            onMouseEnter={() => setHoveredRootCat(cat)}
-                          >
+                          <li key={cat.id || cat.name} onMouseEnter={() => setHoveredRootCat(cat)}>
                             <Link
                               href={`/collections?category=${encodeURIComponent(cat.name)}`}
-                              className={`px-4 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all ${isSelected
+                              className={`px-4 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all ${
+                                isSelected
                                   ? 'bg-[#111111] text-[#f6c947]'
                                   : 'text-gray-800 hover:bg-gray-100 hover:text-[#111111]'
-                                }`}
+                              }`}
                               onClick={() => setIsCatMenuOpen(false)}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
@@ -900,46 +791,31 @@ export default function Navbar({
                                 )}
                                 <span className="truncate">{cat.name}</span>
                               </div>
-
-                              <div className="flex items-center gap-1.5 shrink-0 ml-1">
-                                {totalDesc > 0 && (
-                                  <span
-                                    className={`text-[9px] font-bold px-1.5 py-0.2 rounded-none ${isSelected ? 'bg-[#f6c947] text-[#111111]' : 'bg-gray-200 text-gray-600'
-                                      }`}
-                                  >
-                                    {totalDesc}
-                                  </span>
-                                )}
-                                {hasChildren && (
-                                  <ChevronRight size={13} className={isSelected ? 'text-[#f6c947]' : 'text-gray-400'} />
-                                )}
-                              </div>
+                              {hasChildren && (
+                                <ChevronRight size={13} className={isSelected ? 'text-[#f6c947]' : 'text-gray-400'} />
+                              )}
                             </Link>
                           </li>
                         );
                       })}
                       {filteredRootCategories.length === 0 && (
-                        <li className="p-4 text-center text-xs text-gray-400">
-                          No matching categories
-                        </li>
+                        <li className="p-4 text-center text-xs text-gray-400">No matching categories</li>
                       )}
                     </ul>
 
-                    <div className="p-2 border-t border-gray-200 text-center bg-white">
+                    <div className="p-2.5 border-t border-gray-200 text-center bg-white">
                       <Link
                         href="/collections"
                         className="text-[10px] font-black uppercase text-[#111111] hover:text-[#f6c947] tracking-wider"
                         onClick={() => setIsCatMenuOpen(false)}
                       >
-                        Browse All {displayCategories.length} Collections →
+                        Browse All Collections →
                       </Link>
                     </div>
                   </div>
 
-                  {/* Right Panel: Flyout showing Generations 2, 3, 4, 5 for the active root category */}
                   {hoveredRootCat && (
-                    <div className="w-[560px] p-6 bg-white min-h-[380px] max-h-[460px] overflow-y-auto">
-                      {/* Active Root Header */}
+                    <div className="w-[540px] p-6 bg-white min-h-[360px] max-h-[460px] overflow-y-auto">
                       <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-200">
                         <div className="flex items-center gap-2.5">
                           {hoveredRootCat.icon && <span className="text-xl">{hoveredRootCat.icon}</span>}
@@ -947,28 +823,29 @@ export default function Navbar({
                             <h4 className="text-sm font-black uppercase text-[#111111] tracking-tight">
                               {hoveredRootCat.name}
                             </h4>
-                            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">
-                              Root Category · {countTotalDescendants(hoveredRootCat)} Sub-tiers
+                            <span className="text-[10px] font-semibold text-gray-400">
+                              {countTotalDescendants(hoveredRootCat) > 0
+                                ? `${countTotalDescendants(hoveredRootCat)} subcategories available`
+                                : 'Explore verified listings'}
                             </span>
                           </div>
                         </div>
 
                         <Link
                           href={`/collections?category=${encodeURIComponent(hoveredRootCat.name)}`}
-                          className="bg-[#111111] text-[#f6c947] px-3 py-1.5 text-[10px] font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-colors flex items-center gap-1.5"
+                          className="bg-[#111111] text-[#f6c947] rounded-lg px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-colors flex items-center gap-1.5"
                           onClick={() => setIsCatMenuOpen(false)}
                         >
-                          Shop Collection <ArrowRight size={12} />
+                          Shop All <ArrowRight size={12} />
                         </Link>
                       </div>
 
-                      {/* Multi-Gen Hierarchy Grid (Generations 2 through 5) */}
                       {hoveredRootCat.children && hoveredRootCat.children.length > 0 ? (
-                        <div className="grid grid-cols-2 gap-6">
+                        <div className="grid grid-cols-2 gap-4">
                           {hoveredRootCat.children.map((subcat) => (
                             <div
                               key={subcat.id || subcat.name}
-                              className="bg-gray-50/60 p-3.5 border border-gray-100 hover:border-gray-300 transition-all"
+                              className="bg-gray-50/70 rounded-xl p-3.5 border border-gray-100 hover:border-gray-300 transition-all"
                             >
                               <RecursiveFlyoutTree
                                 category={subcat}
@@ -981,14 +858,15 @@ export default function Navbar({
                       ) : (
                         <div className="py-12 text-center text-gray-400">
                           <Package size={36} className="mx-auto mb-2 text-gray-300" />
-                          <p className="text-xs font-semibold text-gray-600">Direct collection with no nested sub-tiers.</p>
-                          <p className="text-[11px] text-gray-400 mt-1">Discover verified products listed under {hoveredRootCat.name}.</p>
+                          <p className="text-xs font-semibold text-gray-600">
+                            Discover verified products in {hoveredRootCat.name}.
+                          </p>
                           <Link
                             href={`/collections?category=${encodeURIComponent(hoveredRootCat.name)}`}
-                            className="inline-block mt-4 bg-[#111111] text-white px-5 py-2 text-[10px] font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-colors"
+                            className="inline-block mt-4 bg-[#111111] text-white rounded-lg px-5 py-2 text-[10px] font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-colors"
                             onClick={() => setIsCatMenuOpen(false)}
                           >
-                            Explore {hoveredRootCat.name} Products
+                            Shop {hoveredRootCat.name}
                           </Link>
                         </div>
                       )}
@@ -998,343 +876,110 @@ export default function Navbar({
               )}
             </div>
 
-            {/* Right: Main Navigation Menu with Dynamic Full-Width Mega Menus */}
-            <nav className="flex items-center gap-1 xl:gap-2 flex-1 pl-6">
-              {/* HOME LINK & FULL-WIDTH MEGA MENU */}
-              <div className="group/home static px-3 py-3.5 flex items-center">
-                <Link
-                  href="/"
-                  className={`relative text-xs font-black uppercase tracking-[0.2em] transition-colors flex items-center gap-1.5 ${pathname === '/' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
-                    }`}
-                >
-                  <span>Home</span>
-                  <span className="bg-[#f6c947] text-[#111111] text-[8px] font-black px-1.5 py-0.5 rounded-none uppercase absolute -top-2.5 right-0">
-                    Hot
-                  </span>
-                  <ChevronDown size={12} className="group-hover/home:rotate-180 transition-transform duration-200" />
-                </Link>
+            {/* Right: Product-Focused Horizontal Menu (Dynamic Categories + Collections + Stores) */}
+            <nav className="flex items-center gap-1 flex-1 pl-4 overflow-visible min-w-0">
+              <Link
+                href="/collections"
+                className={`px-3 py-3.5 text-xs font-black uppercase tracking-wider whitespace-nowrap transition-colors ${
+                  pathname === '/collections' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
+                }`}
+              >
+                All Collections
+              </Link>
 
-                {/* Home Full-Width Mega-Menu Dropdown */}
-                <div className="absolute top-full left-4 right-4 bg-white text-[#111111] shadow-2xl border border-gray-200 p-8 opacity-0 invisible group-hover/home:opacity-100 group-hover/home:visible transition-all duration-200 z-50 rounded-none transform translate-y-2 group-hover/home:translate-y-0">
-                  <div className="grid grid-cols-12 gap-8">
-                    {/* Col 1: Curated Lookbooks & Themes */}
-                    <div className="col-span-3">
-                      <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#111111] border-b-2 border-[#111111] pb-2.5 mb-4 flex items-center gap-2">
-                        <Flame size={14} className="text-[#f6c947]" />
-                        <span>Curated Themes</span>
-                      </h4>
-                      <ul className="space-y-2.5 text-xs font-semibold text-gray-600">
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">New Season Lookbook 2026</Link></li>
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Summer Style Showcase</Link></li>
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Luxury Designer Hub</Link></li>
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Afro-Urban & Streetwear</Link></li>
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Handcrafted Couture</Link></li>
-                      </ul>
-                    </div>
-
-                    {/* Col 2: Dynamic Root Categories & Subcategories from Database */}
-                    <div className="col-span-3">
-                      <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#111111] border-b-2 border-[#111111] pb-2.5 mb-4 flex items-center gap-2">
-                        <Tag size={14} className="text-[#f6c947]" />
-                        <span>Top Collections</span>
-                      </h4>
-                      <ul className="space-y-2.5 text-xs font-semibold text-gray-600">
-                        {displayCategories.slice(0, 5).map((cat) => (
-                          <li key={cat.id || cat.name}>
-                            <Link
-                              href={`/collections?category=${encodeURIComponent(cat.name)}`}
-                              className="hover:text-[#f6c947] hover:translate-x-1 transition-all flex items-center justify-between"
-                            >
-                              <span className="line-clamp-1">{cat.name}</span>
-                              {cat.children && cat.children.length > 0 && (
-                                <span className="text-[9px] bg-gray-100 text-gray-600 px-1 py-0.2 font-bold">
-                                  {cat.children.length} sub
-                                </span>
-                              )}
-                            </Link>
-                          </li>
-                        ))}
-                        <li>
-                          <Link href="/collections" className="hover:text-[#f6c947] transition-all block text-[#f6c947] font-black uppercase tracking-wider pt-1">
-                            Browse All Catalog ({displayCategories.length}) →
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
-
-                    {/* Col 3: Buyer Perks */}
-                    <div className="col-span-3">
-                      <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#111111] border-b-2 border-[#111111] pb-2.5 mb-4 flex items-center gap-2">
-                        <ShieldCheck size={14} className="text-[#f6c947]" />
-                        <span>Marketplace Perks</span>
-                      </h4>
-                      <ul className="space-y-2.5 text-xs font-semibold text-gray-600">
-                        <li><Link href="/shops" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">100% Verified Stores</Link></li>
-                        <li><Link href="/about" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Escrow Protected Checkout</Link></li>
-                        <li><Link href="/contact" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Nationwide Swift Delivery</Link></li>
-                        <li><Link href="/onboarding/become-a-seller" className="hover:text-[#f6c947] transition-all block text-blue-600 font-bold">Sell On F&K Marketplace</Link></li>
-                        <li><Link href="/contact" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">24/7 Dedicated Support</Link></li>
-                      </ul>
-                    </div>
-
-                    {/* Col 4: Promo Banner Card */}
-                    <div className="col-span-3 relative group/promo overflow-hidden bg-[#111111] p-5 text-white flex flex-col justify-between rounded-none border border-gray-200 min-h-[220px]">
-                      <Image
-                        src="/slides/slider1.jpg"
-                        alt="Promo Banner"
-                        fill
-                        className="object-cover opacity-40 group-hover/promo:scale-105 transition-transform duration-700"
-                      />
-                      <div className="relative z-10">
-                        <span className="bg-[#f6c947] text-[#111111] text-[9px] font-black uppercase px-2.5 py-1 inline-block mb-3 shadow-xs">
-                          HOT DEAL
-                        </span>
-                        <h5 className="text-base font-black uppercase tracking-tight leading-tight mb-1 text-white">
-                          Summer 2026 Collection
-                        </h5>
-                        <p className="text-xs text-gray-300 font-medium leading-relaxed">
-                          Up to 50% discount on select verified fashion brands.
-                        </p>
-                      </div>
-                      <div className="relative z-10 pt-4">
-                        <Link
-                          href="/collections"
-                          className="inline-flex items-center gap-2 bg-[#f6c947] text-[#111111] px-4 py-2 text-[10px] font-black uppercase tracking-widest hover:bg-white transition-colors"
-                        >
-                          Shop Now <ArrowRight size={13} />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* SHOP LINK & FULL-WIDTH MEGA MENU */}
-              <div className="group/shop static px-3 py-3.5 flex items-center">
-                <Link
-                  href="/shops"
-                  className={`relative text-xs font-black uppercase tracking-[0.2em] transition-colors flex items-center gap-1.5 ${pathname === '/shops' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
-                    }`}
-                >
-                  <span>Shop</span>
-                  <span className="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-none uppercase absolute -top-2.5 right-0">
-                    Sale
-                  </span>
-                  <ChevronDown size={12} className="group-hover/shop:rotate-180 transition-transform duration-200" />
-                </Link>
-
-                {/* Shop Full-Width Mega-Menu Dropdown */}
-                <div className="absolute top-full left-4 right-4 bg-white text-[#111111] shadow-2xl border border-gray-200 p-8 opacity-0 invisible group-hover/shop:opacity-100 group-hover/shop:visible transition-all duration-200 z-50 rounded-none transform translate-y-2 group-hover/shop:translate-y-0">
-                  <div className="grid grid-cols-12 gap-8">
-                    {/* Col 1: Dynamic Top Categories from DB */}
-                    <div className="col-span-3">
-                      <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#111111] border-b-2 border-[#111111] pb-2.5 mb-4 flex items-center gap-2">
-                        <Package size={14} className="text-[#f6c947]" />
-                        <span>Categories</span>
-                      </h4>
-                      <ul className="space-y-2.5 text-xs font-semibold text-gray-600">
-                        {displayCategories.slice(0, 5).map((cat) => (
-                          <li key={cat.id || cat.name}>
-                            <Link
-                              href={`/collections?category=${encodeURIComponent(cat.name)}`}
-                              className="hover:text-[#f6c947] hover:translate-x-1 transition-all flex items-center justify-between"
-                            >
-                              <span className="line-clamp-1">{cat.name}</span>
-                              {cat.children && cat.children.length > 0 && (
-                                <span className="text-[9px] text-gray-400 font-bold">({cat.children.length})</span>
-                              )}
-                            </Link>
-                          </li>
-                        ))}
-                        <li>
-                          <Link href="/collections" className="text-[#f6c947] font-black uppercase text-[11px] hover:underline block pt-1">
-                            All Categories →
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
-
-                    {/* Col 2: Storefronts */}
-                    <div className="col-span-3">
-                      <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#111111] border-b-2 border-[#111111] pb-2.5 mb-4 flex items-center gap-2">
-                        <Store size={14} className="text-[#f6c947]" />
-                        <span>Verified Shops</span>
-                      </h4>
-                      <ul className="space-y-2.5 text-xs font-semibold text-gray-600">
-                        <li><Link href="/shops" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">All Verified Stores</Link></li>
-                        <li><Link href="/shops" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Top Rated Vendors</Link></li>
-                        <li><Link href="/shops" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">New Boutique Launch</Link></li>
-                        <li><Link href="/shops" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Spotlight Designers</Link></li>
-                        <li><Link href="/onboarding/become-a-seller" className="text-blue-600 font-bold hover:underline block pt-1">Open Your Store →</Link></li>
-                      </ul>
-                    </div>
-
-                    {/* Col 3: Shop Pages & Deals */}
-                    <div className="col-span-3">
-                      <h4 className="text-xs font-black uppercase tracking-[0.2em] text-[#111111] border-b-2 border-[#111111] pb-2.5 mb-4 flex items-center gap-2">
-                        <BadgePercent size={14} className="text-[#f6c947]" />
-                        <span>Featured Deals</span>
-                      </h4>
-                      <ul className="space-y-2.5 text-xs font-semibold text-gray-600">
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Flash Discounts 50% Off</Link></li>
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Under ₦20,000 Finds</Link></li>
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Best Seller Highlights</Link></li>
-                        <li><Link href="/collections" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">Clearance Outlet</Link></li>
-                        <li><Link href="/cart" className="hover:text-[#f6c947] hover:translate-x-1 transition-all block">My Shopping Cart</Link></li>
-                      </ul>
-                    </div>
-
-                    {/* Col 4: Shop Promo Banner */}
-                    <div className="col-span-3 relative group/promo overflow-hidden bg-[#111111] p-5 text-white flex flex-col justify-between rounded-none border border-gray-200 min-h-[220px]">
-                      <Image
-                        src="/slides/slider2.jpg"
-                        alt="Shop Promo"
-                        fill
-                        className="object-cover opacity-40 group-hover/promo:scale-105 transition-transform duration-700"
-                      />
-                      <div className="relative z-10">
-                        <span className="bg-red-600 text-white text-[9px] font-black uppercase px-2.5 py-1 inline-block mb-3 shadow-xs">
-                          SPECIAL OFFER
-                        </span>
-                        <h5 className="text-base font-black uppercase tracking-tight leading-tight mb-1 text-white">
-                          Verified Sellers Showcase
-                        </h5>
-                        <p className="text-xs text-gray-300 font-medium leading-relaxed">
-                          Discover top curated digital storefronts nationwide.
-                        </p>
-                      </div>
-                      <div className="relative z-10 pt-4">
-                        <Link
-                          href="/shops"
-                          className="inline-flex items-center gap-2 bg-[#f6c947] text-[#111111] px-4 py-2 text-[10px] font-black uppercase tracking-widest hover:bg-white transition-colors"
-                        >
-                          View Shops <ArrowRight size={13} />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* DYNAMIC COLLECTIONS LINK WITH MULTI-TIER DROPDOWN */}
-              <div className="relative group/nav px-3 py-3.5 flex items-center">
-                <Link
-                  href="/collections"
-                  className={`text-xs font-black uppercase tracking-[0.2em] transition-colors flex items-center gap-1 ${pathname === '/collections' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
-                    }`}
-                >
-                  <span>Collections</span>
-                  <ChevronDown size={12} className="group-hover/nav:rotate-180 transition-transform duration-200" />
-                </Link>
-
-                {/* Collections Dropdown Menu */}
-                <div className="absolute top-full left-0 w-72 bg-white text-[#111111] shadow-2xl border border-gray-200 py-3 opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible transition-all duration-200 z-50 rounded-none">
-                  <div className="px-4 pb-2 border-b border-gray-100 flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">All Collections</span>
-                    <Link href="/collections" className="text-[10px] font-bold text-[#f6c947] uppercase hover:underline">
-                      View All ({displayCategories.length})
+              {displayCategories.slice(0, 6).map((cat, idx) => {
+                const hasSub = Boolean(cat.children && cat.children.length > 0);
+                return (
+                  <div
+                    key={cat.id || cat.name}
+                    className={`relative group/cat px-2.5 py-3.5 items-center shrink-0 ${idx >= 4 ? 'hidden xl:flex' : 'flex'}`}
+                  >
+                    <Link
+                      href={`/collections?category=${encodeURIComponent(cat.name)}`}
+                      className="text-xs font-bold uppercase tracking-wider text-gray-200 hover:text-[#f6c947] transition-colors flex items-center gap-1 whitespace-nowrap"
+                    >
+                      <span className="max-w-[135px] truncate">{cat.name}</span>
+                      {hasSub && (
+                        <ChevronDown size={11} className="opacity-70 group-hover/cat:rotate-180 transition-transform duration-200" />
+                      )}
                     </Link>
+
+                    {hasSub && (
+                      <div className="absolute top-full left-0 w-60 bg-white text-[#111111] shadow-2xl border border-gray-200 rounded-b-xl py-2 opacity-0 invisible group-hover/cat:opacity-100 group-hover/cat:visible transition-all duration-150 z-50">
+                        <div className="px-4 py-1.5 border-b border-gray-100 flex items-center justify-between">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">{cat.name}</span>
+                          <Link
+                            href={`/collections?category=${encodeURIComponent(cat.name)}`}
+                            className="text-[10px] font-black uppercase text-[#f6c947] hover:underline"
+                          >
+                            View All
+                          </Link>
+                        </div>
+                        <div className="max-h-72 overflow-y-auto divide-y divide-gray-50">
+                          {cat.children!.map((child) => (
+                            <Link
+                              key={child.id || child.name}
+                              href={`/collections?category=${encodeURIComponent(child.name)}`}
+                              className="block px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                            >
+                              {child.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div className="pt-2 max-h-80 overflow-y-auto divide-y divide-gray-50">
-                    {displayCategories.map((cat) => {
-                      const count = countTotalDescendants(cat);
-                      return (
-                        <Link
-                          key={cat.id || cat.name}
-                          href={`/collections?category=${encodeURIComponent(cat.name)}`}
-                          className="block px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-800 hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="flex items-center gap-2 truncate">
-                              {cat.icon ? <span>{cat.icon}</span> : <span className="w-1.5 h-1.5 bg-[#f6c947]" />}
-                              <span className="truncate">{cat.name}</span>
-                            </span>
-                            {count > 0 && (
-                              <span className="text-[9px] bg-gray-100 text-gray-600 px-1.5 py-0.2 font-bold">
-                                {count}
-                              </span>
-                            )}
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
+                );
+              })}
 
-              {/* BLOG LINK */}
               <Link
-                href="/blog"
-                className={`px-3 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors ${pathname === '/blog' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
-                  }`}
+                href="/shops"
+                className={`ml-auto px-3 py-3.5 text-xs font-black uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-colors ${
+                  pathname === '/shops' ? 'text-[#f6c947]' : 'text-[#f6c947] hover:text-white'
+                }`}
               >
-                Blog
-              </Link>
-
-              {/* ABOUT US */}
-              <Link
-                href="/about"
-                className={`px-3 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors ${pathname === '/about' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
-                  }`}
-              >
-                About Us
-              </Link>
-
-              {/* CONTACT US */}
-              <Link
-                href="/contact"
-                className={`px-3 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors ${pathname === '/contact' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
-                  }`}
-              >
-                Contact
+                <Store size={14} />
+                <span>Verified Stores</span>
               </Link>
             </nav>
-
-            {/* Direct Seller CTA */}
-            <div className="flex items-center gap-2 pl-4 text-xs font-bold text-gray-300">
-              <Link
-                href="/onboarding/become-a-seller"
-                className="bg-transparent hover:bg-[#f6c947] text-white hover:text-[#111111] border border-[#f6c947] px-3.5 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all rounded-none"
-              >
-                Sell on F&K
-              </Link>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* 4. MOBILE OFF-CANVAS SLIDE-OUT DRAWER WITH MULTI-GENERATION 5-TIER RECURSIVE ACCORDIONS */}
+      {/* 4. MOBILE OFF-CANVAS SLIDE-OUT DRAWER (Product-Focused) */}
       <div
-        className={`fixed inset-0 z-[200] lg:hidden transition-all duration-300 ${isMobileDrawerOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
-          }`}
+        className={`fixed inset-0 z-[200] lg:hidden transition-all duration-300 ${
+          isMobileDrawerOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+        }`}
       >
-        {/* Backdrop Fade */}
         <div
-          className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ease-in-out ${isMobileDrawerOpen ? 'opacity-100' : 'opacity-0'
-            }`}
+          className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ease-in-out ${
+            isMobileDrawerOpen ? 'opacity-100' : 'opacity-0'
+          }`}
           onClick={() => setIsMobileDrawerOpen(false)}
         />
 
-        {/* Drawer Panel Slide-In from Left */}
         <div
-          className={`fixed top-0 left-0 w-[300px] sm:w-[350px] h-full bg-white text-[#111111] shadow-2xl flex flex-col z-20 transform transition-transform duration-300 ease-in-out ${isMobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'
-            }`}
+          className={`fixed top-0 left-0 w-[300px] sm:w-[350px] h-full bg-white text-[#111111] shadow-2xl flex flex-col z-20 transform transition-transform duration-300 ease-in-out ${
+            isMobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
         >
           {/* Drawer Header */}
           <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-[#f8f8f8]">
-            <Image src="/logo.png" alt="Logo" width={150} height={50} className="object-contain w-auto h-10" />
+            <Link href="/" onClick={() => setIsMobileDrawerOpen(false)}>
+              <Image src="/logo.png" alt="FaanKs Logo" width={150} height={52} className="object-contain w-auto h-10" />
+            </Link>
             <button
               onClick={() => setIsMobileDrawerOpen(false)}
-              className="w-8 h-8 flex items-center justify-center text-[#111111] hover:bg-gray-200 rounded-none transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center text-[#111111] hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
               aria-label="Close menu"
             >
               <X size={20} />
             </button>
           </div>
 
-          {/* Drawer Content */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {/* Mobile Search */}
+            {/* Mobile Drawer Pill Search (Yellow Icon) */}
             <form onSubmit={handleSearchSubmit} className="w-full">
               <div className="relative w-full flex items-center">
                 <input
@@ -1342,20 +987,20 @@ export default function Navbar({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search products, brands..."
-                  className="w-full h-10 pl-3 pr-11 bg-gray-50 border border-gray-300 text-xs font-medium rounded-none outline-none focus:border-[#111111] transition-all"
+                  className="w-full h-10 pl-4 pr-11 bg-gray-50 border border-gray-300 text-xs font-medium rounded-full outline-none focus:border-[#f6c947] transition-all"
                 />
                 <button
                   type="submit"
                   aria-label="Submit search"
-                  className="absolute right-0 inset-y-0 w-10 bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] flex items-center justify-center rounded-none cursor-pointer transition-colors"
+                  className="absolute right-1 inset-y-1 w-8 bg-[#f6c947] text-[#111111] hover:bg-[#e5b836] flex items-center justify-center rounded-full cursor-pointer transition-colors"
                 >
-                  <Search size={15} />
+                  <Search size={14} strokeWidth={2.5} />
                 </button>
               </div>
             </form>
 
-            {/* Dynamic 5-Generation Category Tree Accordion */}
-            <div className="border border-gray-200 rounded-none overflow-hidden">
+            {/* Dynamic Category Tree */}
+            <div className="border border-gray-200 rounded-xl overflow-hidden">
               <button
                 onClick={() => setMobileCatOpen(!mobileCatOpen)}
                 className="w-full p-3 bg-[#f6c947] text-[#111111] font-black uppercase text-xs tracking-wider flex items-center justify-between cursor-pointer"
@@ -1364,25 +1009,20 @@ export default function Navbar({
                   <Menu size={16} />
                   <span>Shop Categories</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] bg-black text-[#f6c947] px-1.5 py-0.2 font-black">
-                    {displayCategories.length}
-                  </span>
-                  <ChevronDown
-                    size={16}
-                    className={`transform transition-transform duration-200 ${mobileCatOpen ? 'rotate-180' : ''}`}
-                  />
-                </div>
+                <ChevronDown
+                  size={16}
+                  className={`transform transition-transform duration-200 ${mobileCatOpen ? 'rotate-180' : ''}`}
+                />
               </button>
 
               {mobileCatOpen && (
-                <div className="bg-white p-3 divide-y divide-gray-100 max-h-80 overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="bg-white p-3 divide-y divide-gray-100 max-h-80 overflow-y-auto">
                   <Link
                     href="/collections"
                     className="block py-2 text-xs font-black uppercase tracking-wider text-[#111111] hover:text-[#f6c947]"
                     onClick={() => setIsMobileDrawerOpen(false)}
                   >
-                    All Collections ({displayCategories.length})
+                    All Collections
                   </Link>
 
                   <div className="pt-2 space-y-1">
@@ -1399,141 +1039,34 @@ export default function Navbar({
               )}
             </div>
 
-            {/* Main Menu Links with Collapsible Accordions */}
+            {/* Product-Focused Mobile Links */}
             <nav className="flex flex-col space-y-1">
-              {/* Home Accordion */}
-              <div className="border-b border-gray-100">
-                <div className="flex items-center justify-between p-2.5">
-                  <Link
-                    href="/"
-                    className="text-xs font-black uppercase tracking-wider text-[#111111] hover:text-[#f6c947] flex items-center gap-1.5"
-                    onClick={() => setIsMobileDrawerOpen(false)}
-                  >
-                    <span>Home</span>
-                    <span className="bg-[#f6c947] text-[#111111] text-[8px] font-bold px-1.5 py-0.5 uppercase">Hot</span>
-                  </Link>
-                  <button
-                    onClick={() => setMobileHomeOpen(!mobileHomeOpen)}
-                    className="p-1 text-gray-500 cursor-pointer"
-                  >
-                    <ChevronDown size={14} className={`transform transition-transform duration-200 ${mobileHomeOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                </div>
-                {mobileHomeOpen && (
-                  <div className="pl-4 pb-2 space-y-1.5 text-xs font-medium text-gray-600 bg-gray-50 p-2">
-                    <Link href="/collections" className="block py-1 hover:text-[#f6c947]" onClick={() => setIsMobileDrawerOpen(false)}>New Season Lookbook</Link>
-                    <Link href="/collections" className="block py-1 hover:text-[#f6c947]" onClick={() => setIsMobileDrawerOpen(false)}>Summer Trends 2026</Link>
-                    <Link href="/collections" className="block py-1 hover:text-[#f6c947]" onClick={() => setIsMobileDrawerOpen(false)}>Luxury Fashion Hub</Link>
-                    <Link href="/shops" className="block py-1 hover:text-[#f6c947]" onClick={() => setIsMobileDrawerOpen(false)}>Verified Storefronts</Link>
-                  </div>
-                )}
-              </div>
-
-              {/* Shop Accordion */}
-              <div className="border-b border-gray-100">
-                <div className="flex items-center justify-between p-2.5">
-                  <Link
-                    href="/shops"
-                    className="text-xs font-black uppercase tracking-wider text-[#111111] hover:text-[#f6c947] flex items-center gap-1.5"
-                    onClick={() => setIsMobileDrawerOpen(false)}
-                  >
-                    <span>Shop</span>
-                    <span className="bg-red-600 text-white text-[8px] font-bold px-1.5 py-0.5 uppercase">Sale</span>
-                  </Link>
-                  <button
-                    onClick={() => setMobileShopOpen(!mobileShopOpen)}
-                    className="p-1 text-gray-500 cursor-pointer"
-                  >
-                    <ChevronDown size={14} className={`transform transition-transform duration-200 ${mobileShopOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                </div>
-                {mobileShopOpen && (
-                  <div className="pl-4 pb-2 space-y-1.5 text-xs font-medium text-gray-600 bg-gray-50 p-2">
-                    <Link href="/shops" className="block py-1 hover:text-[#f6c947]" onClick={() => setIsMobileDrawerOpen(false)}>All Verified Stores</Link>
-                    <Link href="/collections" className="block py-1 hover:text-[#f6c947]" onClick={() => setIsMobileDrawerOpen(false)}>Featured 50% Off Deals</Link>
-                    <button
-                      type="button"
-                      className="block w-full text-left py-1 hover:text-[#f6c947] cursor-pointer"
-                      onClick={() => {
-                        setIsMobileDrawerOpen(false);
-                        setIsCartDrawerOpen(true);
-                      }}
-                    >
-                      Shopping Cart
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Collections Accordion */}
-              <div className="border-b border-gray-100">
-                <div className="flex items-center justify-between p-2.5">
-                  <Link
-                    href="/collections"
-                    className="text-xs font-black uppercase tracking-wider text-[#111111] hover:text-[#f6c947]"
-                    onClick={() => setIsMobileDrawerOpen(false)}
-                  >
-                    Collections
-                  </Link>
-                  <button
-                    onClick={() => setMobileCollectionsOpen(!mobileCollectionsOpen)}
-                    className="p-1 text-gray-500 cursor-pointer"
-                  >
-                    <ChevronDown size={14} className={`transform transition-transform duration-200 ${mobileCollectionsOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                </div>
-                {mobileCollectionsOpen && (
-                  <div className="pl-4 pb-2 space-y-1.5 text-xs font-medium text-gray-600 bg-gray-50 p-2">
-                    <Link href="/collections" className="block py-1 font-bold hover:text-[#f6c947]" onClick={() => setIsMobileDrawerOpen(false)}>
-                      All Collections ({displayCategories.length})
-                    </Link>
-                    {displayCategories.map((cat) => (
-                      <Link
-                        key={cat.id || cat.name}
-                        href={`/collections?category=${encodeURIComponent(cat.name)}`}
-                        className="block py-1 hover:text-[#f6c947]"
-                        onClick={() => setIsMobileDrawerOpen(false)}
-                      >
-                        {cat.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-
               <Link
-                href="/blog"
-                className={`p-2.5 text-xs font-black uppercase tracking-wider hover:text-[#f6c947] border-b border-gray-100 ${pathname === '/blog' ? 'text-[#f6c947]' : 'text-[#111111]'
-                  }`}
+                href="/collections"
+                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 ${
+                  pathname === '/collections' ? 'text-[#f6c947]' : 'text-[#111111]'
+                }`}
                 onClick={() => setIsMobileDrawerOpen(false)}
               >
-                Blog
+                All Collections
               </Link>
 
               <Link
-                href="/about"
-                className={`p-2.5 text-xs font-black uppercase tracking-wider hover:text-[#f6c947] border-b border-gray-100 ${pathname === '/about' ? 'text-[#f6c947]' : 'text-[#111111]'
-                  }`}
+                href="/shops"
+                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 ${
+                  pathname === '/shops' ? 'text-[#f6c947]' : 'text-[#111111]'
+                }`}
                 onClick={() => setIsMobileDrawerOpen(false)}
               >
-                About Us
-              </Link>
-
-              <Link
-                href="/contact"
-                className={`p-2.5 text-xs font-black uppercase tracking-wider hover:text-[#f6c947] border-b border-gray-100 ${pathname === '/contact' ? 'text-[#f6c947]' : 'text-[#111111]'
-                  }`}
-                onClick={() => setIsMobileDrawerOpen(false)}
-              >
-                Contact Us
+                Verified Stores
               </Link>
 
               <Link
                 href="/onboarding/become-a-seller"
-                className="p-2.5 text-xs font-black uppercase tracking-wider text-[#f6c947] bg-[#111111] my-2 text-center block"
+                className="p-2.5 rounded-lg text-xs font-black uppercase tracking-wider text-[#f6c947] bg-[#111111] my-2 text-center block"
                 onClick={() => setIsMobileDrawerOpen(false)}
               >
-                Sell On F&K
+                Sell on FaanKs
               </Link>
             </nav>
 
@@ -1543,7 +1076,7 @@ export default function Navbar({
                 <div className="space-y-2">
                   <Link
                     href={userDashboardUrl}
-                    className="w-full block p-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] bg-gray-100 text-center"
+                    className="w-full block p-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#111111] bg-gray-100 text-center"
                     onClick={() => setIsMobileDrawerOpen(false)}
                   >
                     Dashboard ({user.fullName?.split(' ')[0]})
@@ -1553,7 +1086,7 @@ export default function Navbar({
                       setIsMobileDrawerOpen(false);
                       logout(false);
                     }}
-                    className="w-full p-2.5 text-xs font-bold uppercase tracking-wider text-white bg-red-600 text-center flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full p-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-white bg-red-600 text-center flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <LogOut size={14} /> Logout
                   </button>
@@ -1562,14 +1095,14 @@ export default function Navbar({
                 <div className="grid grid-cols-2 gap-2">
                   <Link
                     href="/login"
-                    className="p-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] border border-gray-300 text-center hover:bg-gray-100"
+                    className="p-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#111111] border border-gray-300 text-center hover:bg-gray-100"
                     onClick={() => setIsMobileDrawerOpen(false)}
                   >
                     Log In
                   </Link>
                   <Link
                     href="/signup"
-                    className="p-2.5 text-xs font-bold uppercase tracking-wider text-[#111111] bg-[#f6c947] text-center font-black"
+                    className="p-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#111111] bg-[#f6c947] text-center font-black"
                     onClick={() => setIsMobileDrawerOpen(false)}
                   >
                     Register

@@ -25,7 +25,7 @@ export default function DisputeModal({
   const [form, setForm] = useState({
     reason: '',
     message: '',
-    priority: 'MEDIUM',
+    priority: 'medium',
     attachments: [] as string[],
   })
 
@@ -71,7 +71,7 @@ export default function DisputeModal({
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
       
-      <div className="bg-white w-full max-w-lg rounded-none p-6 border border-gray-200 shadow-2xl">
+      <div className="bg-white w-full max-w-lg rounded-xl p-6 border border-gray-200 shadow-2xl">
         
         <h2 className="text-base font-black uppercase text-[#111111] mb-4">
           Raise Dispute
@@ -80,26 +80,26 @@ export default function DisputeModal({
         {/* Reason */}
         <input
           placeholder="Reason (e.g. Defective item, wrong size)"
-          className="w-full border border-gray-300 p-3 rounded-none mb-3 text-xs outline-none focus:border-[#111111]"
+          className="w-full border border-gray-300 p-3 rounded-lg mb-3 text-xs outline-none focus:border-[#111111]"
           value={form.reason}
           onChange={(e) => handleChange('reason', e.target.value)}
         />
 
         {/* Priority */}
         <select
-          className="w-full border border-gray-300 p-3 rounded-none mb-3 text-xs outline-none focus:border-[#111111]"
+          className="w-full border border-gray-300 p-3 rounded-lg mb-3 text-xs outline-none focus:border-[#111111]"
           value={form.priority}
           onChange={(e) => handleChange('priority', e.target.value)}
         >
-          <option value="LOW">Low</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="HIGH">High</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
         </select>
 
         {/* Message */}
         <textarea
           placeholder="Describe the issue..."
-          className="w-full border border-gray-300 p-3 rounded-none mb-3 text-xs outline-none focus:border-[#111111]"
+          className="w-full border border-gray-300 p-3 rounded-lg mb-3 text-xs outline-none focus:border-[#111111]"
           rows={4}
           value={form.message}
           onChange={(e) => handleChange('message', e.target.value)}
@@ -109,7 +109,7 @@ export default function DisputeModal({
         <div className="flex justify-end gap-3 mt-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-none text-xs font-bold uppercase tracking-wider cursor-pointer"
+            className="px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer"
           >
             Cancel
           </button>
@@ -117,7 +117,7 @@ export default function DisputeModal({
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-none text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Submitting...' : 'Submit Dispute'}
           </button>

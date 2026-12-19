@@ -6,12 +6,12 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Fashion Blog & Style Guides',
   description:
-    'Explore the fkstores blog for the latest fashion trends, style guides, sustainability insights, and industry news. Stay ahead of the curve with expert fashion advice.',
+    'Read the FaanKs fashion blog for seasonal style guides, African fabric spotlights, designer stories, and sustainable wardrobe tips.',
   alternates: { canonical: '/blog' },
   openGraph: {
-    title: 'Fashion Blog & Style Guides | fkstores',
+    title: 'Fashion Blog & Style Guides | FaanKs',
     description:
-      'Discover fashion trends, style tips, and sustainable fashion insights on the fkstores blog.',
+      'Seasonal lookbooks, fabric guides, and fashion editorial insights from FaanKs.',
     url: '/blog',
     type: 'website',
   },
