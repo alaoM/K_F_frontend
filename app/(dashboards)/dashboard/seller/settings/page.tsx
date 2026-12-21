@@ -85,7 +85,7 @@ const Settings: React.FC = () => {
             {/* Email */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-2 border-gray-200 bg-gray-50/50">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-[#111111] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 bg-[#042972] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
                   <Mail size={22} />
                 </div>
                 <div>
@@ -102,7 +102,7 @@ const Settings: React.FC = () => {
                 disabled={updatingNotif === 'emailNotificationsEnabled'}
                 className={`w-16 h-8 rounded-lg relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
                   notifSettings.emailNotificationsEnabled 
-                    ? 'bg-[#111111] border-[#111111]' 
+                    ? 'bg-[#042972] border-[#111111]' 
                     : 'bg-gray-200 border-gray-300'
                 }`}
               >
@@ -123,7 +123,7 @@ const Settings: React.FC = () => {
             {/* Push */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-2 border-gray-200 bg-gray-50/50">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-[#111111] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 bg-[#042972] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
                   <Zap size={22} />
                 </div>
                 <div>
@@ -140,7 +140,7 @@ const Settings: React.FC = () => {
                 disabled={updatingNotif === 'pushNotificationsEnabled'}
                 className={`w-16 h-8 rounded-lg relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
                   notifSettings.pushNotificationsEnabled 
-                    ? 'bg-[#111111] border-[#111111]' 
+                    ? 'bg-[#042972] border-[#111111]' 
                     : 'bg-gray-200 border-gray-300'
                 }`}
               >
@@ -230,7 +230,7 @@ const Settings: React.FC = () => {
                   className={`
                     w-full flex items-center justify-between px-3.5 py-3 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-l-4
                     ${active
-                      ? 'bg-[#111111] text-[#f6c947] border-[#f6c947] shadow-sm'
+                      ? 'bg-[#042972] text-[#f6c947] border-[#f6c947] shadow-sm'
                       : 'border-transparent text-gray-600 hover:bg-gray-100 hover:text-[#111111]'}
                   `}
                 >

@@ -128,7 +128,7 @@ const Security = () => {
                                 </button>
                             </div>
                         </div>
-                        <button disabled={loading} className="bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50 cursor-pointer">
+                        <button disabled={loading} className="bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50 cursor-pointer">
                             {
                                 loading ? "Updating..." : "Update Password"
                             }
@@ -172,7 +172,7 @@ const Security = () => {
                             onClick={handleToggle2FA}
                             className={`text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-lg transition-all shadow-sm cursor-pointer ${is2FAEnabled
                                 ? "bg-rose-100 text-rose-700 border border-rose-300 hover:bg-rose-200"
-                                : "bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111]"
+                                : "bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111]"
                                 }`}
                         >
                             {is2FAEnabled ? "Disable 2FA" : "Enable 2FA"}

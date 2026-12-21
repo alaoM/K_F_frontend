@@ -141,7 +141,7 @@ const Settings: React.FC = () => {
             type="button"
             onClick={() => saveGatewayMutation.mutate()}
             disabled={saveGatewayMutation.isPending}
-            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] px-5 py-2.5 text-xs font-black uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] px-5 py-2.5 text-xs font-black uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50"
           >
             {saveGatewayMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
             <span>Save Fee Matrix</span>
@@ -254,21 +254,21 @@ const Settings: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveSubTab('general')}
-            className="text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] border border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] px-4 py-2.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
+            className="text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] border border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] px-4 py-2.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <span>Global Commission Matrix</span>
             <ArrowUpRight size={14} />
           </button>
           <Link
             href="/dashboard/admin/withdrawals"
-            className="text-xs font-black uppercase tracking-wider text-[#111111] bg-white border-2 border-[#111111] hover:bg-[#111111] hover:text-white px-4 py-2.5 rounded-lg transition-all flex items-center gap-1.5"
+            className="text-xs font-black uppercase tracking-wider text-[#111111] bg-white border-2 border-[#111111] hover:bg-[#042972] hover:text-white px-4 py-2.5 rounded-lg transition-all flex items-center gap-1.5"
           >
             <span>Manage Seller Payouts</span>
             <ArrowUpRight size={14} />
           </Link>
           <Link
             href="/dashboard/admin/categories"
-            className="text-xs font-black uppercase tracking-wider text-[#111111] bg-white border-2 border-[#111111] hover:bg-[#111111] hover:text-white px-4 py-2.5 rounded-lg transition-all flex items-center gap-1.5"
+            className="text-xs font-black uppercase tracking-wider text-[#111111] bg-white border-2 border-[#111111] hover:bg-[#042972] hover:text-white px-4 py-2.5 rounded-lg transition-all flex items-center gap-1.5"
           >
             <span>Category-Specific Commissions</span>
             <ArrowUpRight size={14} />
@@ -294,7 +294,7 @@ const Settings: React.FC = () => {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-2 border-gray-200 bg-gray-50/50">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-[#111111] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 bg-[#042972] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
                 <Mail size={22} />
               </div>
               <div>
@@ -310,7 +310,7 @@ const Settings: React.FC = () => {
               onClick={() => toggleSetting('emailNotificationsEnabled')}
               className={`w-16 h-8 rounded-lg relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
                 settings.emailNotificationsEnabled
-                  ? 'bg-[#111111] border-[#111111]'
+                  ? 'bg-[#042972] border-[#111111]'
                   : 'bg-gray-200 border-gray-300'
               }`}
             >
@@ -328,7 +328,7 @@ const Settings: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-2 border-gray-200 bg-gray-50/50">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-[#111111] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 bg-[#042972] text-[#f6c947] border border-[#111111] rounded-lg flex items-center justify-center shrink-0">
                 <Zap size={22} />
               </div>
               <div>
@@ -344,7 +344,7 @@ const Settings: React.FC = () => {
               onClick={() => toggleSetting('pushNotificationsEnabled')}
               className={`w-16 h-8 rounded-lg relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
                 settings.pushNotificationsEnabled
-                  ? 'bg-[#111111] border-[#111111]'
+                  ? 'bg-[#042972] border-[#111111]'
                   : 'bg-gray-200 border-gray-300'
               }`}
             >
@@ -402,7 +402,7 @@ const Settings: React.FC = () => {
                   className={`
                     w-full flex items-center justify-between px-3.5 py-3 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-l-4
                     ${active
-                      ? 'bg-[#111111] text-[#f6c947] border-[#f6c947] shadow-sm'
+                      ? 'bg-[#042972] text-[#f6c947] border-[#f6c947] shadow-sm'
                       : 'border-transparent text-gray-600 hover:bg-gray-100 hover:text-[#111111]'}
                   `}
                 >

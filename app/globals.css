@@ -37,7 +37,7 @@ footer h6 {
 
 /* Utility Classes */
 .mitho-btn {
-  @apply px-8 py-3 bg-[#222222] text-white font-bold uppercase text-xs tracking-widest transition-all hover:bg-[#f6c947] rounded-lg;
+  @apply px-8 py-3 bg-[#042972] text-white font-bold uppercase text-xs tracking-widest transition-all hover:bg-[#f6c947] rounded-lg;
 }
 
 .mitho-label-hot {
@@ -45,7 +45,7 @@ footer h6 {
 }
 
 .mitho-label-sale {
-  @apply bg-[#222222] text-white text-[9px] px-2 py-0.5 rounded-full uppercase font-bold absolute -top-3 -right-2;
+  @apply bg-[#042972] text-white text-[9px] px-2 py-0.5 rounded-full uppercase font-bold absolute -top-3 -right-2;
 }
 
 .section-title-mitho {

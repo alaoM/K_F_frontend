@@ -239,7 +239,7 @@ const GeneralSettings = () => {
                             type="button"
                             onClick={handleSaveCommission}
                             disabled={loadingCommission}
-                            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
+                            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
                         >
                             <Save size={14} />
                             {loadingCommission ? "Saving..." : "Save Commission"}
@@ -290,7 +290,7 @@ const GeneralSettings = () => {
                     <button
                         type="submit"
                         disabled={loadingProfile}
-                        className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
+                        className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
                     >
                         <Save size={14} />
                         {loadingProfile ? "Saving..." : "Save Profile"}
@@ -303,7 +303,7 @@ const GeneralSettings = () => {
                             {avatarSrc ? <Image unoptimized fill src={avatarSrc} className="object-cover" alt="Avatar" /> : <User size={48} className="text-gray-400" />}
                             {uploading && <div className="absolute inset-0 bg-white/70 flex items-center justify-center"><Loader2 className="animate-spin" /></div>}
                         </div>
-                        <button type="button" onClick={() => fileInputRef.current?.click()} className="absolute -bottom-2 -right-2 bg-[#111111] text-[#f6c947] p-2.5 rounded-lg shadow-md hover:scale-105 transition-all border border-[#f6c947]"><Camera size={16} /></button>
+                        <button type="button" onClick={() => fileInputRef.current?.click()} className="absolute -bottom-2 -right-2 bg-[#042972] text-[#f6c947] p-2.5 rounded-lg shadow-md hover:scale-105 transition-all border border-[#f6c947]"><Camera size={16} /></button>
                         <input
                             type="file"
                             ref={fileInputRef}
@@ -359,7 +359,7 @@ const GeneralSettings = () => {
                     <button
                         type="submit"
                         disabled={loadingSeller}
-                        className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
+                        className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all shadow-sm disabled:opacity-50"
                     >
                         <Save size={14} />
                         {loadingSeller ? "Saving..." : "Save Store"}
@@ -388,7 +388,7 @@ const GeneralSettings = () => {
                         <button
                             type="button"
                             onClick={() => logoInputRef.current?.click()}
-                            className="text-xs bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors"
+                            className="text-xs bg-[#042972] text-white hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors"
                         >
                             Upload Logo
                         </button>
@@ -430,7 +430,7 @@ const GeneralSettings = () => {
                         <button
                             type="button"
                             onClick={() => bannerInputRef.current?.click()}
-                            className="text-xs bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors"
+                            className="text-xs bg-[#042972] text-white hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase tracking-wider px-3 py-1.5 rounded-lg transition-colors"
                         >
                             Upload Banner
                         </button>

@@ -214,13 +214,13 @@ const ProductList: React.FC<{
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setIsBulkUploading(true)}
-            className="flex items-center gap-2 bg-white text-[#111111] border-2 border-[#111111] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg hover:bg-[#111111] hover:text-white transition-all duration-200 cursor-pointer"
+            className="flex items-center gap-2 bg-white text-[#111111] border-2 border-[#111111] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg hover:bg-[#042972] hover:text-white transition-all duration-200 cursor-pointer"
           >
             Bulk Upload
           </button>
           <button
             onClick={onAddProduct}
-            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all duration-200 shadow-sm cursor-pointer"
+            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] transition-all duration-200 shadow-sm cursor-pointer"
           >
             <Plus size={16} />
             Add Product
@@ -365,7 +365,7 @@ const ProductList: React.FC<{
                             href={`/products/${product.id}`}
                             target="_blank"
                             title="View Live Product"
-                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm"
+                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#042972] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm"
                           >
                             <ExternalLink size={14} />
                           </Link>
@@ -379,7 +379,7 @@ const ProductList: React.FC<{
                             }
                             disabled={toggleStatusMutation.isPending}
                             title={isPublished ? (isAdmin ? 'Suspend product' : 'Move to draft') : 'Publish product'}
-                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer disabled:opacity-40"
+                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#042972] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer disabled:opacity-40"
                           >
                             {isPublished ? <EyeOff size={14} /> : <Eye size={14} />}
                           </button>
@@ -387,7 +387,7 @@ const ProductList: React.FC<{
                           <button
                             onClick={() => onEditProduct(product)}
                             title="Edit product"
-                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer"
+                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#042972] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer"
                           >
                             <Edit size={14} />
                           </button>
@@ -419,7 +419,7 @@ const ProductList: React.FC<{
             <button
               disabled={page === 1}
               onClick={() => setPage((p) => p - 1)}
-              className="border border-gray-300 rounded-lg px-3 py-1 text-xs font-black uppercase tracking-wider bg-white hover:bg-[#111111] hover:text-[#f6c947] disabled:opacity-40 transition-all cursor-pointer"
+              className="border border-gray-300 rounded-lg px-3 py-1 text-xs font-black uppercase tracking-wider bg-white hover:bg-[#042972] hover:text-[#f6c947] disabled:opacity-40 transition-all cursor-pointer"
             >
               Previous
             </button>
@@ -427,7 +427,7 @@ const ProductList: React.FC<{
             <button
               disabled={page * ITEMS_PER_PAGE >= total}
               onClick={() => setPage((p) => p + 1)}
-              className="border border-gray-300 rounded-lg px-3 py-1 text-xs font-black uppercase tracking-wider bg-white hover:bg-[#111111] hover:text-[#f6c947] disabled:opacity-40 transition-all cursor-pointer"
+              className="border border-gray-300 rounded-lg px-3 py-1 text-xs font-black uppercase tracking-wider bg-white hover:bg-[#042972] hover:text-[#f6c947] disabled:opacity-40 transition-all cursor-pointer"
             >
               Next
             </button>

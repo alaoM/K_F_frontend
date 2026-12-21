@@ -132,7 +132,7 @@ const Page = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] font-black text-xs uppercase tracking-widest px-7 py-3 rounded-lg text-[#f6c947] transition mb-5 disabled:opacity-60 cursor-pointer"
+                className="bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] font-black text-xs uppercase tracking-widest px-7 py-3 rounded-lg text-[#f6c947] transition mb-5 disabled:opacity-60 cursor-pointer"
               >
                 {isLoading ? "Sending..." : "Send Reset Link"}
               </button>

@@ -182,7 +182,7 @@ export default function VerificationQueuePage() {
                             />
                           </div>
                         ) : (
-                          <div className="w-10 h-10 rounded-lg bg-[#111111] text-[#f6c947] border border-[#111111] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
+                          <div className="w-10 h-10 rounded-lg bg-[#042972] text-[#f6c947] border border-[#111111] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
                             {initials}
                           </div>
                         )}
@@ -314,7 +314,7 @@ export default function VerificationQueuePage() {
 
             {/* Store Banner / Branding Preview */}
             <div className="relative border border-gray-200 bg-gray-50 overflow-hidden">
-              <div className="h-28 w-full bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 relative">
+              <div className="h-28 w-full bg-gradient-to-r from-[#042972] via-[#06348C] to-[#031E54] relative">
                 {selectedSeller.sellerProfile?.bannerUrl && (
                   <Image
                     src={selectedSeller.sellerProfile.bannerUrl}
@@ -335,7 +335,7 @@ export default function VerificationQueuePage() {
                         className="object-cover p-1"
                       />
                     ) : (
-                      <div className="w-full h-full bg-[#111111] text-[#f6c947] flex items-center justify-center font-black text-xl">
+                      <div className="w-full h-full bg-[#042972] text-[#f6c947] flex items-center justify-center font-black text-xl">
                         {selectedSeller.fullName?.[0] || 'S'}
                       </div>
                     )}

@@ -79,7 +79,7 @@ export default function NetworkStatusListener() {
   if (isOffline && !isDismissed) {
     return (
       <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[99999] w-[92%] max-w-lg animate-in fade-in slide-in-from-bottom-5 duration-300">
-        <div className="bg-[#111111] text-white p-4 sm:p-5 rounded-lg shadow-2xl border border-rose-500/40 flex items-center justify-between gap-4 backdrop-blur-md">
+        <div className="bg-[#042972] text-white p-4 sm:p-5 rounded-lg shadow-2xl border border-rose-500/40 flex items-center justify-between gap-4 backdrop-blur-md">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
               <WifiOff size={20} />

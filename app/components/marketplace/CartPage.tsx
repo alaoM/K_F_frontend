@@ -73,7 +73,7 @@ export default function CartPage() {
                         </p>
                         <Link
                             href="/collections"
-                            className="inline-block bg-[#222222] text-white hover:bg-[#f6c947] hover:text-[#222222] px-8 py-3 text-xs font-bold uppercase tracking-widest transition-colors rounded-lg"
+                            className="inline-block bg-[#042972] text-white hover:bg-[#f6c947] hover:text-[#222222] px-8 py-3 text-xs font-bold uppercase tracking-widest transition-colors rounded-lg"
                         >
                             Explore Collections
                         </Link>
@@ -243,7 +243,7 @@ export default function CartPage() {
 
                                     <div className="border-t border-gray-200 pt-3 flex justify-between text-sm font-black text-[#222222] uppercase tracking-wider">
                                         <span>Total Amount</span>
-                                        <span className="text-[#f6c947] bg-[#222222] px-2 py-0.5">
+                                        <span className="text-[#f6c947] bg-[#042972] px-2 py-0.5">
                                             {formatCurrency(subtotal)}
                                         </span>
                                     </div>
@@ -251,7 +251,7 @@ export default function CartPage() {
 
                                 <button
                                     onClick={() => router.push('/checkout')}
-                                    className="w-full bg-[#222222] hover:bg-[#f6c947] hover:text-[#222222] text-white py-4 text-xs font-black uppercase tracking-[0.2em] transition-all rounded-lg shadow-md mt-4"
+                                    className="w-full bg-[#042972] hover:bg-[#f6c947] hover:text-[#222222] text-white py-4 text-xs font-black uppercase tracking-[0.2em] transition-all rounded-lg shadow-md mt-4"
                                 >
                                     Proceed to Checkout
                                 </button>

@@ -104,7 +104,7 @@ const AddBlog: React.FC<{
       {/* HEADER */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
-          <button onClick={onBack} className="p-2 hover:bg-[#111111] bg-gray-100 border border-gray-300 rounded-lg text-[#111111] hover:text-[#f6c947] transition-all">
+          <button onClick={onBack} className="p-2 hover:bg-[#042972] bg-gray-100 border border-gray-300 rounded-lg text-[#111111] hover:text-[#f6c947] transition-all">
             <ArrowLeft size={20} />
           </button>
           <div>
@@ -118,7 +118,7 @@ const AddBlog: React.FC<{
         <button
           onClick={handleSubmit(onSubmit)}
           disabled={isSubmitting}
-          className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] font-black uppercase text-xs tracking-wider px-6 py-2.5 rounded-lg hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all shadow-sm disabled:opacity-50"
+          className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] font-black uppercase text-xs tracking-wider px-6 py-2.5 rounded-lg hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] transition-all shadow-sm disabled:opacity-50"
         >
           <Save size={16} />
           {isSubmitting ? 'Publishing...' : initialData ? 'Update Post' : 'Publish Post'}

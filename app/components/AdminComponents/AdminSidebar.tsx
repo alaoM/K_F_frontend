@@ -152,7 +152,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
       {/* Modern Sleek Sidebar */}
       <aside
         className={`
-        fixed top-0 left-0 h-screen bg-[#0d0d0d] text-white flex flex-col
+        fixed top-0 left-0 h-screen bg-[#042972] text-white flex flex-col
         border-r border-white/10 transition-all duration-300 ease-in-out z-50 select-none
         ${collapsed ? "w-20" : "w-64"}
         ${mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}
@@ -160,7 +160,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
       `}
       >
         {/* Header Branding */}
-        <div className="p-4 sm:p-5 border-b border-white/[0.08] flex items-center justify-between min-h-[72px] relative bg-black/40">
+        <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between min-h-[72px] relative bg-[#031F56]">
           {!collapsed ? (
             <Link href="/" className="transition-transform hover:opacity-95 flex items-center bg-white/95 px-3 py-1.5 rounded-lg shadow-sm">
               <Image src="/logo.png" alt="FaanKs Logo" width={140} height={48} className="object-contain h-8 w-auto" priority />
@@ -174,7 +174,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
           {/* Mobile Close Button */}
           <button
             onClick={() => setMobileOpen?.(false)}
-            className="lg:hidden p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+            className="lg:hidden p-1.5 text-blue-200 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
             aria-label="Close menu"
           >
             <X size={20} />
@@ -184,7 +184,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
           <div className="absolute -right-3 hidden lg:block">
             <button
               onClick={() => setCollapsed(!collapsed)}
-              className="flex text-[#111111] hover:text-[#f6c947] hover:bg-[#111111] border border-white/20 rounded-lg w-6 h-6 bg-[#f6c947] transition-all items-center justify-center cursor-pointer shadow-md"
+              className="flex text-[#111111] hover:text-[#f6c947] hover:bg-[#042972] border border-white/20 rounded-lg w-6 h-6 bg-[#f6c947] transition-all items-center justify-center cursor-pointer shadow-md"
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               <ChevronRight
@@ -200,7 +200,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
           <div className="px-5 py-3 border-b border-white/[0.06] bg-white/[0.02] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+              <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/80">
                 Portal Active
               </span>
             </div>
@@ -215,7 +215,7 @@ const AdminSidebar: React.FC<SidebarProps> = ({
           {sections.map((sec, secIdx) => (
             <div key={secIdx} className="space-y-1">
               {!collapsed && sec.section && (
-                <div className="px-3 pt-2 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-gray-500">
+                <div className="px-3 pt-2 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-blue-200/75">
                   {sec.section}
                 </div>
               )}
@@ -238,13 +238,13 @@ const AdminSidebar: React.FC<SidebarProps> = ({
                         className={`
                           w-full flex items-center justify-between px-3 py-2.5 transition-all text-xs font-black uppercase tracking-wider rounded-lg group border-l-[3px]
                           ${active
-                            ? "bg-white/[0.08] text-[#f6c947] border-[#f6c947] shadow-xs"
-                            : "border-transparent text-gray-400 hover:text-white hover:bg-white/[0.04]"
+                            ? "bg-white/[0.12] text-[#f6c947] border-[#f6c947] shadow-xs"
+                            : "border-transparent text-blue-100/80 hover:text-white hover:bg-white/[0.08]"
                           }
                         `}
                       >
                         <div className="flex items-center gap-3">
-                          <span className={`transition-colors shrink-0 ${active ? "text-[#f6c947]" : "text-gray-400 group-hover:text-white"}`}>
+                          <span className={`transition-colors shrink-0 ${active ? "text-[#f6c947]" : "text-blue-200/80 group-hover:text-white"}`}>
                             {item.icon}
                           </span>
                           {!collapsed && <span className="truncate">{item.label}</span>}
@@ -263,10 +263,10 @@ const AdminSidebar: React.FC<SidebarProps> = ({
         </nav>
 
         {/* Logout CTA */}
-        <div className="p-3 border-t border-white/[0.08] bg-black/40">
+        <div className="p-3 border-t border-white/10 bg-[#031F56]">
           <button
             onClick={() => logout()}
-            className="flex items-center gap-3 text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 px-3 py-2.5 w-full text-xs font-black uppercase tracking-wider transition-all rounded-lg cursor-pointer border border-transparent hover:border-rose-500/20"
+            className="flex items-center gap-3 text-blue-100/85 hover:text-rose-300 hover:bg-rose-500/15 px-3 py-2.5 w-full text-xs font-black uppercase tracking-wider transition-all rounded-lg cursor-pointer border border-transparent hover:border-rose-400/30"
           >
             <LogOut size={16} className="shrink-0" />
             {!collapsed && <span>Sign Out</span>}

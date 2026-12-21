@@ -23,7 +23,7 @@ function BlogCard({ post, index }: { post: BlogPost; index: number }) {
 
     return (
         <div className="bg-white group rounded-xl border border-gray-200 hover:border-[#222222] transition-all duration-300 overflow-hidden flex flex-col">
-            <Link href={`/blog/${post.slug}`} className="block relative h-44 sm:h-48 overflow-hidden bg-[#111111]">
+            <Link href={`/blog/${post.slug}`} className="block relative h-44 sm:h-48 overflow-hidden bg-[#042972]">
                 <Image
                     fill
                     src={imgSrc}
@@ -32,7 +32,7 @@ function BlogCard({ post, index }: { post: BlogPost; index: number }) {
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     onError={() => setImgSrc(fallbackBlogImages[index % fallbackBlogImages.length])}
                 />
-                <div className="absolute top-3 left-3 bg-[#222222] text-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest rounded-xl shadow-sm">
+                <div className="absolute top-3 left-3 bg-[#042972] text-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest rounded-xl shadow-sm">
                     {post.date}
                 </div>
             </Link>
@@ -47,7 +47,7 @@ function BlogCard({ post, index }: { post: BlogPost; index: number }) {
                 </div>
                 <Link href={`/blog/${post.slug}`} className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#222222] flex items-center gap-2 group/link">
                     Read Article
-                    <span className="w-4 h-[1.5px] bg-[#222222] transition-all group-hover/link:w-7 group-hover/link:bg-[#f6c947]"></span>
+                    <span className="w-4 h-[1.5px] bg-[#042972] transition-all group-hover/link:w-7 group-hover/link:bg-[#f6c947]"></span>
                 </Link>
             </div>
         </div>

@@ -176,7 +176,7 @@ const ResetPasswordContent = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest px-7 py-3.5 rounded-lg transition mb-5 disabled:opacity-60 cursor-pointer"
+              className="bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest px-7 py-3.5 rounded-lg transition mb-5 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? "Resetting..." : "Reset Password"}
             </button>

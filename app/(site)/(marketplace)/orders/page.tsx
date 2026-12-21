@@ -25,7 +25,7 @@ function OrdersContent() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white border border-gray-200 p-8 text-center shadow-xs">
-          <div className="w-16 h-16 bg-[#111111] text-[#f6c947] flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-[#042972] text-[#f6c947] flex items-center justify-center mx-auto mb-4">
             <Package size={30} />
           </div>
           <h2 className="text-xl font-black uppercase text-[#111111] tracking-wide">
@@ -37,7 +37,7 @@ function OrdersContent() {
           <div className="mt-6 flex flex-col gap-2.5">
             <Link
               href="/login?redirect=/orders"
-              className="w-full py-3 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] text-xs font-black uppercase tracking-wider transition-colors"
+              className="w-full py-3 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] text-xs font-black uppercase tracking-wider transition-colors"
             >
               Sign In to Your Account
             </Link>
@@ -61,7 +61,7 @@ function OrdersContent() {
           <h1 className="text-base font-black uppercase text-[#111111]">My Orders</h1>
           <button
             onClick={() => setShowSidebar(true)}
-            className="px-4 py-2 bg-[#111111] text-[#f6c947] text-xs font-black uppercase tracking-wider rounded-lg cursor-pointer"
+            className="px-4 py-2 bg-[#042972] text-[#f6c947] text-xs font-black uppercase tracking-wider rounded-lg cursor-pointer"
           >
             Menu
           </button>

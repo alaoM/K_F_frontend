@@ -66,13 +66,13 @@ const NotificationList: React.FC = () => {
         <div className="flex items-center gap-2 bg-white p-1 rounded-lg border border-gray-300 shadow-sm">
           <button 
             onClick={() => setFilter('all')}
-            className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${filter === 'all' ? 'bg-[#111111] text-[#f6c947]' : 'text-gray-600 hover:text-[#111111]'}`}
+            className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${filter === 'all' ? 'bg-[#042972] text-[#f6c947]' : 'text-gray-600 hover:text-[#111111]'}`}
           >
             All Logs
           </button>
           <button 
             onClick={() => setFilter('unread')}
-            className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${filter === 'unread' ? 'bg-[#111111] text-[#f6c947]' : 'text-gray-600 hover:text-[#111111]'}`}
+            className={`px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${filter === 'unread' ? 'bg-[#042972] text-[#f6c947]' : 'text-gray-600 hover:text-[#111111]'}`}
           >
             Unread
           </button>
@@ -96,7 +96,7 @@ const NotificationList: React.FC = () => {
             </div>
             <button 
               onClick={() => fetchNotifications()}
-              className="px-6 py-2.5 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-sm"
+              className="px-6 py-2.5 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-sm"
             >
               Refresh Logs
             </button>

@@ -232,7 +232,7 @@ const onSubmit = async (data: FormData) => {
             <button
               disabled={isLoading}
               type="submit"
-              className="w-full bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest px-6 py-3.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest px-6 py-3.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
             >
               {isLoading ? 'Creating Account...' : 'Get Started'}
             </button>

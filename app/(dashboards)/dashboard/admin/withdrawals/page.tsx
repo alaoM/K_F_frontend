@@ -102,7 +102,7 @@ export default function AdminWithdrawalsPage() {
           </p>
         </div>
 
-        <div className="bg-[#111111] text-white px-5 py-3 border-2 border-[#111111] flex items-center gap-4">
+        <div className="bg-[#042972] text-white px-5 py-3 border-2 border-[#111111] flex items-center gap-4">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 block">
               Pending Queue Volume
@@ -134,7 +134,7 @@ export default function AdminWithdrawalsPage() {
               onClick={() => setStatusFilter(st)}
               className={`px-3.5 py-1.5 text-xs font-black uppercase tracking-wider border transition-colors cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-[#111111] text-[#f6c947] border-[#111111]'
+                  ? 'bg-[#042972] text-[#f6c947] border-[#111111]'
                   : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
               }`}
             >
@@ -227,7 +227,7 @@ export default function AdminWithdrawalsPage() {
                         <button
                           onClick={() => setApproveTarget(w)}
                           disabled={approveMutation.isPending && approveMutation.variables === w.id}
-                          className="px-3.5 py-1.5 bg-emerald-600 text-white hover:bg-[#111111] hover:text-[#f6c947] border border-emerald-700 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+                          className="px-3.5 py-1.5 bg-emerald-600 text-white hover:bg-[#042972] hover:text-[#f6c947] border border-emerald-700 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                         >
                           {approveMutation.isPending && approveMutation.variables === w.id ? (
                             <Loader2 size={12} className="animate-spin" />

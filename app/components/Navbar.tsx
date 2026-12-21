@@ -139,13 +139,12 @@ const RecursiveFlyoutTree: React.FC<{
       <div className="flex items-center justify-between py-1 group/item">
         <Link
           href={`/collections?category=${encodeURIComponent(category.name)}`}
-          className={`flex items-center gap-1.5 text-xs transition-all flex-1 ${
-            depth === 2
+          className={`flex items-center gap-1.5 text-xs transition-all flex-1 ${depth === 2
               ? 'font-black text-[#111111] hover:text-[#f6c947] uppercase'
               : depth === 3
                 ? 'font-semibold text-gray-700 hover:text-[#f6c947] hover:translate-x-0.5'
                 : 'font-medium text-gray-500 hover:text-[#111111] hover:translate-x-0.5 text-[11px]'
-          }`}
+            }`}
           onClick={onClose}
         >
           {category.icon && <span className="text-xs">{category.icon}</span>}
@@ -184,33 +183,11 @@ const RecursiveFlyoutTree: React.FC<{
 /* -------------------------------------------------------------------------- */
 const EMPTY_CATEGORIES: CategoryItem[] = [];
 
-const NAVBAR_THEMES = {
-  A: {
-    bg: 'bg-[#044AD6]',
-    hoverBg: 'hover:bg-[#044AD6]',
-    border: 'border-[#044AD6]',
-    hoverBorder: 'hover:border-[#044AD6]',
-  },
-  B: {
-    bg: 'bg-[#042972]',
-    hoverBg: 'hover:bg-[#042972]',
-    border: 'border-[#042972]',
-    hoverBorder: 'hover:border-[#042972]',
-  },
-} as const;
-
 export default function Navbar({
   initialCategories = EMPTY_CATEGORIES,
-  themeVariant = 'B',
-  disableSticky = false,
-  previewLabel,
 }: {
   initialCategories?: CategoryItem[];
-  themeVariant?: 'A' | 'B';
-  disableSticky?: boolean;
-  previewLabel?: string;
 }) {
-  const theme = NAVBAR_THEMES[themeVariant];
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout } = useAuth();
@@ -380,16 +357,7 @@ export default function Navbar({
   }, [displayCategories, searchQuery]);
 
   return (
-    <header
-      className={`w-full font-sans ${
-        disableSticky ? 'relative z-[110]' : 'sticky top-0 z-[100]'
-      } bg-white shadow-xs transition-all duration-300`}
-    >
-      {previewLabel && (
-        <div className={`${theme.bg} text-white text-[10px] font-black uppercase tracking-[0.2em] py-1 px-4 text-center border-b border-white/15`}>
-          {previewLabel}
-        </div>
-      )}
+    <header className="w-full font-sans sticky top-0 z-[100] bg-white shadow-xs transition-all duration-300">
       {/* 1. TOP ANNOUNCEMENT BAR */}
       <div className="bg-[#f6c947] text-[#111111] py-2 px-4 text-[11px] font-bold uppercase tracking-widest border-b border-[#e5b836]">
         <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
@@ -520,7 +488,7 @@ export default function Navbar({
                           <Link
                             key={i}
                             href={`/collections?category=${encodeURIComponent(c.name)}`}
-                            className={`bg-white border border-gray-200 rounded-full px-3 py-1 text-xs font-bold text-gray-800 ${theme.hoverBorder} hover:text-[#f6c947] ${theme.hoverBg} transition-all`}
+                            className="bg-white border border-gray-200 rounded-full px-3 py-1 text-xs font-bold text-gray-800 hover:border-[#042972] hover:text-[#f6c947] hover:bg-[#042972] transition-all"
                             onClick={() => setIsSearchFocused(false)}
                           >
                             {c.name}
@@ -624,17 +592,17 @@ export default function Navbar({
                   }}
                   aria-label="Customer Support"
                   title="Customer Support & Help"
-                  className={`w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] ${theme.hoverBg} hover:text-[#f6c947] ${theme.hoverBorder} transition-all cursor-pointer`}
+                  className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#042972] transition-all cursor-pointer"
                 >
                   <Headphones size={18} />
                 </button>
 
                 {isSupportMenuOpen && (
                   <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 shadow-2xl z-[120] rounded-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-                    <div className={`p-4 ${theme.bg} text-white`}>
+                    <div className="p-4 bg-[#042972] text-white">
                       <div className="flex items-center gap-2 text-[#f6c947]">
                         <Headphones size={15} />
-                        <h4 className="text-xs font-black uppercase tracking-wider">FaanKs Support</h4>
+                        <h4 className="text-xs font-black uppercase tracking-wider text-[#f6c947]">FaanKs Support</h4>
                       </div>
                       <p className="text-[11px] text-gray-300 mt-1">Need help with an order, delivery, or store?</p>
                     </div>
@@ -642,7 +610,7 @@ export default function Navbar({
                     <div className="p-2 space-y-1 text-xs font-bold text-gray-700">
                       <Link
                         href="/contact"
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg ${theme.hoverBg} hover:text-[#f6c947] transition-colors`}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#042972] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsSupportMenuOpen(false)}
                       >
                         <MessageSquare size={14} />
@@ -650,7 +618,7 @@ export default function Navbar({
                       </Link>
                       <Link
                         href="/disputes"
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg ${theme.hoverBg} hover:text-[#f6c947] transition-colors`}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#042972] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsSupportMenuOpen(false)}
                       >
                         <ShieldCheck size={14} />
@@ -658,7 +626,7 @@ export default function Navbar({
                       </Link>
                       <Link
                         href="/orders"
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg ${theme.hoverBg} hover:text-[#f6c947] transition-colors`}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#042972] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsSupportMenuOpen(false)}
                       >
                         <Package size={14} />
@@ -682,11 +650,11 @@ export default function Navbar({
                 onClick={() => setIsWishlistDrawerOpen(true)}
                 aria-label="Open Favorites"
                 title="Saved Favorites"
-                className={`w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] ${theme.hoverBg} hover:text-[#f6c947] ${theme.hoverBorder} transition-all relative cursor-pointer`}
+                className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#042972] transition-all relative cursor-pointer"
               >
                 <Heart size={18} className={mounted && wishlistCount > 0 ? 'fill-[#f6c947] text-[#111111]' : ''} />
                 {mounted && wishlistCount > 0 && (
-                  <span className={`absolute -top-1 -right-1 bg-[#f6c947] text-[#111111] text-[10px] font-black min-w-[20px] h-5 px-1 flex items-center justify-center rounded-full shadow-xs border ${theme.border}`}>
+                  <span className="absolute -top-1 -right-1 bg-[#f6c947] text-[#111111] text-[10px] font-black min-w-[20px] h-5 px-1 flex items-center justify-center rounded-full shadow-xs border border-[#042972]">
                     {wishlistCount}
                   </span>
                 )}
@@ -702,7 +670,7 @@ export default function Navbar({
                   }}
                   aria-label="Account menu"
                   title={mounted && user ? user.fullName || 'Account' : 'Account'}
-                  className={`w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] ${theme.hoverBg} hover:text-[#f6c947] ${theme.hoverBorder} transition-all cursor-pointer`}
+                  className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#042972] transition-all cursor-pointer"
                 >
                   <UserIcon size={19} />
                 </button>
@@ -721,14 +689,14 @@ export default function Navbar({
                     <div className="p-2 space-y-1 text-xs font-bold text-gray-700">
                       <Link
                         href={userDashboardUrl}
-                        className={`block px-3 py-2 rounded-lg ${theme.hoverBg} hover:text-[#f6c947] transition-colors`}
+                        className="block px-3 py-2 rounded-lg hover:bg-[#042972] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         My Dashboard
                       </Link>
                       <Link
                         href="/orders"
-                        className={`block px-3 py-2 rounded-lg ${theme.hoverBg} hover:text-[#f6c947] transition-colors`}
+                        className="block px-3 py-2 rounded-lg hover:bg-[#042972] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         My Orders
@@ -767,14 +735,14 @@ export default function Navbar({
                       <div className="grid grid-cols-2 gap-2 mt-3">
                         <Link
                           href="/login"
-                          className={`${theme.bg} hover:bg-[#f6c947] hover:text-[#111111] text-white text-center py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors`}
+                          className="bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white text-center py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
                           Log In
                         </Link>
                         <Link
                           href="/signup"
-                          className={`bg-[#f6c947] ${theme.hoverBg} hover:text-[#f6c947] text-[#111111] text-center py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors`}
+                          className="bg-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] text-[#111111] text-center py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
                           Register
@@ -785,14 +753,14 @@ export default function Navbar({
                     <div className="p-2 space-y-1 text-xs font-bold text-gray-700">
                       <Link
                         href="/onboarding/become-a-seller"
-                        className="block px-3 py-2 rounded-lg text-[#243e6b] hover:bg-blue-50 transition-colors"
+                        className="block px-3 py-2 rounded-lg text-[#042972] hover:bg-blue-50 transition-colors"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         Sell on FaanKs →
                       </Link>
                       <Link
                         href="/orders"
-                        className={`block px-3 py-2 rounded-lg ${theme.hoverBg} hover:text-[#f6c947] transition-colors`}
+                        className="block px-3 py-2 rounded-lg hover:bg-[#042972] hover:text-[#f6c947] transition-colors"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         Track My Orders
@@ -808,11 +776,11 @@ export default function Navbar({
                 onClick={() => setIsCartDrawerOpen(true)}
                 aria-label="Open Shopping Cart"
                 title="Shopping Cart"
-                className={`w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] ${theme.hoverBg} hover:text-[#f6c947] ${theme.hoverBorder} transition-all relative cursor-pointer`}
+                className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#042972] transition-all relative cursor-pointer"
               >
                 <ShoppingCart size={19} />
                 {mounted && cartCount > 0 && (
-                  <span className={`absolute -top-1 -right-1 bg-[#f6c947] text-[#111111] text-[10px] font-black min-w-[20px] h-5 px-1 flex items-center justify-center rounded-full shadow-xs border ${theme.border}`}>
+                  <span className="absolute -top-1 -right-1 bg-[#f6c947] text-[#111111] text-[10px] font-black min-w-[20px] h-5 px-1 flex items-center justify-center rounded-full shadow-xs border border-[#042972]">
                     {cartCount}
                   </span>
                 )}
@@ -846,7 +814,7 @@ export default function Navbar({
       </div>
 
       {/* 3. PRODUCT-FOCUSED MAIN NAVIGATION BAR (Jumia / Shein Style) */}
-      <div className={`hidden lg:block ${theme.bg} text-white relative`}>
+      <div className="hidden lg:block bg-[#042972] text-white relative">
         <div className="container mx-auto px-4 relative">
           <div className="flex items-stretch justify-between gap-2">
             {/* Left: All Categories Dropdown Trigger */}
@@ -904,11 +872,10 @@ export default function Navbar({
                           <li key={cat.id || cat.name} onMouseEnter={() => setHoveredRootCat(cat)}>
                             <Link
                               href={`/collections?category=${encodeURIComponent(cat.name)}`}
-                              className={`px-4 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all ${
-                                isSelected
-                                  ? `${theme.bg} text-[#f6c947]`
+                              className={`px-4 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all ${isSelected
+                                  ? 'bg-[#042972] text-[#f6c947]'
                                   : 'text-gray-800 hover:bg-gray-100 hover:text-[#111111]'
-                              }`}
+                                }`}
                               onClick={() => setIsCatMenuOpen(false)}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
@@ -961,7 +928,7 @@ export default function Navbar({
 
                         <Link
                           href={`/collections?category=${encodeURIComponent(hoveredRootCat.name)}`}
-                          className={`${theme.bg} text-[#f6c947] rounded-lg px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-colors flex items-center gap-1.5`}
+                          className="bg-[#042972] text-[#f6c947] rounded-lg px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-colors flex items-center gap-1.5"
                           onClick={() => setIsCatMenuOpen(false)}
                         >
                           Shop All <ArrowRight size={12} />
@@ -991,7 +958,7 @@ export default function Navbar({
                           </p>
                           <Link
                             href={`/collections?category=${encodeURIComponent(hoveredRootCat.name)}`}
-                            className={`inline-block mt-4 ${theme.bg} text-white rounded-lg px-5 py-2 text-[10px] font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-colors`}
+                            className="inline-block mt-4 bg-[#042972] text-white rounded-lg px-5 py-2 text-[10px] font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-colors"
                             onClick={() => setIsCatMenuOpen(false)}
                           >
                             Shop {hoveredRootCat.name}
@@ -1008,9 +975,8 @@ export default function Navbar({
             <nav className="flex items-center gap-1 flex-1 pl-4 overflow-visible min-w-0">
               <Link
                 href="/collections"
-                className={`px-3 py-3.5 text-xs font-black uppercase tracking-wider whitespace-nowrap transition-colors ${
-                  pathname === '/collections' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
-                }`}
+                className={`px-3 py-3.5 text-xs font-black uppercase tracking-wider whitespace-nowrap transition-colors ${pathname === '/collections' ? 'text-[#f6c947]' : 'text-white hover:text-[#f6c947]'
+                  }`}
               >
                 All Collections
               </Link>
@@ -1048,7 +1014,7 @@ export default function Navbar({
                             <Link
                               key={child.id || child.name}
                               href={`/collections?category=${encodeURIComponent(child.name)}`}
-                              className={`block px-4 py-2 text-xs font-semibold text-gray-700 ${theme.hoverBg} hover:text-[#f6c947] transition-colors`}
+                              className="block px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-[#042972] hover:text-[#f6c947] transition-colors"
                             >
                               {child.name}
                             </Link>
@@ -1062,9 +1028,8 @@ export default function Navbar({
 
               <Link
                 href="/shops"
-                className={`ml-auto px-3 py-3.5 text-xs font-black uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-colors ${
-                  pathname === '/shops' ? 'text-[#f6c947]' : 'text-[#f6c947] hover:text-white'
-                }`}
+                className={`ml-auto px-3 py-3.5 text-xs font-black uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-colors ${pathname === '/shops' ? 'text-[#f6c947]' : 'text-[#f6c947] hover:text-white'
+                  }`}
               >
                 <Store size={14} />
                 <span>Verified Stores</span>
@@ -1076,21 +1041,18 @@ export default function Navbar({
 
       {/* 4. MOBILE OFF-CANVAS SLIDE-OUT DRAWER (Product-Focused) */}
       <div
-        className={`fixed inset-0 z-[200] lg:hidden transition-all duration-300 ${
-          isMobileDrawerOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
-        }`}
+        className={`fixed inset-0 z-[200] lg:hidden transition-all duration-300 ${isMobileDrawerOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+          }`}
       >
         <div
-          className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ease-in-out ${
-            isMobileDrawerOpen ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ease-in-out ${isMobileDrawerOpen ? 'opacity-100' : 'opacity-0'
+            }`}
           onClick={() => setIsMobileDrawerOpen(false)}
         />
 
         <div
-          className={`fixed top-0 left-0 w-[300px] sm:w-[350px] h-full bg-white text-[#111111] shadow-2xl flex flex-col z-20 transform transition-transform duration-300 ease-in-out ${
-            isMobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+          className={`fixed top-0 left-0 w-[300px] sm:w-[350px] h-full bg-white text-[#111111] shadow-2xl flex flex-col z-20 transform transition-transform duration-300 ease-in-out ${isMobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'
+            }`}
         >
           {/* Drawer Header */}
           <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-[#f8f8f8]">
@@ -1171,9 +1133,8 @@ export default function Navbar({
             <nav className="flex flex-col space-y-1">
               <Link
                 href="/collections"
-                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 ${
-                  pathname === '/collections' ? 'text-[#f6c947]' : 'text-[#111111]'
-                }`}
+                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 ${pathname === '/collections' ? 'text-[#f6c947]' : 'text-[#111111]'
+                  }`}
                 onClick={() => setIsMobileDrawerOpen(false)}
               >
                 All Collections
@@ -1181,9 +1142,8 @@ export default function Navbar({
 
               <Link
                 href="/shops"
-                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 ${
-                  pathname === '/shops' ? 'text-[#f6c947]' : 'text-[#111111]'
-                }`}
+                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 ${pathname === '/shops' ? 'text-[#f6c947]' : 'text-[#111111]'
+                  }`}
                 onClick={() => setIsMobileDrawerOpen(false)}
               >
                 Verified Stores
@@ -1191,9 +1151,8 @@ export default function Navbar({
 
               <Link
                 href="/contact"
-                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 flex items-center gap-2 ${
-                  pathname === '/contact' ? 'text-[#f6c947]' : 'text-[#111111]'
-                }`}
+                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 flex items-center gap-2 ${pathname === '/contact' ? 'text-[#f6c947]' : 'text-[#111111]'
+                  }`}
                 onClick={() => setIsMobileDrawerOpen(false)}
               >
                 <Headphones size={14} className="text-[#f6c947]" />
@@ -1202,7 +1161,7 @@ export default function Navbar({
 
               <Link
                 href="/onboarding/become-a-seller"
-                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider text-[#f6c947] ${theme.bg} my-2 text-center block`}
+                className="p-2.5 rounded-lg text-xs font-black uppercase tracking-wider text-[#f6c947] bg-[#042972] my-2 text-center block"
                 onClick={() => setIsMobileDrawerOpen(false)}
               >
                 Sell on FaanKs

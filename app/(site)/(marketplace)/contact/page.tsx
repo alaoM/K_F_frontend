@@ -51,7 +51,7 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           
           {/* INFO SIDEBAR */}
-          <div className="md:col-span-4 bg-[#222222] text-white p-8 rounded-xl flex flex-col justify-between space-y-8">
+          <div className="md:col-span-4 bg-[#042972] text-white p-8 rounded-xl flex flex-col justify-between space-y-8">
             <div>
               <h2 className="text-lg font-black uppercase tracking-wider mb-6 text-[#f6c947]">FaanKs Hub</h2>
               
@@ -59,30 +59,30 @@ export default function ContactPage() {
                 <div className="flex items-start gap-3">
                   <MapPin size={18} className="text-[#f6c947] shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-bold uppercase tracking-wider">Address</h4>
-                    <p className="text-gray-400 mt-0.5">Fashion District, Victoria Island, Lagos, Nigeria</p>
+                    <h4 className="font-bold uppercase tracking-wider text-white">Address</h4>
+                    <p className="text-blue-100/85 mt-0.5">Fashion District, Victoria Island, Lagos, Nigeria</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Phone size={18} className="text-[#f6c947] shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-bold uppercase tracking-wider">Phone</h4>
-                    <p className="text-gray-400 mt-0.5">+234 (0) 800 357 8673</p>
+                    <h4 className="font-bold uppercase tracking-wider text-white">Phone</h4>
+                    <p className="text-blue-100/85 mt-0.5">+234 (0) 800 357 8673</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Mail size={18} className="text-[#f6c947] shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-bold uppercase tracking-wider">Email</h4>
-                    <p className="text-gray-400 mt-0.5">support@faanks.com</p>
+                    <h4 className="font-bold uppercase tracking-wider text-white">Email</h4>
+                    <p className="text-blue-100/85 mt-0.5">support@faanks.com</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pt-6 border-t border-gray-800 text-[11px] text-gray-400 font-bold uppercase tracking-widest">
+            <div className="pt-6 border-t border-white/15 text-[11px] text-blue-200/80 font-bold uppercase tracking-widest">
               Available 24/7 Monday - Saturday
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-[#222222] hover:bg-[#f6c947] hover:text-[#222222] text-white px-8 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors rounded-lg flex items-center gap-2"
+                className="bg-[#042972] hover:bg-[#f6c947] hover:text-[#222222] text-white px-8 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors rounded-lg flex items-center gap-2"
               >
                 <Send size={14} /> {submitting ? 'Sending...' : 'Send Message'}
               </button>

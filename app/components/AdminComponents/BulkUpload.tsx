@@ -218,7 +218,7 @@ const BulkUpload: React.FC<BulkUploadProps> = ({ onClose, onSuccess }) => {
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-[#111111] text-gray-600 hover:text-white rounded-lg transition-colors border border-gray-300 cursor-pointer"
+            className="p-2 hover:bg-[#042972] text-gray-600 hover:text-white rounded-lg transition-colors border border-gray-300 cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -359,7 +359,7 @@ const BulkUpload: React.FC<BulkUploadProps> = ({ onClose, onSuccess }) => {
           <button
             disabled={!file || isUploading}
             onClick={handleUpload}
-            className="px-8 py-2.5 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-all duration-200 cursor-pointer"
+            className="px-8 py-2.5 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-all duration-200 cursor-pointer"
           >
             {isUploading ? (
               <>

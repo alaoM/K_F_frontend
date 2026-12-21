@@ -154,7 +154,7 @@ export default function SellerDisputesPage() {
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => setSelectedDispute(dispute)}
-                        className="px-3 py-1.5 bg-[#f6c947] text-[#111111] border border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1"
+                        className="px-3 py-1.5 bg-[#f6c947] text-[#111111] border border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer inline-flex items-center gap-1"
                       >
                         <span>Respond</span>
                         <ArrowRight size={12} />

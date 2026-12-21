@@ -20,7 +20,7 @@ const RecursiveCategoryNode: React.FC<{
   const hasChildren = category.children && category.children.length > 0;
 
   const depthColors: Record<number, string> = {
-    1: 'bg-[#111111] text-[#f6c947] border border-[#111111]',
+    1: 'bg-[#042972] text-[#f6c947] border border-[#111111]',
     2: 'bg-[#f6c947] text-[#111111] border border-[#f6c947]',
     3: 'bg-[#243e6b] text-white border border-[#243e6b]',
     4: 'bg-emerald-700 text-white border border-emerald-700',
@@ -53,7 +53,7 @@ const RecursiveCategoryNode: React.FC<{
                   {category.icon || '📁'}
                 </span>
                 {category.icon && (
-                  <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover/icon:flex items-center gap-1 bg-[#111111] text-[#f6c947] text-xs px-2.5 py-1.5 rounded-lg shadow-2xl whitespace-nowrap z-[100] border border-gray-700 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 hidden group-hover/icon:flex items-center gap-1 bg-[#042972] text-[#f6c947] text-xs px-2.5 py-1.5 rounded-lg shadow-2xl whitespace-nowrap z-[100] border border-gray-700 animate-in fade-in zoom-in-95 duration-150">
                     <span className="text-sm">{category.icon}</span>
                     <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#111111]" />
                   </div>
@@ -77,7 +77,7 @@ const RecursiveCategoryNode: React.FC<{
           {depth < 5 && (
             <button
               onClick={() => onAddSub(category.id)}
-              className="px-2.5 py-1 text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] border border-[#f6c947] hover:border-[#111111] rounded-lg flex items-center gap-1 transition-all"
+              className="px-2.5 py-1 text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] border border-[#f6c947] hover:border-[#111111] rounded-lg flex items-center gap-1 transition-all"
               title="Add Subcategory"
             >
               <Plus size={13} /> Sub
@@ -85,7 +85,7 @@ const RecursiveCategoryNode: React.FC<{
           )}
           <button
             onClick={() => onEdit(category)}
-            className="p-1.5 text-gray-700 hover:text-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all"
+            className="p-1.5 text-gray-700 hover:text-white hover:bg-[#042972] border border-gray-300 rounded-lg transition-all"
             title="Edit"
           >
             <Edit size={14} />
@@ -207,7 +207,7 @@ const CategoryList: React.FC = () => {
           </button>
           <button
             onClick={onCreateClick}
-            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg shadow-sm transition-all"
+            className="flex items-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg shadow-sm transition-all"
           >
             <Plus size={16} /> New Root Category
           </button>
@@ -227,7 +227,7 @@ const CategoryList: React.FC = () => {
           <p className="text-xs text-gray-500">Create your first root category to get started.</p>
           <button
             onClick={onCreateClick}
-            className="bg-[#111111] text-[#f6c947] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-all"
+            className="bg-[#042972] text-[#f6c947] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#f6c947] hover:text-[#111111] transition-all"
           >
             Create Category
           </button>

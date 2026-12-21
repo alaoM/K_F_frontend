@@ -134,7 +134,7 @@ const Header = () => {
                       </div>
                       <Link
                         href="/collections"
-                        className="block px-4 py-2 text-xs font-bold text-[#222222] hover:bg-[#222222] hover:text-[#f6c947] transition-colors uppercase tracking-wider"
+                        className="block px-4 py-2 text-xs font-bold text-[#222222] hover:bg-[#042972] hover:text-[#f6c947] transition-colors uppercase tracking-wider"
                       >
                         All Categories
                       </Link>
@@ -143,7 +143,7 @@ const Header = () => {
                           <Link
                             key={cat.id || cat.name}
                             href={`/collections?category=${encodeURIComponent(cat.name)}`}
-                            className="block px-4 py-2 text-xs font-medium text-gray-700 hover:bg-[#222222] hover:text-[#f6c947] transition-colors uppercase tracking-wider"
+                            className="block px-4 py-2 text-xs font-medium text-gray-700 hover:bg-[#042972] hover:text-[#f6c947] transition-colors uppercase tracking-wider"
                           >
                             {cat.name}
                           </Link>
@@ -153,7 +153,7 @@ const Header = () => {
                           <Link
                             key={fallback}
                             href={`/collections?category=${encodeURIComponent(fallback)}`}
-                            className="block px-4 py-2 text-xs font-medium text-gray-700 hover:bg-[#222222] hover:text-[#f6c947] transition-colors uppercase tracking-wider"
+                            className="block px-4 py-2 text-xs font-medium text-gray-700 hover:bg-[#042972] hover:text-[#f6c947] transition-colors uppercase tracking-wider"
                           >
                             {fallback}
                           </Link>
@@ -242,7 +242,7 @@ const Header = () => {
                 />
                 <button
                   type="submit"
-                  className="absolute right-1 bg-[#222222] text-white px-3 py-1 text-[10px] font-bold uppercase rounded-lg"
+                  className="absolute right-1 bg-[#042972] text-white px-3 py-1 text-[10px] font-bold uppercase rounded-lg"
                 >
                   Search
                 </button>

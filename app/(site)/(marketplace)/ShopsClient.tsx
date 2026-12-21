@@ -45,7 +45,7 @@ const ShopsClient = () => {
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
       {/* HERO SECTION */}
-      <div className="bg-[#222222] py-16 px-4 text-center">
+      <div className="bg-[#042972] py-16 px-4 text-center">
         <h1 className="text-3xl md:text-5xl font-black mb-3 tracking-tight uppercase">
           <span className="text-white">Explore Our </span>
           <span className="text-[#f6c947]">Global Brands</span>
@@ -99,7 +99,7 @@ const ShopsClient = () => {
                   <div className="absolute inset-0 bg-black/20" />
 
                   {shop.isVerified && (
-                    <div className="absolute top-3 right-3 bg-[#222222] text-[#f6c947] p-1.5 rounded-lg">
+                    <div className="absolute top-3 right-3 bg-[#042972] text-[#f6c947] p-1.5 rounded-lg">
                       <ShieldCheck size={16} />
                     </div>
                   )}
@@ -141,7 +141,7 @@ const ShopsClient = () => {
                       <span className="text-[9px] font-black text-[#222222] px-2.5 py-1 bg-gray-100 uppercase tracking-widest rounded-lg">
                         Active Brand
                       </span>
-                      <div className="p-2 rounded-lg bg-gray-100 group-hover:bg-[#222222] group-hover:text-white transition-colors">
+                      <div className="p-2 rounded-lg bg-gray-100 group-hover:bg-[#042972] group-hover:text-white transition-colors">
                         <ArrowRight size={16} />
                       </div>
                     </div>
@@ -155,7 +155,7 @@ const ShopsClient = () => {
 
       {/* BECOME A SELLER CTA */}
       <div className="bg-white border-t border-gray-200 py-16 px-4 text-center mt-12">
-        <div className="max-w-3xl mx-auto p-10 bg-[#222222] text-white rounded-xl shadow-xl relative overflow-hidden">
+        <div className="max-w-3xl mx-auto p-10 bg-[#042972] text-white rounded-xl shadow-xl relative overflow-hidden">
           <div className="relative z-10">
             <h2 className="text-2xl md:text-3xl font-black mb-3 uppercase tracking-tight text-white">
               Want to launch your own brand?

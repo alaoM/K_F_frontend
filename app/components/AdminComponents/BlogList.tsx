@@ -72,7 +72,7 @@ const BlogList: React.FC<{
         </div>
         <button
           onClick={onAddBlog}
-          className="flex items-center justify-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] px-6 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all shadow-sm"
+          className="flex items-center justify-center gap-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] px-6 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] transition-all shadow-sm"
         >
           <Plus size={16} />
           Create New Post
@@ -151,7 +151,7 @@ const BlogList: React.FC<{
                       <div className="flex items-center justify-end gap-1.5">
                         <button 
                           onClick={() => onEditBlog(blog)}
-                          className="p-2 bg-white hover:bg-[#111111] text-gray-700 hover:text-white border border-gray-300 rounded-lg transition-all"
+                          className="p-2 bg-white hover:bg-[#042972] text-gray-700 hover:text-white border border-gray-300 rounded-lg transition-all"
                           title="Edit"
                         >
                           <Edit size={14} />

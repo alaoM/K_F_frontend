@@ -306,7 +306,7 @@ export default function SellerOnboardingPage() {
     return (
       <div className="my-5 bg-[#f9fafb] flex items-center justify-center p-4">
         <div className="max-w-2xl w-full bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden">
-          <div className="h-2 bg-[#111111]" />
+          <div className="h-2 bg-[#042972]" />
           <div className="p-8 space-y-8">
             <div className="text-center space-y-2">
               <div className="w-14 h-14 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-2 text-[#111111]">
@@ -325,7 +325,7 @@ export default function SellerOnboardingPage() {
                 { title: "Earn & Grow", desc: "Manage your inventory, process orders, and get paid securely.", icon: Wallet },
               ].map((benefit, idx) => (
                 <div key={idx} className="p-4 rounded-lg border border-gray-200 bg-gray-50 flex flex-col gap-2.5">
-                  <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#111111] text-[#f6c947]">
+                  <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#042972] text-[#f6c947]">
                     <benefit.icon size={18} />
                   </div>
                   <div>
@@ -338,7 +338,7 @@ export default function SellerOnboardingPage() {
 
             <button
               onClick={() => setStep(1)}
-              className="w-full py-3.5 flex items-center justify-center gap-2 rounded-lg font-black text-xs uppercase tracking-widest bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] shadow-md transition-all cursor-pointer"
+              className="w-full py-3.5 flex items-center justify-center gap-2 rounded-lg font-black text-xs uppercase tracking-widest bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] shadow-md transition-all cursor-pointer"
             >
               START SELLER ONBOARDING
               <ArrowRight size={16} />
@@ -354,13 +354,13 @@ export default function SellerOnboardingPage() {
     <div className="bg-[#f9fafb] flex items-center justify-center p-4 my-5">
       <div className="max-w-2xl w-full bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden">
         {/* Header & Progress Bar */}
-        <div className="bg-[#111111] p-6 text-white space-y-4">
+        <div className="bg-[#042972] p-6 text-white space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-black uppercase flex items-center gap-2">
+            <h2 className="text-lg font-black uppercase flex items-center gap-2 text-white">
               <Store size={22} className="text-[#f6c947]" />
               Store Setup
             </h2>
-            <span className="text-xs font-bold text-gray-400 uppercase">Step {step} of {TOTAL_STEPS}</span>
+            <span className="text-xs font-bold text-blue-200/85 uppercase">Step {step} of {TOTAL_STEPS}</span>
           </div>
           {/* Progress Bar Track */}
           <div className="w-full bg-white/20 h-2 rounded-xl overflow-hidden">
@@ -588,7 +588,7 @@ export default function SellerOnboardingPage() {
             <button
               type="submit"
               disabled={isSubmitting || uploadingLogo || uploadingBanner}
-              className="px-8 py-3 rounded-lg font-black text-xs uppercase tracking-widest bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] shadow-md transition-all flex items-center gap-2 disabled:opacity-70 cursor-pointer"
+              className="px-8 py-3 rounded-lg font-black text-xs uppercase tracking-widest bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] shadow-md transition-all flex items-center gap-2 disabled:opacity-70 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

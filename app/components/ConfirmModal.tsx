@@ -35,12 +35,12 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
     },
     warning: {
       iconBg: 'bg-amber-100 text-amber-800',
-      button: 'bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white',
+      button: 'bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white',
       icon: <AlertTriangle size={22} />,
     },
     info: {
       iconBg: 'bg-blue-100 text-blue-700',
-      button: 'bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white',
+      button: 'bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white',
       icon: <Info size={22} />,
     },
   };

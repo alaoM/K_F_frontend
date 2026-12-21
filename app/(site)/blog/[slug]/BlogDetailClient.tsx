@@ -187,7 +187,7 @@ export default function BlogDetailClient() {
                 </p>
                 <Link
                     href="/blog"
-                    className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-6 py-3 font-black uppercase tracking-widest text-xs transition-colors"
+                    className="bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-6 py-3 font-black uppercase tracking-widest text-xs transition-colors"
                 >
                     Back to Blog
                 </Link>
@@ -386,7 +386,7 @@ export default function BlogDetailClient() {
                                     <button
                                         type="submit"
                                         disabled={submittingComment}
-                                        className="bg-[#222222] text-white px-12 py-4 uppercase text-xs font-bold tracking-[0.25em] hover:bg-[#f6c947] hover:text-[#111111] transition-colors disabled:opacity-50 cursor-pointer"
+                                        className="bg-[#042972] text-white px-12 py-4 uppercase text-xs font-bold tracking-[0.25em] hover:bg-[#f6c947] hover:text-[#111111] transition-colors disabled:opacity-50 cursor-pointer"
                                     >
                                         {submittingComment ? "Submitting..." : "Post Comment"}
                                     </button>

@@ -67,7 +67,7 @@ export default function Sidebar({
             className={`w-full flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-gray-100 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer
               ${
                 active === item.key
-                  ? 'bg-[#111111] text-[#f6c947]'
+                  ? 'bg-[#042972] text-[#f6c947]'
                   : 'text-gray-700 hover:bg-gray-100'
               }`}
           >
@@ -87,7 +87,7 @@ export default function Sidebar({
         <div className="p-4 bg-yellow-50/60 border-t border-yellow-100">
           <Link 
             href="/signup?intent=seller" 
-            className="flex items-center gap-2 justify-center w-full py-3 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-[#f6c947] hover:text-[#111111] transition-all"
+            className="flex items-center gap-2 justify-center w-full py-3 bg-[#042972] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-[#f6c947] hover:text-[#111111] transition-all"
           >
             <Store size={14} />
             Setup My Shop

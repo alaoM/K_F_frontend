@@ -294,7 +294,7 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="p-2 border border-gray-300 bg-white hover:bg-[#111111] hover:text-white rounded-lg transition-all cursor-pointer text-[#111111]"
+            className="p-2 border border-gray-300 bg-white hover:bg-[#042972] hover:text-white rounded-lg transition-all cursor-pointer text-[#111111]"
             title="Back to Dispute List"
           >
             <ArrowLeft size={18} />
@@ -330,7 +330,7 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
             <button
               onClick={() => setResolveActionConfirm('refund')}
               disabled={resolving}
-              className="flex items-center gap-1.5 px-5 py-2 bg-emerald-600 text-white border-2 border-emerald-600 hover:bg-[#111111] hover:border-[#111111] rounded-lg text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 px-5 py-2 bg-emerald-600 text-white border-2 border-emerald-600 hover:bg-[#042972] hover:border-[#111111] rounded-lg text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
             >
               <DollarSign size={15} />
               <span>Refund Buyer</span>
@@ -343,7 +343,7 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
           <button
             onClick={() => setEscalateConfirm(true)}
             disabled={escalateMutation.isPending}
-            className="flex items-center gap-1.5 px-4 py-2 bg-rose-600 text-white border-2 border-rose-600 hover:bg-[#111111] hover:border-[#111111] rounded-lg text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-rose-600 text-white border-2 border-rose-600 hover:bg-[#042972] hover:border-[#111111] rounded-lg text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
           >
             <AlertTriangle size={15} />
             <span>Escalate to Admin</span>
@@ -408,7 +408,7 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
                     {msg.message && (
                       <div className={`p-4 rounded-lg text-xs font-medium leading-relaxed mb-2 shadow-2xs ${
                         own
-                          ? 'bg-[#111111] text-white border border-[#111111]'
+                          ? 'bg-[#042972] text-white border border-[#111111]'
                           : 'bg-white border border-gray-300 text-[#111111]'
                       }`}>
                         {msg.message}
@@ -422,7 +422,7 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
                             <div
                               key={i}
                               onClick={() => setPreview({ url, type: 'video' })}
-                              className="relative w-32 h-24 rounded-lg overflow-hidden border border-gray-300 bg-black flex items-center justify-center cursor-pointer group"
+                              className="relative w-32 h-24 rounded-lg overflow-hidden border border-gray-300 bg-[#042972] flex items-center justify-center cursor-pointer group"
                             >
                               <video
                                 src={url}
@@ -493,14 +493,14 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
                       )}
 
                       {a.type === 'video' && !a.uploading && !a.error && (
-                        <span className="absolute bottom-1 left-1 bg-black text-white text-[8px] font-black uppercase px-1">
+                        <span className="absolute bottom-1 left-1 bg-[#042972] text-white text-[8px] font-black uppercase px-1">
                           video
                         </span>
                       )}
 
                       <button
                         onClick={() => removeAttachment(i)}
-                        className="absolute top-0 right-0 w-4 h-4 bg-black text-white flex items-center justify-center hover:bg-rose-600 transition-colors"
+                        className="absolute top-0 right-0 w-4 h-4 bg-[#042972] text-white flex items-center justify-center hover:bg-rose-600 transition-colors"
                       >
                         <X size={9} />
                       </button>
@@ -562,7 +562,7 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
                     attachments.some(a => a.uploading) ||
                     (!newMessage.trim() && attachments.length === 0)
                   }
-                  className="w-10 h-10 rounded-lg bg-[#f6c947] text-[#111111] border border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] flex items-center justify-center disabled:opacity-40 shrink-0 transition-all cursor-pointer"
+                  className="w-10 h-10 rounded-lg bg-[#f6c947] text-[#111111] border border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] flex items-center justify-center disabled:opacity-40 shrink-0 transition-all cursor-pointer"
                 >
                   {sending ? (
                     <div className="w-4 h-4 border-2 border-[#111111] border-t-transparent rounded-full animate-spin" />
@@ -618,7 +618,7 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
             </h3>
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#111111] text-[#f6c947] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
+                <div className="w-10 h-10 rounded-lg bg-[#042972] text-[#f6c947] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
                   {dispute.buyer?.fullName?.charAt(0)?.toUpperCase() ?? 'B'}
                 </div>
                 <div>
@@ -645,7 +645,7 @@ const DisputeDetails: React.FC<Props> = ({ dispute, onBack, onResolved, viewMode
             </div>
           )}
 
-          <div className="bg-[#111111] text-white p-5 rounded-lg border-2 border-[#111111] space-y-3">
+          <div className="bg-[#042972] text-white p-5 rounded-lg border-2 border-[#111111] space-y-3">
             <div className="flex items-center gap-2 font-black uppercase tracking-wider text-xs text-[#f6c947]">
               <CheckCircle2 size={16} />
               <span>Mediation Protocols</span>

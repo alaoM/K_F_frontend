@@ -125,7 +125,7 @@ export default function Disputes() {
                   <td className="px-4 py-3.5 text-right">
                     <button
                       onClick={() => setSelectedDispute(d)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       <span>View</span>
                       <ArrowRight size={12} />

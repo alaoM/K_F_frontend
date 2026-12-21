@@ -53,7 +53,7 @@ const PriceSlider = () => {
 
         {/* Active Range */}
         <div
-          className="absolute top-1/2 transform -translate-y-1/2 h-1 bg-[#111111] rounded-lg"
+          className="absolute top-1/2 transform -translate-y-1/2 h-1 bg-[#042972] rounded-lg"
           style={{
             left: `${minPercent}%`,
             width: `${maxPercent - minPercent}%`

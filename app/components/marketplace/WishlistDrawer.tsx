@@ -60,7 +60,7 @@ export default function WishlistDrawer({ open, onClose, onOpenCart }: WishlistDr
         }`}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-[#111111] text-white flex justify-between items-center shrink-0 border-b-2 border-white/10">
+        <div className="p-4 sm:p-5 bg-[#042972] text-white flex justify-between items-center shrink-0 border-b-2 border-white/10">
           <div className="flex items-center gap-2.5">
             <Heart size={18} className="text-[#f6c947] fill-[#f6c947]" />
             <h3 className="font-black text-xs uppercase tracking-widest text-white">
@@ -96,7 +96,7 @@ export default function WishlistDrawer({ open, onClose, onOpenCart }: WishlistDr
                   onClose();
                   router.push('/collections');
                 }}
-                className="text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] border border-[#f6c947] px-6 py-2.5 hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all rounded-lg cursor-pointer mt-2"
+                className="text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] border border-[#f6c947] px-6 py-2.5 hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] transition-all rounded-lg cursor-pointer mt-2"
               >
                 Explore Collections
               </button>
@@ -150,7 +150,7 @@ export default function WishlistDrawer({ open, onClose, onOpenCart }: WishlistDr
                       <div className="flex items-center gap-2 mt-2">
                         <button
                           onClick={() => handleMoveToCart(item)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] text-[10px] font-black uppercase tracking-wider py-2 px-3 rounded-lg transition-colors cursor-pointer"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] text-[10px] font-black uppercase tracking-wider py-2 px-3 rounded-lg transition-colors cursor-pointer"
                         >
                           <ShoppingCart size={12} />
                           Add to Cart
@@ -186,7 +186,7 @@ export default function WishlistDrawer({ open, onClose, onOpenCart }: WishlistDr
             <Link
               href="/collections"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 bg-[#f6c947] text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] px-5 py-2.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-colors"
+              className="inline-flex items-center gap-1.5 bg-[#f6c947] text-[#111111] hover:bg-[#042972] hover:text-[#f6c947] px-5 py-2.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-colors"
             >
               Continue Shopping <ArrowRight size={13} />
             </Link>

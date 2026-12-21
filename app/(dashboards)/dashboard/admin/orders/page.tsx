@@ -124,7 +124,7 @@ export default function OrderList() {
 
         <button
           onClick={handleExportCsv}
-          className="flex items-center gap-2 border-2 border-[#111111] bg-white text-[#111111] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#111111] hover:text-white transition-all cursor-pointer"
+          className="flex items-center gap-2 border-2 border-[#111111] bg-white text-[#111111] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#042972] hover:text-white transition-all cursor-pointer"
         >
           <Download size={15} />
           Export Orders
@@ -148,7 +148,7 @@ export default function OrderList() {
           onClick={() => setShowAdvancedFilters((prev) => !prev)}
           className={`flex items-center gap-2 border px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${
             showAdvancedFilters || paymentFilter !== 'all'
-              ? 'border-[#111111] bg-[#111111] text-[#f6c947]'
+              ? 'border-[#111111] bg-[#042972] text-[#f6c947]'
               : 'border-gray-300 text-gray-700 bg-gray-50 hover:bg-gray-100'
           }`}
         >
@@ -253,7 +253,7 @@ export default function OrderList() {
                       {/* CUSTOMER */}
                       <td className="px-6 py-4 text-left">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-[#111111] text-[#f6c947] flex items-center justify-center text-xs font-black">
+                          <div className="w-7 h-7 rounded-lg bg-[#042972] text-[#f6c947] flex items-center justify-center text-xs font-black">
                             {sale.order?.buyer?.fullName?.charAt(0) || 'U'}
                           </div>
                           <span className="text-xs font-bold text-[#111111]">
@@ -303,14 +303,14 @@ export default function OrderList() {
                           <button
                             onClick={() => setPreviewOrder(sale)}
                             title="Preview Order"
-                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer"
+                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#042972] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer"
                           >
                             <Eye size={14} />
                           </button>
                           <button
                             onClick={() => printOrderInvoice(sale)}
                             title="Print invoice"
-                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#111111] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer"
+                            className="p-2 text-slate-700 hover:text-white bg-white hover:bg-[#042972] border border-gray-300 rounded-lg transition-all duration-150 shadow-sm cursor-pointer"
                           >
                             <Printer size={14} />
                           </button>

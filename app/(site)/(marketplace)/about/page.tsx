@@ -42,7 +42,7 @@ export default function AboutPage() {
           <div className="pt-6 text-center">
             <Link
               href="/collections"
-              className="inline-flex items-center gap-2 bg-[#222222] hover:bg-[#f6c947] hover:text-[#222222] text-white px-8 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors rounded-lg"
+              className="inline-flex items-center gap-2 bg-[#042972] hover:bg-[#f6c947] hover:text-[#222222] text-white px-8 py-3.5 text-xs font-black uppercase tracking-[0.2em] transition-colors rounded-lg"
             >
               Explore Collections <ArrowRight size={16} />
             </Link>

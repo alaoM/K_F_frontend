@@ -89,14 +89,14 @@ const CategoryBanners = ({ categories = [] }: CategoryBannersProps) => {
           <div className="flex items-center gap-2">
             <button
               id="cat-swiper-prev"
-              className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-white hover:bg-[#111111] text-[#111111] hover:text-white transition-colors flex items-center justify-center rounded-full shadow-sm cursor-pointer active:scale-95"
+              className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-white hover:bg-[#042972] text-[#111111] hover:text-white transition-colors flex items-center justify-center rounded-full shadow-sm cursor-pointer active:scale-95"
               aria-label="Previous Category"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               id="cat-swiper-next"
-              className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-white hover:bg-[#111111] text-[#111111] hover:text-white transition-colors flex items-center justify-center rounded-full shadow-sm cursor-pointer active:scale-95"
+              className="w-10 h-10 border border-gray-300 hover:border-[#111111] bg-white hover:bg-[#042972] text-[#111111] hover:text-white transition-colors flex items-center justify-center rounded-full shadow-sm cursor-pointer active:scale-95"
               aria-label="Next Category"
             >
               <ChevronRight size={20} />
@@ -140,7 +140,7 @@ const CategoryBanners = ({ categories = [] }: CategoryBannersProps) => {
           >
             {topCategories.map((cat, i) => (
               <SwiperSlide key={cat.id || i}>
-                <div className="group relative aspect-square overflow-hidden bg-[#111111] rounded-2xl border border-gray-200 transition-all duration-300 hover:shadow-xl hover:border-[#111111]">
+                <div className="group relative aspect-square overflow-hidden bg-[#042972] rounded-2xl border border-gray-200 transition-all duration-300 hover:shadow-xl hover:border-[#111111]">
                   {/* Category Image */}
                   <Image
                     src={cat.image || fallbackImages[i % fallbackImages.length]}

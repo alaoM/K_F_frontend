@@ -149,7 +149,7 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
                             <div className="text-center">
                                 <Link
                                     href={activeTab !== 'All' ? `/collections?category=${encodeURIComponent(activeTab)}` : '/collections'}
-                                    className="inline-flex items-center gap-2 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-7 py-3 rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-sm"
+                                    className="inline-flex items-center gap-2 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-7 py-3 rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-sm"
                                 >
                                     <span>View All {activeTab !== 'All' ? activeTab : 'Collections'}</span>
                                     <ArrowRight size={14} />
@@ -194,7 +194,7 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
 function ServiceBlock({ icon, title, desc }: { icon: React.ReactElement; title: string; desc: string }) {
     return (
         <div className="flex items-center gap-4 group cursor-default p-4 border border-gray-100 rounded-lg hover:border-[#222222] transition-colors">
-            <div className="w-12 h-12 rounded-lg bg-[#f5f5f5] flex items-center justify-center transition-all group-hover:bg-[#222222] group-hover:text-white shrink-0">
+            <div className="w-12 h-12 rounded-lg bg-[#f5f5f5] flex items-center justify-center transition-all group-hover:bg-[#042972] group-hover:text-white shrink-0">
                 {React.cloneElement(icon, { size: 22 } as any)}
             </div>
             <div>

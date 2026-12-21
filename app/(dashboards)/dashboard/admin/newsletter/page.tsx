@@ -72,7 +72,7 @@ export default function AdminNewsletterPage() {
 
         <button
           onClick={handleExportCsv}
-          className="flex items-center gap-2 border-2 border-[#111111] bg-white text-[#111111] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#111111] hover:text-white transition-all cursor-pointer"
+          className="flex items-center gap-2 border-2 border-[#111111] bg-white text-[#111111] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#042972] hover:text-white transition-all cursor-pointer"
         >
           <Download size={15} />
           Export CSV
@@ -98,7 +98,7 @@ export default function AdminNewsletterPage() {
               onClick={() => setStatusFilter(st)}
               className={`px-3.5 py-1.5 text-xs font-black uppercase tracking-wider border cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-[#111111] text-[#f6c947] border-[#111111]'
+                  ? 'bg-[#042972] text-[#f6c947] border-[#111111]'
                   : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
               }`}
             >

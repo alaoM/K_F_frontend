@@ -38,7 +38,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
         }`}
       >
         {/* Drawer Header */}
-        <div className="p-4 sm:p-5 bg-[#111111] text-white flex justify-between items-center shrink-0 border-b-2 border-white/10">
+        <div className="p-4 sm:p-5 bg-[#042972] text-white flex justify-between items-center shrink-0 border-b-2 border-white/10">
           <div className="flex items-center gap-2.5">
             <ShoppingCart size={18} className="text-[#f6c947]" />
             <h3 className="font-black text-xs uppercase tracking-widest text-white">
@@ -92,7 +92,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                   onClose();
                   router.push('/collections');
                 }}
-                className="text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] border border-[#f6c947] px-6 py-2.5 hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all rounded-lg cursor-pointer mt-2"
+                className="text-xs font-black uppercase tracking-wider text-[#111111] bg-[#f6c947] border border-[#f6c947] px-6 py-2.5 hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] transition-all rounded-lg cursor-pointer mt-2"
               >
                 Explore Marketplace
               </button>
@@ -208,7 +208,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                   onClose();
                   router.push('/checkout');
                 }}
-                className="w-full bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] py-3 text-xs font-black uppercase tracking-widest transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] py-3 text-xs font-black uppercase tracking-widest transition-all rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight size={14} />
@@ -219,7 +219,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                   onClose();
                   router.push('/cart');
                 }}
-                className="w-full bg-white text-[#111111] border-2 border-[#111111] hover:bg-[#111111] hover:text-white py-2.5 text-xs font-black uppercase tracking-widest transition-all rounded-lg text-center cursor-pointer"
+                className="w-full bg-white text-[#111111] border-2 border-[#111111] hover:bg-[#042972] hover:text-white py-2.5 text-xs font-black uppercase tracking-widest transition-all rounded-lg text-center cursor-pointer"
               >
                 View Full Cart
               </button>

@@ -173,7 +173,7 @@ const Page = () => {
                                 <div className="flex flex-wrap items-center justify-between gap-5">
                                     <button
                                         type="submit"
-                                        className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] font-black text-xs uppercase tracking-widest px-8 py-3 rounded-lg text-white transition mb-5 cursor-pointer disabled:opacity-50"
+                                        className="bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] font-black text-xs uppercase tracking-widest px-8 py-3 rounded-lg text-white transition mb-5 cursor-pointer disabled:opacity-50"
                                         disabled={isLoading}
                                     >
                                         {isLoading ? "Signing In..." : "Sign In"}

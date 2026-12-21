@@ -29,7 +29,7 @@ export default function FollowUs() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     {images.map((img, i) => (
-                        <div key={i} className="aspect-square relative group overflow-hidden rounded-xl bg-[#111111] border border-gray-100 cursor-pointer">
+                        <div key={i} className="aspect-square relative group overflow-hidden rounded-xl bg-[#042972] border border-gray-100 cursor-pointer">
                             <Image
                                 src={img}
                                 alt={`Instagram post ${i + 1}`}

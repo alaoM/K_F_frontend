@@ -19,7 +19,7 @@ const FeaturedBrands = () => {
           <h2 className="text-3xl font-black text-[#111111] tracking-tight">The <span className="text-[#f6c947]">Digital Mall</span></h2>
           <p className="text-gray-500 font-medium">Explore premium storefronts from our top creators</p>
         </div>
-        <Link href="/shops" className="flex items-center gap-2 px-6 py-3 bg-[#111111] text-white text-xs font-black uppercase tracking-widest rounded-lg hover:bg-[#f6c947] hover:text-[#111111] transition-all">
+        <Link href="/shops" className="flex items-center gap-2 px-6 py-3 bg-[#042972] text-white text-xs font-black uppercase tracking-widest rounded-lg hover:bg-[#f6c947] hover:text-[#111111] transition-all">
           Visit all brands
           <ArrowRight size={16} />
         </Link>

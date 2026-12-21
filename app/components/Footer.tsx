@@ -42,27 +42,27 @@ export default function Footer() {
     };
 
     return (
-        <footer className="bg-[#111111] text-white border-t border-gray-900 font-sans">
+        <footer className="bg-[#042972] text-white border-t border-white/10 font-sans">
             {/* Newsletter Bar */}
-            <div className="border-b border-gray-800 bg-[#181818]">
+            <div className="border-b border-white/15 bg-[#063285]">
                 <div className="container mx-auto px-4 py-12 flex flex-col lg:flex-row items-center justify-between gap-6">
                     <div className="text-center lg:text-left">
                         <h3 className="text-xl md:text-2xl font-black uppercase tracking-[0.2em] text-[#f6c947]">
                             Join Our Newsletter
                         </h3>
-                        <p className="text-gray-300 mt-1 text-xs uppercase tracking-widest font-bold">
+                        <p className="text-blue-100 mt-1 text-xs uppercase tracking-widest font-bold">
                             Get exclusive style drops and first-order deals
                         </p>
                     </div>
 
                     <div className="w-full max-w-xl">
-                        <div className="flex border border-gray-700 focus-within:border-[#f6c947] transition-colors rounded-full overflow-hidden bg-[#222222] p-1">
+                        <div className="flex border border-white/25 focus-within:border-[#f6c947] transition-colors rounded-full overflow-hidden bg-[#042972] p-1">
                             <input
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="Enter your email address..."
-                                className="flex-1 px-5 py-2.5 outline-none text-xs font-medium bg-transparent text-white placeholder-gray-400"
+                                className="flex-1 px-5 py-2.5 outline-none text-xs font-medium bg-transparent text-white placeholder-blue-200/70"
                                 disabled={isSubmitting}
                             />
                             <button
@@ -94,7 +94,7 @@ export default function Footer() {
                                 className="object-contain h-11 w-auto"
                             />
                         </Link>
-                        <p className="text-gray-300 text-xs leading-relaxed font-normal">
+                        <p className="text-blue-100 text-xs leading-relaxed font-normal">
                             FaanKs is a premier fashion and lifestyle marketplace connecting shoppers with curated collections from verified storefronts and escrow-protected checkout.
                         </p>
                         <div className="space-y-3">
@@ -139,10 +139,10 @@ export default function Footer() {
                         <div className="space-y-4">
                             {recentPosts.map((post, index) => (
                                 <Link key={index} href={`/blog/${post.slug}`} className="group block">
-                                    <h5 className="text-xs font-bold text-gray-200 group-hover:text-[#f6c947] transition-colors line-clamp-2 leading-tight mb-1">
+                                    <h5 className="text-xs font-bold text-white group-hover:text-[#f6c947] transition-colors line-clamp-2 leading-tight mb-1">
                                         {post.title}
                                     </h5>
-                                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">{post.date}</span>
+                                    <span className="text-[9px] font-bold text-blue-200/80 uppercase tracking-widest">{post.date}</span>
                                 </Link>
                             ))}
                             <Link href="/blog" className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#f6c947] hover:text-white transition-colors pt-1">
@@ -154,8 +154,8 @@ export default function Footer() {
             </div>
 
             {/* Bottom Bar */}
-            <div className="bg-[#0a0a0a] py-6 border-t border-gray-900">
-                <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-3 text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em]">
+            <div className="bg-[#031F56] py-6 border-t border-white/10">
+                <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-3 text-blue-200/80 text-[10px] font-bold uppercase tracking-[0.2em]">
                     <p>© {new Date().getFullYear()} FaanKs. All Rights Reserved.</p>
                     <p>Powered by <span className="text-white font-black">Xeeneey</span></p>
                 </div>
@@ -166,7 +166,7 @@ export default function Footer() {
 
 function FooterLink({ label, href }: { label: string; href: string }) {
     return (
-        <Link href={href} className="text-gray-300 hover:text-[#f6c947] transition-all text-xs font-semibold flex items-center gap-2 group">
+        <Link href={href} className="text-blue-100 hover:text-[#f6c947] transition-all text-xs font-semibold flex items-center gap-2 group">
             <span className="w-1.5 h-1.5 rounded-full bg-[#f6c947] opacity-0 group-hover:opacity-100 transition-opacity" />
             {label}
         </Link>
@@ -178,7 +178,7 @@ function SocialIcon({ icon, label }: { icon: React.ReactNode; label: string }) {
         <a
             href="#"
             aria-label={label}
-            className="w-9 h-9 bg-[#1a1a1a] hover:bg-[#f6c947] hover:text-[#111111] flex items-center justify-center transition-all text-gray-300 rounded-full border border-gray-800"
+            className="w-9 h-9 bg-[#063285] hover:bg-[#f6c947] hover:text-[#111111] flex items-center justify-center transition-all text-blue-100 rounded-full border border-white/15"
         >
             {icon}
         </a>

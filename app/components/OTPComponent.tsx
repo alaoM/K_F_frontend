@@ -130,7 +130,7 @@ const OTPInput: React.FC<OTPInputProps> = ({
             <button
                 onClick={() => onSubmit(value)}
                 disabled={loading || value.length !== length}
-                className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black uppercase text-xs tracking-widest py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+                className="bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black uppercase text-xs tracking-widest py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
             >
                 {loading && <Loader2 className="animate-spin" size={16} />}
                 Verify Code

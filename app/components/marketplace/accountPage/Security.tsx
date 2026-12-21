@@ -150,7 +150,7 @@ const Security = () => {
                                 </button>
                             </div>
                         </div>
-                        <button disabled={loading} className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50">
+                        <button disabled={loading} className="bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50">
                             {loading ? "Updating..." : "Update Password"}
                         </button>
                     </div>
@@ -192,7 +192,7 @@ const Security = () => {
                             onClick={handleToggle2FA}
                             className={`text-xs font-black uppercase tracking-wider px-6 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer ${is2FAEnabled
                                 ? "bg-red-50 text-red-700 hover:bg-red-100"
-                                : "bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111]"
+                                : "bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111]"
                                 }`}
                         >
                             {is2FAEnabled ? "Disable 2FA" : "Enable 2FA"}

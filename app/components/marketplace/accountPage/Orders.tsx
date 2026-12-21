@@ -283,7 +283,7 @@ export default function Orders({
                         onClick={() => setFilter(opt.value)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
                             filter === opt.value
-                                ? 'bg-[#111111] text-[#f6c947]'
+                                ? 'bg-[#042972] text-[#f6c947]'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                         }`}
                     >
@@ -387,7 +387,7 @@ export default function Orders({
                                             <button
                                                 onClick={() => handleRetryPayment(order.id)}
                                                 disabled={retryingId === order.id}
-                                                className="bg-[#111111] text-[#f6c947] px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-60 cursor-pointer"
+                                                className="bg-[#042972] text-[#f6c947] px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-60 cursor-pointer"
                                             >
                                                 {retryingId === order.id ? 'Processing...' : 'Retry payment'}
                                             </button>
@@ -463,7 +463,7 @@ export default function Orders({
                                 onClick={() => setCurrentPage(page)}
                                 className={`w-8 h-8 rounded-lg text-xs font-bold ${
                                     page === currentPage
-                                        ? 'bg-[#111111] text-[#f6c947]'
+                                        ? 'bg-[#042972] text-[#f6c947]'
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
                             >

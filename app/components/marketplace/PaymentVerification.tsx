@@ -118,7 +118,7 @@ const PaymentVerificationModal = ({ gateway = 'paystack' }: Props) => {
                                 clearQueryParams()
                                 router.push('/account?tab=orders')
                             }}
-                            className="w-full bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] transition-colors py-3 rounded-lg font-black uppercase tracking-widest text-xs mt-4"
+                            className="w-full bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] transition-colors py-3 rounded-lg font-black uppercase tracking-widest text-xs mt-4"
                         >
                             View My Orders
                         </button>

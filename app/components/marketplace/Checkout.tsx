@@ -202,7 +202,7 @@ export default function CheckoutPage() {
                     <div
                       className={`w-4 h-4 rounded-lg border-2 flex items-center justify-center shrink-0 ${
                         paymentMethod === gw.value
-                          ? 'border-[#111111] bg-[#111111]'
+                          ? 'border-[#111111] bg-[#042972]'
                           : 'border-gray-300'
                       }`}
                     >
@@ -306,7 +306,7 @@ export default function CheckoutPage() {
           <button
             onClick={handlePlaceOrder}
             disabled={items.length === 0 || isSubmitting}
-            className="w-full bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] py-3.5 rounded-lg font-black text-xs uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] py-3.5 rounded-lg font-black text-xs uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             {isSubmitting ? (
               <>

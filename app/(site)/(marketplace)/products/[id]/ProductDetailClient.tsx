@@ -324,7 +324,7 @@ const ProductDetailClient = () => {
                 className={`p-2.5 backdrop-blur-md rounded-xl shadow-sm transition-all cursor-pointer border ${
                   isSaved
                     ? 'bg-red-50 border-red-200 text-red-500 hover:bg-red-100'
-                    : 'bg-white/90 border-gray-100 text-[#111111] hover:bg-[#111111] hover:text-[#f6c947]'
+                    : 'bg-white/90 border-gray-100 text-[#111111] hover:bg-[#042972] hover:text-[#f6c947]'
                 }`}
               >
                 <Heart size={18} className={isSaved ? 'fill-red-500' : ''} />
@@ -334,7 +334,7 @@ const ProductDetailClient = () => {
                 onClick={handleShare}
                 aria-label="Share product"
                 title="Share product"
-                className="p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm hover:bg-[#111111] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100"
+                className="p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm hover:bg-[#042972] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100"
               >
                 <Share2 size={18} />
               </button>
@@ -361,12 +361,12 @@ const ProductDetailClient = () => {
             <div className="flex items-center gap-2 mb-3">
               {product.seller?.id ? (
                 <Link href={`/store/${product.seller.id}`}>
-                  <span className="px-3 py-1 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-[#f6c947] hover:text-[#111111] transition-all cursor-pointer">
+                  <span className="px-3 py-1 bg-[#042972] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-[#f6c947] hover:text-[#111111] transition-all cursor-pointer">
                     {product.seller.businessName}
                   </span>
                 </Link>
               ) : (
-                <span className="px-3 py-1 bg-[#111111] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg">
+                <span className="px-3 py-1 bg-[#042972] text-[#f6c947] text-[10px] font-black uppercase tracking-widest rounded-lg">
                   Verified Vendor
                 </span>
               )}
@@ -420,7 +420,7 @@ const ProductDetailClient = () => {
                           type="button"
                           onClick={() => handleColorSelect(col.name)}
                           className={`flex items-center gap-2 px-3 py-1.5 border rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected
-                            ? 'border-[#111111] bg-[#111111] text-white shadow-xs'
+                            ? 'border-[#111111] bg-[#042972] text-white shadow-xs'
                             : 'border-gray-300 bg-white text-[#111111] hover:border-gray-500'
                             }`}
                         >
@@ -479,7 +479,7 @@ const ProductDetailClient = () => {
                                 : `${sizeStock} units in stock`
                           }
                           className={`min-w-[48px] h-10 px-3 border rounded-lg text-xs font-black uppercase tracking-wider transition-all relative flex items-center justify-center cursor-pointer ${isSelected
-                            ? 'border-[#111111] bg-[#111111] text-white'
+                            ? 'border-[#111111] bg-[#042972] text-white'
                             : !isProduced
                               ? 'border-dashed border-gray-200 bg-gray-50/70 text-gray-300 cursor-not-allowed opacity-50'
                               : sizeSoldOut
@@ -580,7 +580,7 @@ const ProductDetailClient = () => {
               disabled={isSoldOut}
               className={`w-full h-14 rounded-lg flex items-center justify-center gap-3 font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-98 cursor-pointer ${isSoldOut
                 ? 'bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed'
-                : 'bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white'
+                : 'bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white'
                 }`}
             >
               <ShoppingCart size={18} />

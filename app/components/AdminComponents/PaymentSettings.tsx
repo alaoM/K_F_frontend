@@ -250,7 +250,7 @@ const PaymentSettings = () => {
 
           <button
             onClick={() => setIsWithdrawOpen(true)}
-            className="bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+            className="bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-sm cursor-pointer"
           >
             Withdraw Funds
           </button>
@@ -282,7 +282,7 @@ const PaymentSettings = () => {
           </div>
           <button
             onClick={() => setIsAddBankOpen(true)}
-            className="text-xs font-black uppercase tracking-wider bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] border border-[#111111] px-4 py-2 rounded-lg transition-all cursor-pointer"
+            className="text-xs font-black uppercase tracking-wider bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] border border-[#111111] px-4 py-2 rounded-lg transition-all cursor-pointer"
           >
             Add Bank
           </button>
@@ -363,7 +363,7 @@ const PaymentSettings = () => {
                   }}
                   className={`px-2.5 py-1 border text-[10px] font-black uppercase cursor-pointer ${
                     bankGateway === gw
-                      ? 'bg-[#111111] text-[#f6c947] border-[#111111]'
+                      ? 'bg-[#042972] text-[#f6c947] border-[#111111]'
                       : 'bg-white text-gray-600 border-gray-300'
                   }`}
                 >
@@ -414,7 +414,7 @@ const PaymentSettings = () => {
             <button
               onClick={handleAddBank}
               disabled={saving || !newBank.accountName}
-              className="px-5 py-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider rounded-lg disabled:opacity-50 transition-all cursor-pointer"
+              className="px-5 py-2 bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] text-xs font-black uppercase tracking-wider rounded-lg disabled:opacity-50 transition-all cursor-pointer"
             >
               Save Bank
             </button>
@@ -457,7 +457,7 @@ const PaymentSettings = () => {
             <button
               onClick={handleWithdraw}
               disabled={saving}
-              className="bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
+              className="bg-[#f6c947] text-[#111111] border-2 border-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
             >
               Confirm Withdrawal
             </button>

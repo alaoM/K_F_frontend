@@ -76,7 +76,7 @@ export default function StorefrontClient({
             </div>
 
             {/* Contact / Action Button */}
-            <button className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-6 py-2.5 rounded-lg font-black text-xs uppercase tracking-widest transition-all cursor-pointer">
+            <button className="bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-6 py-2.5 rounded-lg font-black text-xs uppercase tracking-widest transition-all cursor-pointer">
               Contact Seller
             </button>
           </div>
@@ -129,7 +129,7 @@ export default function StorefrontClient({
                       </p>
                       <button
                         onClick={() => { addItem(p, 1); setCartOpen(true); }}
-                        className="bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-3 py-1.5 text-xs font-black uppercase rounded-lg transition-all cursor-pointer"
+                        className="bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-3 py-1.5 text-xs font-black uppercase rounded-lg transition-all cursor-pointer"
                       >
                         + Add
                       </button>

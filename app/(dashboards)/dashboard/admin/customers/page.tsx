@@ -216,7 +216,7 @@ const CustomerList: React.FC = () => {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage(p => Math.max(1, p - 1))}
-                className="px-3 py-1.5 bg-white text-[#111111] border border-gray-300 text-xs font-black uppercase tracking-wider rounded-lg hover:bg-[#111111] hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-[#111111] cursor-pointer"
+                className="px-3 py-1.5 bg-white text-[#111111] border border-gray-300 text-xs font-black uppercase tracking-wider rounded-lg hover:bg-[#042972] hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-[#111111] cursor-pointer"
               >
                 Prev
               </button>
@@ -226,7 +226,7 @@ const CustomerList: React.FC = () => {
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => p + 1)}
-                className="px-3 py-1.5 bg-white text-[#111111] border border-gray-300 text-xs font-black uppercase tracking-wider rounded-lg hover:bg-[#111111] hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-[#111111] cursor-pointer"
+                className="px-3 py-1.5 bg-white text-[#111111] border border-gray-300 text-xs font-black uppercase tracking-wider rounded-lg hover:bg-[#042972] hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-[#111111] cursor-pointer"
               >
                 Next
               </button>
@@ -286,7 +286,7 @@ const CustomerList: React.FC = () => {
                         className="flex items-center gap-3.5 cursor-pointer"
                         onClick={() => setSelectedUser(user)}
                       >
-                        <div className="w-10 h-10 rounded-lg bg-[#111111] text-[#f6c947] border border-[#111111] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
+                        <div className="w-10 h-10 rounded-lg bg-[#042972] text-[#f6c947] border border-[#111111] flex items-center justify-center font-black text-xs shrink-0 tracking-wider">
                           {initials}
                         </div>
                         <div>
@@ -302,7 +302,7 @@ const CustomerList: React.FC = () => {
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${
                         user.role === 'admin'
-                          ? 'bg-[#111111] text-[#f6c947] border-[#111111]'
+                          ? 'bg-[#042972] text-[#f6c947] border-[#111111]'
                           : user.role === 'seller'
                           ? 'bg-amber-50 text-amber-800 border-amber-300'
                           : 'bg-gray-50 text-gray-700 border-gray-300'

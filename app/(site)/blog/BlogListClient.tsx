@@ -124,7 +124,7 @@ export default function BlogListClient() {
                             <button
                                 key={page}
                                 className={`w-12 h-12 flex items-center justify-center border text-[11px] font-bold transition-all ${page === 1
-                                    ? 'bg-[#222222] text-white border-[#222222]'
+                                    ? 'bg-[#042972] text-white border-[#222222]'
                                     : 'border-gray-100 text-gray-400 hover:border-[#222222] hover:text-[#222222]'
                                     }`}
                             >

@@ -214,7 +214,7 @@ const DisputeCenter = () => {
                                     <td className="px-6 py-4 text-right">
                                         <button
                                             onClick={() => setSelectedDispute(dispute)}
-                                            className="bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+                                            className="bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer"
                                         >
                                             View case
                                         </button>

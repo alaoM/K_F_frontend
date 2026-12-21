@@ -58,7 +58,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, view, onQuickView, o
 
         {/* BADGES */}
         <div className="absolute top-2 left-2 z-10 flex flex-wrap gap-1">
-          <span className="bg-[#111111] text-white text-[9px] font-black px-2.5 py-0.5 uppercase tracking-widest rounded-full">
+          <span className="bg-[#042972] text-white text-[9px] font-black px-2.5 py-0.5 uppercase tracking-widest rounded-full">
             New
           </span>
           {product.material && (

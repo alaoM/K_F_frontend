@@ -153,7 +153,7 @@ const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                         <div key={review.id} className="bg-white p-6 rounded-xl border border-gray-200 shadow-xs space-y-3">
                             <div className="flex justify-between items-start">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-[#111111] text-[#f6c947] rounded-lg flex items-center justify-center font-black text-xs uppercase">
+                                    <div className="w-10 h-10 bg-[#042972] text-[#f6c947] rounded-lg flex items-center justify-center font-black text-xs uppercase">
                                         {(review.isAnonymous || !review.user) ? 'A' : review.user.fullName[0]}
                                     </div>
                                     <div>
@@ -187,22 +187,22 @@ const ReviewsSection: React.FC<ReviewsSectionProps> = ({
 
         {/* WRITE A REVIEW */}
         <div className="space-y-6">
-            <div className="bg-[#111111] text-white p-8 rounded-xl shadow-xl space-y-6">
+            <div className="bg-[#042972] text-white p-8 rounded-xl shadow-xl space-y-6">
                 <div>
-                    <h4 className="text-lg font-black uppercase tracking-wider">Share your thoughts</h4>
-                    <p className="text-gray-400 text-xs font-bold mt-1 uppercase tracking-widest">Your feedback helps others</p>
+                    <h4 className="text-lg font-black uppercase tracking-wider text-white">Share your thoughts</h4>
+                    <p className="text-blue-200/80 text-xs font-bold mt-1 uppercase tracking-widest">Your feedback helps others</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-300">Overall Rating</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-100">Overall Rating</label>
                         <div className="flex items-center gap-2">
                             {[1, 2, 3, 4, 5].map((s) => (
                                 <button
                                     key={s}
                                     type="button"
                                     onClick={() => setRating(s)}
-                                    className={`transition-all hover:scale-110 ${s <= rating ? 'text-[#f6c947]' : 'text-gray-600'}`}
+                                    className={`transition-all hover:scale-110 ${s <= rating ? 'text-[#f6c947]' : 'text-blue-200/40'}`}
                                 >
                                     <Star size={22} fill={s <= rating ? "currentColor" : "none"} />
                                 </button>
@@ -211,12 +211,12 @@ const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-300">Your Review</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-100">Your Review</label>
                         <textarea
                             value={comment}
                             onChange={(e) => setComment(e.target.value)}
                             placeholder="Tell us what you think..."
-                            className="w-full bg-[#1e1e1e] border border-gray-700 rounded-lg p-3 text-xs text-white placeholder:text-gray-500 outline-none focus:border-[#f6c947] transition-all"
+                            className="w-full bg-[#063285] border border-white/20 rounded-lg p-3 text-xs text-white placeholder:text-blue-200/60 outline-none focus:border-[#f6c947] transition-all"
                             rows={4}
                             required
                         />
@@ -228,9 +228,9 @@ const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                             id="anonymous" 
                             checked={isAnonymous}
                             onChange={(e) => setIsAnonymous(e.target.checked)}
-                            className="w-4 h-4 rounded-lg border-gray-700 bg-[#1e1e1e] text-[#f6c947] focus:ring-0"
+                            className="w-4 h-4 rounded-lg border-white/25 bg-[#063285] text-[#f6c947] focus:ring-0"
                         />
-                        <label htmlFor="anonymous" className="text-[10px] font-bold uppercase tracking-widest text-gray-400 cursor-pointer">
+                        <label htmlFor="anonymous" className="text-[10px] font-bold uppercase tracking-widest text-blue-100 cursor-pointer">
                             Post anonymously
                         </label>
                     </div>

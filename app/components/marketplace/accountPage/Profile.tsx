@@ -87,7 +87,7 @@ const GeneralSettings = ({ user }: { user: any }) => {
                     <button
                         type="submit"
                         disabled={loadingProfile}
-                        className="flex items-center gap-2 bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-colors cursor-pointer"
+                        className="flex items-center gap-2 bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-lg transition-colors cursor-pointer"
                     >
                         <Save size={14} />
                         {loadingProfile ? "Saving..." : "Save Changes"}
@@ -100,7 +100,7 @@ const GeneralSettings = ({ user }: { user: any }) => {
                             {avatarSrc ? <Image unoptimized fill src={avatarSrc} className="object-cover" alt="Avatar" /> : <User size={40} className="text-gray-400" />}
                             {uploading && <div className="absolute inset-0 bg-white/70 flex items-center justify-center"><Loader2 className="animate-spin" /></div>}
                         </div>
-                        <button type="button" onClick={() => fileInputRef.current?.click()} className="absolute -bottom-1 -right-1 bg-[#111111] text-[#f6c947] p-2 rounded-lg shadow-md hover:bg-black transition-all cursor-pointer"><Camera size={14} /></button>
+                        <button type="button" onClick={() => fileInputRef.current?.click()} className="absolute -bottom-1 -right-1 bg-[#042972] text-[#f6c947] p-2 rounded-lg shadow-md hover:bg-[#031F56] transition-all cursor-pointer"><Camera size={14} /></button>
                         <input
                             type="file"
                             ref={fileInputRef}

@@ -124,7 +124,7 @@ const Collections = () => {
         <div className='px-4 sm:px-6 lg:px-8 py-6 font-sans bg-white'>
             <div className='space-y-6 pb-20'>
                 {/* DYNAMIC HERO BANNER */}
-                <div className='w-full h-52 md:h-64 relative rounded-2xl border border-gray-200 overflow-hidden group bg-black shadow-sm'>
+                <div className='w-full h-52 md:h-64 relative rounded-2xl border border-gray-200 overflow-hidden group bg-[#042972] shadow-sm'>
                     <Image
                         key={categoryQuery || 'all'}
                         src={currentBannerImage}
@@ -160,7 +160,7 @@ const Collections = () => {
                         onClick={() => updateUrlParams({ category: null })}
                         className={`px-4 py-2 text-xs font-black uppercase tracking-wider rounded-full whitespace-nowrap transition-colors border cursor-pointer ${
                             !categoryQuery
-                                ? 'bg-[#111111] text-[#f6c947] border-[#111111]'
+                                ? 'bg-[#042972] text-[#f6c947] border-[#111111]'
                                 : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-[#111111]'
                         }`}
                     >
@@ -174,7 +174,7 @@ const Collections = () => {
                                 onClick={() => updateUrlParams({ category: cat.name })}
                                 className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-full whitespace-nowrap transition-colors border cursor-pointer ${
                                     isSelected
-                                        ? 'bg-[#111111] text-[#f6c947] border-[#111111]'
+                                        ? 'bg-[#042972] text-[#f6c947] border-[#111111]'
                                         : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-[#111111]'
                                 }`}
                             >
@@ -287,7 +287,7 @@ const Collections = () => {
                                                 setSortBy(option);
                                                 setFilterToggle(false);
                                             }}
-                                            className={`w-full text-left px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors hover:bg-[#111111] hover:text-white cursor-pointer ${sortBy === option ? 'text-[#f6c947] bg-[#111111]' : 'text-gray-600'}`}
+                                            className={`w-full text-left px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors hover:bg-[#042972] hover:text-white cursor-pointer ${sortBy === option ? 'text-[#f6c947] bg-[#042972]' : 'text-gray-600'}`}
                                         >
                                             {option}
                                         </button>
@@ -313,7 +313,7 @@ const Collections = () => {
                         </p>
                         <button
                             onClick={() => router.push('/collections')}
-                            className="bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] px-6 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-lg cursor-pointer"
+                            className="bg-[#042972] text-white hover:bg-[#f6c947] hover:text-[#111111] px-6 py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-lg cursor-pointer"
                         >
                             Reset All Filters
                         </button>

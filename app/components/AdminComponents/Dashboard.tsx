@@ -45,7 +45,7 @@ const StatCard: React.FC<{
   return (
     <div className="bg-white p-5 rounded-lg border border-gray-200 border-t-4 border-t-[#f6c947] shadow-xs hover:shadow-md transition-all group">
       <div className="flex items-center justify-between mb-3">
-        <div className="w-10 h-10 rounded-lg bg-[#111111] text-[#f6c947] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+        <div className="w-10 h-10 rounded-lg bg-[#042972] text-[#f6c947] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
           {icon}
         </div>
         {hasChange && (
@@ -162,7 +162,7 @@ const Dashboard: React.FC = () => {
           <button
             onClick={handleDownloadReport}
             disabled={loading}
-            className="bg-[#f6c947] hover:bg-[#111111] text-[#111111] hover:text-[#f6c947] font-black text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
+            className="bg-[#f6c947] hover:bg-[#042972] text-[#111111] hover:text-[#f6c947] font-black text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
           >
             <Download size={15} />
             <span>Download Report</span>
@@ -174,7 +174,7 @@ const Dashboard: React.FC = () => {
       {isAdmin && safeStats.pendingWithdrawals > 0 && (
         <div className="bg-amber-50 border-2 border-amber-400 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#111111] text-[#f6c947] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-[#042972] text-[#f6c947] flex items-center justify-center shrink-0">
               <Wallet size={18} />
             </div>
             <div>
@@ -188,7 +188,7 @@ const Dashboard: React.FC = () => {
           </div>
           <Link
             href="/dashboard/admin/withdrawals"
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] text-xs font-black uppercase tracking-wider transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] text-xs font-black uppercase tracking-wider transition-colors"
           >
             <span>Manage Payouts</span>
             <ArrowRight size={14} />

@@ -580,7 +580,7 @@ const normalizeStatusForForm = (status?: string): string => {
         <div className="flex items-center gap-4">
           <button
             onClick={onBack}
-            className="p-2 hover:bg-[#111111] bg-gray-100 rounded-lg text-[#111111] hover:text-[#f6c947] border border-gray-300 transition-colors"
+            className="p-2 hover:bg-[#042972] bg-gray-100 rounded-lg text-[#111111] hover:text-[#f6c947] border border-gray-300 transition-colors"
           >
             <ArrowLeft size={20} />
           </button>
@@ -597,7 +597,7 @@ const normalizeStatusForForm = (status?: string): string => {
         <button
           onClick={handleSubmit(onSubmit)}
           disabled={isSubmitting}
-          className="flex items-center gap-2 bg-[#f6c947] hover:bg-[#111111] hover:text-[#f6c947] transition-all text-[#111111] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg border-2 border-[#f6c947] hover:border-[#111111] disabled:opacity-50 shadow-sm"
+          className="flex items-center gap-2 bg-[#f6c947] hover:bg-[#042972] hover:text-[#f6c947] transition-all text-[#111111] font-black uppercase text-xs tracking-wider px-5 py-2.5 rounded-lg border-2 border-[#f6c947] hover:border-[#111111] disabled:opacity-50 shadow-sm"
         >
           <Save size={16} />
           {isSubmitting ? 'Saving...' : initialData ? 'Update Product' : 'Save Product'}
@@ -850,7 +850,7 @@ const normalizeStatusForForm = (status?: string): string => {
                               setNewColorName('');
                             }
                           }}
-                          className="bg-[#111111] hover:bg-[#f6c947] text-white hover:text-[#111111] px-4 py-2 text-xs font-black uppercase tracking-wider transition-colors"
+                          className="bg-[#042972] hover:bg-[#f6c947] text-white hover:text-[#111111] px-4 py-2 text-xs font-black uppercase tracking-wider transition-colors"
                         >
                           + Add Color
                         </button>
@@ -952,7 +952,7 @@ const normalizeStatusForForm = (status?: string): string => {
                               setNewSizeName('');
                             }
                           }}
-                          className="bg-[#111111] hover:bg-[#f6c947] text-white hover:text-[#111111] px-4 py-2 text-xs font-black uppercase tracking-wider transition-colors"
+                          className="bg-[#042972] hover:bg-[#f6c947] text-white hover:text-[#111111] px-4 py-2 text-xs font-black uppercase tracking-wider transition-colors"
                         >
                           + Add Size
                         </button>
@@ -1024,7 +1024,7 @@ const normalizeStatusForForm = (status?: string): string => {
                           onClick={() => setMatrixColorFilter('ALL')}
                           className={`text-xs px-2.5 py-1 font-bold transition-colors cursor-pointer ${
                             matrixColorFilter === 'ALL'
-                              ? 'bg-[#111111] text-white'
+                              ? 'bg-[#042972] text-white'
                               : 'bg-white border border-gray-300 text-gray-700 hover:border-gray-500'
                           }`}
                         >
@@ -1040,7 +1040,7 @@ const normalizeStatusForForm = (status?: string): string => {
                               onClick={() => setMatrixColorFilter(col.name)}
                               className={`text-xs px-2.5 py-1 font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                                 isSelected
-                                  ? 'bg-[#111111] text-white'
+                                  ? 'bg-[#042972] text-white'
                                   : 'bg-white border border-gray-300 text-gray-700 hover:border-gray-500'
                               }`}
                             >
@@ -1084,7 +1084,7 @@ const normalizeStatusForForm = (status?: string): string => {
                             );
                             toast.success(`Updated stock to ${bulkStockVal}`);
                           }}
-                          className="text-xs bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white font-black uppercase px-3 py-1 transition-colors cursor-pointer"
+                          className="text-xs bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white font-black uppercase px-3 py-1 transition-colors cursor-pointer"
                         >
                           Apply Stock
                         </button>
@@ -1116,7 +1116,7 @@ const normalizeStatusForForm = (status?: string): string => {
                             );
                             toast.success(`Updated price across ${matrixColorFilter === 'ALL' ? 'all' : matrixColorFilter} variants`);
                           }}
-                          className="text-xs bg-[#f6c947] hover:bg-[#111111] hover:text-white text-[#111111] font-black uppercase px-3 py-1 transition-colors cursor-pointer"
+                          className="text-xs bg-[#f6c947] hover:bg-[#042972] hover:text-white text-[#111111] font-black uppercase px-3 py-1 transition-colors cursor-pointer"
                         >
                           Apply Price
                         </button>
@@ -1317,7 +1317,7 @@ const normalizeStatusForForm = (status?: string): string => {
                           <span
                             className={
                               idx === arr.length - 1
-                                ? 'bg-[#111111] text-[#f6c947] px-2 py-0.5 rounded-lg font-black text-xs uppercase tracking-wider'
+                                ? 'bg-[#042972] text-[#f6c947] px-2 py-0.5 rounded-lg font-black text-xs uppercase tracking-wider'
                                 : 'text-gray-700'
                             }
                           >
@@ -1346,7 +1346,7 @@ const normalizeStatusForForm = (status?: string): string => {
                           onClick={() => {
                             setValue('category', subcat.id, { shouldValidate: true });
                           }}
-                          className="text-xs px-2.5 py-1 bg-white hover:bg-[#111111] border border-gray-300 hover:border-[#111111] text-[#111111] hover:text-[#f6c947] rounded-lg font-bold transition flex items-center gap-1"
+                          className="text-xs px-2.5 py-1 bg-white hover:bg-[#042972] border border-gray-300 hover:border-[#111111] text-[#111111] hover:text-[#f6c947] rounded-lg font-bold transition flex items-center gap-1"
                         >
                           <Plus size={11} />
                           <span>{subcat.name}</span>
@@ -1383,7 +1383,7 @@ const normalizeStatusForForm = (status?: string): string => {
                         fill
                         className="object-cover rounded-lg"
                       />
-                      <div className="absolute inset-0 bg-[#111111]/80 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                      <div className="absolute inset-0 bg-[#042972]/80 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
                         <p className="text-[#f6c947] text-xs font-black uppercase tracking-wider">Change Image</p>
                       </div>
                     </>

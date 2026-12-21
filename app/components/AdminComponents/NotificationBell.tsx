@@ -137,7 +137,7 @@ const NotificationBell: React.FC = () => {
       {/* Bell Trigger Button */}
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="relative w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all flex items-center justify-center cursor-pointer group"
+        className="relative w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 text-[#111111] hover:bg-[#042972] hover:text-[#f6c947] hover:border-[#111111] transition-all flex items-center justify-center cursor-pointer group"
         aria-label="Notifications"
       >
         <Bell size={18} className="group-hover:rotate-12 transition-transform" />
@@ -152,8 +152,8 @@ const NotificationBell: React.FC = () => {
       {isOpen && (
         <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-[200] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
           {/* Header */}
-          <div className="p-3.5 bg-[#111111] text-white flex items-center justify-between">
-            <h3 className="font-black uppercase text-xs tracking-wider">
+          <div className="p-3.5 bg-[#042972] text-white flex items-center justify-between">
+            <h3 className="font-black uppercase text-xs tracking-wider text-white">
               Activity & Notifications
             </h3>
             {unreadCount > 0 && (

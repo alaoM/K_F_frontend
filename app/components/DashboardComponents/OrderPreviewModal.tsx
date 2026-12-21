@@ -288,7 +288,7 @@ export default function OrderPreviewModal({
 
                     <button
                         onClick={() => printOrderInvoice(orderItem)}
-                        className="px-6 py-2.5 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase text-xs tracking-widest rounded-lg shadow-md transition-all cursor-pointer flex items-center gap-2"
+                        className="px-6 py-2.5 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase text-xs tracking-widest rounded-lg shadow-md transition-all cursor-pointer flex items-center gap-2"
                     >
                         <Printer size={14} />
                         Print Invoice

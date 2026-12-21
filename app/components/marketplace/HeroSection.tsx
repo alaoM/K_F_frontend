@@ -44,7 +44,7 @@ const HeroSection = () => {
 
   return (
     <section
-      className="relative w-full h-[380px] sm:h-[460px] md:h-[540px] lg:h-[620px] xl:h-[680px] overflow-hidden bg-[#df740c] group"
+      className="relative w-full h-[360px] sm:h-[460px] md:h-[540px] lg:h-[620px] xl:h-[680px] overflow-hidden bg-[#df740c] group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -76,15 +76,9 @@ const HeroSection = () => {
                   isActive ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
                 }`}
               >
-                {/* Option A (Top of K: #044AD6) vs Option B (Lower K: #042972) Top Badge Pills */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-block bg-[#044AD6] text-[#f6c947] font-black text-[10px] sm:text-xs tracking-[0.2em] uppercase px-3.5 py-1.5 rounded-full shadow-xs">
-                    A · {slide.badge}
-                  </span>
-                  <span className="inline-block bg-[#042972] text-[#f6c947] font-black text-[10px] sm:text-xs tracking-[0.2em] uppercase px-3.5 py-1.5 rounded-full shadow-xs">
-                    B · {slide.badge}
-                  </span>
-                </div>
+                <span className="inline-block bg-[#042972] text-[#f6c947] font-black text-[10px] sm:text-xs tracking-[0.22em] uppercase px-3.5 py-1.5 rounded-full shadow-xs">
+                  {slide.badge}
+                </span>
 
                 <h1 className="text-2xl sm:text-4xl md:text-5xl xl:text-6xl font-black text-white leading-[1.05] tracking-tight uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)]">
                   {slide.title}
@@ -94,20 +88,12 @@ const HeroSection = () => {
                   {slide.desc}
                 </p>
 
-                {/* Option A (Top of K: #044AD6) vs Option B (Lower K: #042972) CTA Buttons */}
-                <div className="pt-1 sm:pt-2 flex flex-wrap items-center gap-2.5">
+                <div className="pt-1 sm:pt-2">
                   <Link
                     href={slide.href}
-                    className="inline-flex items-center gap-2 bg-[#044AD6] text-[#f6c947] hover:bg-white hover:text-[#044AD6] font-black text-xs uppercase tracking-widest px-5 sm:px-7 py-3 sm:py-3.5 rounded-full shadow-lg transition-all"
+                    className="inline-flex items-center gap-2 bg-[#042972] text-[#f6c947] hover:bg-white hover:text-[#042972] font-black text-xs uppercase tracking-widest px-6 sm:px-8 py-3 sm:py-3.5 rounded-full shadow-lg transition-all"
                   >
-                    <span>A · {slide.cta}</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                  <Link
-                    href={slide.href}
-                    className="inline-flex items-center gap-2 bg-[#042972] text-[#f6c947] hover:bg-white hover:text-[#042972] font-black text-xs uppercase tracking-widest px-5 sm:px-7 py-3 sm:py-3.5 rounded-full shadow-lg transition-all"
-                  >
-                    <span>B · {slide.cta}</span>
+                    <span>{slide.cta}</span>
                     <ArrowRight size={15} />
                   </Link>
                 </div>
@@ -135,39 +121,19 @@ const HeroSection = () => {
         <ChevronRight size={20} />
       </button>
 
-      {/* SLIDE TAB PILL INDICATORS — Option A (#044AD6) vs Option B (#042972) */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-3">
-        {/* Option A Tab Pills (Top of K: #044AD6) */}
-        <div className="flex items-center gap-2 bg-white/85 backdrop-blur-xs px-3.5 py-1.5 rounded-full shadow-sm">
-          <span className="text-[10px] font-black uppercase text-[#044AD6] pr-1">A</span>
-          {SLIDES.map((_, i) => (
-            <button
-              key={`a-${i}`}
-              type="button"
-              onClick={() => setCurrent(i)}
-              className={`h-2 rounded-full transition-all cursor-pointer ${
-                i === current ? 'w-8 bg-[#044AD6]' : 'w-2.5 bg-[#044AD6]/35 hover:bg-[#044AD6]/70'
-              }`}
-              aria-label={`Option A: Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
-
-        {/* Option B Tab Pills (Lower K: #042972) */}
-        <div className="flex items-center gap-2 bg-white/85 backdrop-blur-xs px-3.5 py-1.5 rounded-full shadow-sm">
-          <span className="text-[10px] font-black uppercase text-[#042972] pr-1">B</span>
-          {SLIDES.map((_, i) => (
-            <button
-              key={`b-${i}`}
-              type="button"
-              onClick={() => setCurrent(i)}
-              className={`h-2 rounded-full transition-all cursor-pointer ${
-                i === current ? 'w-8 bg-[#042972]' : 'w-2.5 bg-[#042972]/35 hover:bg-[#042972]/70'
-              }`}
-              aria-label={`Option B: Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
+      {/* SLIDE INDICATORS */}
+      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-white/85 backdrop-blur-xs px-3.5 py-1.5 rounded-full shadow-sm">
+        {SLIDES.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => setCurrent(i)}
+            className={`h-2 rounded-full transition-all cursor-pointer ${
+              i === current ? 'w-8 bg-[#042972]' : 'w-2.5 bg-[#042972]/35 hover:bg-[#042972]/70'
+            }`}
+            aria-label={`Go to slide ${i + 1}`}
+          />
+        ))}
       </div>
     </section>
   );

@@ -80,7 +80,7 @@ export default function SiteNotFound() {
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] text-white hover:bg-[#f6c947] hover:text-[#111111] text-xs font-black uppercase tracking-widest transition-all shadow-md active:scale-98 rounded-xl"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[#042972] text-white hover:bg-[#f6c947] hover:text-[#111111] text-xs font-black uppercase tracking-widest transition-all shadow-md active:scale-98 rounded-xl"
           >
             <Home size={15} />
             <span>Back to Homepage</span>
@@ -88,7 +88,7 @@ export default function SiteNotFound() {
 
           <Link
             href="/collections"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#111111] border-2 border-[#111111] hover:bg-[#111111] hover:text-white text-xs font-black uppercase tracking-widest transition-all shadow-xs active:scale-98 rounded-xl"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#111111] border-2 border-[#111111] hover:bg-[#042972] hover:text-white text-xs font-black uppercase tracking-widest transition-all shadow-xs active:scale-98 rounded-xl"
           >
             <ShoppingCart size={15} />
             <span>Explore Collections</span>
@@ -96,7 +96,7 @@ export default function SiteNotFound() {
 
           <Link
             href="/shops"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-800 hover:bg-[#111111] hover:text-[#f6c947] text-xs font-black uppercase tracking-widest transition-all rounded-xl"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-800 hover:bg-[#042972] hover:text-[#f6c947] text-xs font-black uppercase tracking-widest transition-all rounded-xl"
           >
             <Store size={15} />
             <span>Verified Shops</span>
@@ -114,7 +114,7 @@ export default function SiteNotFound() {
               <Link
                 key={cat.slug}
                 href={`/collections?category=${cat.slug}`}
-                className="px-3.5 py-1.5 text-xs font-bold text-gray-700 bg-white border border-gray-300 hover:border-[#111111] hover:bg-[#111111] hover:text-[#f6c947] transition-all rounded-full"
+                className="px-3.5 py-1.5 text-xs font-bold text-gray-700 bg-white border border-gray-300 hover:border-[#111111] hover:bg-[#042972] hover:text-[#f6c947] transition-all rounded-full"
               >
                 {cat.name}
               </Link>

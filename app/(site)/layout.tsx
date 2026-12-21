@@ -32,18 +32,7 @@ export default async function SiteLayout({
   return (
     <AuthProvider>
       <div className="w-full mx-auto">
-        {/* Client Color Comparison: Navbar A (Top of K: #044AD6) vs Navbar B (Lower K: #042972) */}
-        <Navbar
-          initialCategories={categories}
-          themeVariant="A"
-          disableSticky
-          previewLabel="Option A · Top of K (#044AD6)"
-        />
-        <Navbar
-          initialCategories={categories}
-          themeVariant="B"
-          previewLabel="Option B · Lower K (#042972)"
-        />
+        <Navbar initialCategories={categories} />
         {children}
         <Footer />
       </div>

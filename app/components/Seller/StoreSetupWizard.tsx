@@ -88,7 +88,7 @@ const StoreSetupWizard = () => {
         {[1, 2, 3].map((s) => (
           <div key={s} className="flex items-center gap-2">
             <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold transition-all ${
-              step === s ? 'bg-[#111111] text-[#f6c947] scale-110 shadow-lg' : 
+              step === s ? 'bg-[#042972] text-[#f6c947] scale-110 shadow-lg' : 
               step > s ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-400'
             }`}>
               {step > s ? <CheckCircle size={20} /> : s}
@@ -144,7 +144,7 @@ const StoreSetupWizard = () => {
               <div className="flex justify-end">
                 <button 
                   onClick={() => setStep(2)}
-                  className="flex items-center gap-3 px-10 py-4 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase text-xs tracking-widest rounded-lg transition-all shadow-md cursor-pointer"
+                  className="flex items-center gap-3 px-10 py-4 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase text-xs tracking-widest rounded-lg transition-all shadow-md cursor-pointer"
                 >
                   Next Step
                   <ArrowRight size={18} />
@@ -183,7 +183,7 @@ const StoreSetupWizard = () => {
                     <button 
                       type="button"
                       onClick={() => document.getElementById('logo-input')?.click()}
-                      className="absolute -bottom-3 -right-3 p-3 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] rounded-lg shadow-xl transition-all cursor-pointer"
+                      className="absolute -bottom-3 -right-3 p-3 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] rounded-lg shadow-xl transition-all cursor-pointer"
                     >
                       <Camera size={18} />
                     </button>
@@ -205,7 +205,7 @@ const StoreSetupWizard = () => {
                     <button 
                       type="button"
                       onClick={() => document.getElementById('banner-input')?.click()}
-                      className="absolute -bottom-3 -right-3 p-3 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] rounded-lg shadow-xl transition-all cursor-pointer"
+                      className="absolute -bottom-3 -right-3 p-3 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] rounded-lg shadow-xl transition-all cursor-pointer"
                     >
                       <Camera size={18} />
                     </button>
@@ -227,7 +227,7 @@ const StoreSetupWizard = () => {
                 <button 
                   onClick={handleSubmit(onSubmit)}
                   disabled={loading}
-                  className="flex items-center gap-3 px-10 py-4 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase text-xs tracking-widest rounded-lg transition-all shadow-md cursor-pointer"
+                  className="flex items-center gap-3 px-10 py-4 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase text-xs tracking-widest rounded-lg transition-all shadow-md cursor-pointer"
                 >
                   {loading ? <Loader2 className="animate-spin" /> : <Globe size={18} />}
                   Launch My Shop
@@ -249,7 +249,7 @@ const StoreSetupWizard = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                <button 
                 onClick={() => window.location.reload()}
-                className="px-10 py-4 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase text-xs tracking-widest rounded-lg shadow-md transition-all cursor-pointer"
+                className="px-10 py-4 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] font-black uppercase text-xs tracking-widest rounded-lg shadow-md transition-all cursor-pointer"
                >
                  Go to Dashboard
                </button>

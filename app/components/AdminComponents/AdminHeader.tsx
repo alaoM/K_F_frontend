@@ -68,7 +68,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleMobileSidebar }) => {
         {onToggleMobileSidebar && (
           <button
             onClick={onToggleMobileSidebar}
-            className="lg:hidden p-2 bg-[#111111] text-[#f6c947] border border-[#111111] hover:bg-[#f6c947] hover:text-[#111111] rounded-lg transition-colors cursor-pointer shrink-0"
+            className="lg:hidden p-2 bg-[#042972] text-[#f6c947] border border-[#111111] hover:bg-[#f6c947] hover:text-[#111111] rounded-lg transition-colors cursor-pointer shrink-0"
             aria-label="Toggle Navigation Drawer"
           >
             <Menu size={18} />
@@ -84,7 +84,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleMobileSidebar }) => {
           />
           <button
             type="submit"
-            className="bg-[#f6c947] hover:bg-[#111111] text-[#111111] hover:text-[#f6c947] px-3.5 sm:px-4 font-bold flex items-center justify-center transition-colors rounded-lg shrink-0 cursor-pointer"
+            className="bg-[#f6c947] hover:bg-[#042972] text-[#111111] hover:text-[#f6c947] px-3.5 sm:px-4 font-bold flex items-center justify-center transition-colors rounded-lg shrink-0 cursor-pointer"
           >
             <Search size={15} />
           </button>
@@ -106,7 +106,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleMobileSidebar }) => {
                 {user?.fullName || 'User'}
               </p>
               <div className="flex justify-end mt-0.5">
-                <span className="bg-[#111111] text-[#f6c947] text-[9px] font-black uppercase tracking-widest px-1.5 py-0.2 rounded-lg">
+                <span className="bg-[#042972] text-[#f6c947] text-[9px] font-black uppercase tracking-widest px-1.5 py-0.2 rounded-lg">
                   {user?.role === 'admin' ? 'Platform Admin' : user?.role === 'seller' ? 'Verified Seller' : 'Portal'}
                 </span>
               </div>
@@ -138,7 +138,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleMobileSidebar }) => {
                 </p>
                 <p className="text-[11px] text-gray-500 truncate mt-0.5">{user?.email}</p>
                 <div className="mt-2 flex items-center gap-1.5">
-                  <span className="bg-[#111111] text-[#f6c947] text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg flex items-center gap-1">
+                  <span className="bg-[#042972] text-[#f6c947] text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg flex items-center gap-1">
                     <ShieldCheck size={11} />
                     {user?.role === 'admin' ? 'Administrator' : 'Merchant'}
                   </span>
@@ -150,7 +150,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleMobileSidebar }) => {
                 <Link
                   href={basePath}
                   onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-[#111111] hover:text-[#f6c947] transition-colors rounded-lg"
+                  className="flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-[#042972] hover:text-[#f6c947] transition-colors rounded-lg"
                 >
                   <LayoutDashboard size={14} />
                   <span>Dashboard Overview</span>
@@ -159,7 +159,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleMobileSidebar }) => {
                 <Link
                   href={`${basePath}/products`}
                   onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-[#111111] hover:text-[#f6c947] transition-colors rounded-lg"
+                  className="flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-[#042972] hover:text-[#f6c947] transition-colors rounded-lg"
                 >
                   <Package size={14} />
                   <span>My Products</span>
@@ -168,7 +168,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleMobileSidebar }) => {
                 <Link
                   href={`${basePath}/orders`}
                   onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-[#111111] hover:text-[#f6c947] transition-colors rounded-lg"
+                  className="flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-[#042972] hover:text-[#f6c947] transition-colors rounded-lg"
                 >
                   <ShoppingBag size={14} />
                   <span>Orders & Escrow</span>
@@ -177,7 +177,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleMobileSidebar }) => {
                 <Link
                   href={`${basePath}/settings`}
                   onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-[#111111] hover:text-[#f6c947] transition-colors rounded-lg"
+                  className="flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-[#042972] hover:text-[#f6c947] transition-colors rounded-lg"
                 >
                   <Settings size={14} />
                   <span>Store Settings</span>

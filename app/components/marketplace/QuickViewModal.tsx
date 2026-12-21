@@ -236,7 +236,7 @@ export default function QuickViewModal({
                                                 onClick={() => handleColorSelect(colName as string)}
                                                 className={`flex items-center gap-1.5 px-2 py-1 border text-[11px] font-bold rounded-lg cursor-pointer ${
                                                     selectedColor === colName
-                                                        ? 'border-[#111111] bg-[#111111] text-white'
+                                                        ? 'border-[#111111] bg-[#042972] text-white'
                                                         : 'border-gray-300 bg-white text-[#111111] hover:border-gray-500'
                                                 }`}
                                             >
@@ -275,7 +275,7 @@ export default function QuickViewModal({
                                                         onClick={() => setSelectedSize(sz as string)}
                                                         className={`px-2.5 py-1 border text-[11px] font-mono font-bold rounded-lg relative cursor-pointer ${
                                                             isSel
-                                                                ? 'border-[#111111] bg-[#111111] text-white'
+                                                                ? 'border-[#111111] bg-[#042972] text-white'
                                                                 : isSold
                                                                 ? 'border-gray-200 bg-gray-50 text-gray-400 opacity-60'
                                                                 : 'border-gray-300 bg-white text-[#111111] hover:border-[#111111]'
@@ -357,7 +357,7 @@ export default function QuickViewModal({
                         className={`w-full px-6 py-3 rounded-lg font-black text-xs uppercase tracking-widest transition-colors mt-2 cursor-pointer ${
                             effectiveStock <= 0
                                 ? 'bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed'
-                                : 'bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-white'
+                                : 'bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white'
                         }`}
                     >
                         {effectiveStock <= 0 ? 'Sold Out' : cartItem ? 'Update Cart' : 'Add to Cart'}

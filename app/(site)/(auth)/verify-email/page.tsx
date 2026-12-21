@@ -104,7 +104,7 @@ const EmailVerificationContent: React.FC = () => {
     <div className="fixed inset-0 bg-[#f9fafb] flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden">
 
-        <div className="h-2 bg-[#111111]" />
+        <div className="h-2 bg-[#042972]" />
 
         <div className="p-8 text-center space-y-6">
           {status === "loading" && (
@@ -127,7 +127,7 @@ const EmailVerificationContent: React.FC = () => {
 
               <button
                 onClick={() => router.push("/login")}
-                className="mt-4 w-full bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest py-3.5 rounded-lg transition-colors cursor-pointer"
+                className="mt-4 w-full bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] font-black text-xs uppercase tracking-widest py-3.5 rounded-lg transition-colors cursor-pointer"
               >
                 Go to Login
               </button>
@@ -146,7 +146,7 @@ const EmailVerificationContent: React.FC = () => {
 
               <p className="text-xs text-gray-500">{message}</p>
               <div className="flex gap-2 justify-between pt-2">
-                <Link href="/signup" className="flex-1 bg-[#111111] text-[#f6c947] hover:bg-black font-black text-xs uppercase tracking-wider rounded-lg py-2.5 px-4 text-center">
+                <Link href="/signup" className="flex-1 bg-[#042972] text-[#f6c947] hover:bg-[#031F56] font-black text-xs uppercase tracking-wider rounded-lg py-2.5 px-4 text-center">
                   Register
                 </Link>
                 <button className="flex-1 bg-red-600 text-white hover:bg-red-700 font-bold text-xs uppercase tracking-wider rounded-lg py-2.5 px-4 text-center cursor-pointer" onClick={resendVerification}>

@@ -119,7 +119,7 @@ export const TwoFactorModal = ({ isOpen, onClose, onSuccess }: TwoFactorModalPro
                         </div>
 
                         <div className='flex justify-end'>
-                            <button onClick={() => setStep('verify')} className="px-5 py-2.5 bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] rounded-lg font-black uppercase tracking-widest text-xs transition-colors cursor-pointer">
+                            <button onClick={() => setStep('verify')} className="px-5 py-2.5 bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] rounded-lg font-black uppercase tracking-widest text-xs transition-colors cursor-pointer">
                                 I have linked my device
                             </button>
                         </div>
@@ -147,7 +147,7 @@ export const TwoFactorModal = ({ isOpen, onClose, onSuccess }: TwoFactorModalPro
                             <button
                                 disabled={loading || verificationCode.length !== 6}
                                 onClick={handleVerify}
-                                className="px-5 py-2 bg-[#111111] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] rounded-lg font-black uppercase tracking-widest text-xs transition-colors cursor-pointer disabled:opacity-50"
+                                className="px-5 py-2 bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-[#f6c947] rounded-lg font-black uppercase tracking-widest text-xs transition-colors cursor-pointer disabled:opacity-50"
                             >
                                 {loading ? <Loader2 className="animate-spin" size={14} /> : "Verify & Enable"}
                             </button>
