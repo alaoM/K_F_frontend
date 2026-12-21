@@ -16,8 +16,8 @@ interface CategoryBannersProps {
 }
 
 const fallbackImages = [
-  '/slides/slider1.jpg',
-  '/slides/slider2.jpg',
+  '/slides/slider1-web.jpg',
+  '/slides/slider2-web.jpg',
   '/slides/slider3.jpg',
   '/breadcrumb/breadcrumb.jpg',
 ];

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ShoppingCart, Eye, Heart, Star } from 'lucide-react';
 import { formatCurrency } from '@/helpers/functions';
 import { useCartStore } from '@/store/useCartStore';
+import { useWishlistStore } from '@/store/useWishlistStore';
 import { toast } from 'react-toastify';
 
 interface ProductCardProps {
@@ -18,6 +19,18 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ product, view, onQuickView, onCartOpen }) => {
   const [isHovered, setIsHovered] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
+  const toggleWishlist = useWishlistStore((s) => s.toggleItem);
+  const isSaved = useWishlistStore((s) => s.items.some((i) => i.id === product.id));
+
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const added = toggleWishlist(product);
+    if (added) {
+      toast.success('Added to Favorites');
+    } else {
+      toast.info('Removed from Favorites');
+    }
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -58,11 +71,16 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, view, onQuickView, o
         {/* OVERLAY QUICK ACTIONS */}
         <div className="absolute inset-x-0 bottom-0 p-2.5 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-white/95 backdrop-blur-md flex justify-center gap-2 border-t border-gray-200 z-20">
           <button
-            onClick={(e) => { e.stopPropagation(); toast.info('Added to Wishlist'); }}
-            title="Wishlist"
-            className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-[#f6c947] hover:border-[#f6c947] hover:text-[#111111] transition-all cursor-pointer"
+            onClick={handleToggleWishlist}
+            title={isSaved ? 'Remove from Favorites' : 'Add to Favorites'}
+            aria-label={isSaved ? 'Remove from Favorites' : 'Add to Favorites'}
+            className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all cursor-pointer ${
+              isSaved
+                ? 'bg-red-50 border-red-200 text-red-500 hover:bg-red-100'
+                : 'border-gray-200 text-gray-700 hover:bg-[#f6c947] hover:border-[#f6c947] hover:text-[#111111]'
+            }`}
           >
-            <Heart size={15} />
+            <Heart size={15} className={isSaved ? 'fill-red-500' : ''} />
           </button>
           <button
             onClick={() => onQuickView(product)}

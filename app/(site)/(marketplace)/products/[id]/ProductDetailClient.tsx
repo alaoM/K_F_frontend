@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Product, useCartStore } from '@/store/useCartStore';
+import { useWishlistStore } from '@/store/useWishlistStore';
 import { formatCurrency } from '@/helpers/functions';
 import { useApi } from '@/hooks/useApi';
 import { useQuery } from '@tanstack/react-query';
@@ -31,6 +32,32 @@ const ProductDetailClient = () => {
   const router = useRouter();
   const fetcher = useApi();
   const { items, addItem } = useCartStore();
+  const toggleWishlist = useWishlistStore((s) => s.toggleItem);
+  const isSaved = useWishlistStore((s) =>
+    Boolean(params.id && s.items.some((i) => i.id === String(params.id)))
+  );
+
+  const handleToggleWishlist = () => {
+    if (!product) return;
+    const added = toggleWishlist(product);
+    if (added) toast.success('Added to Favorites');
+    else toast.info('Removed from Favorites');
+  };
+
+  const handleShare = async () => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product?.title || 'FaanKs Product', url: shareUrl });
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success('Product link copied');
+      }
+    } catch {
+      // User dismissed share sheet
+    }
+  };
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [qty, setQty] = useState(1);
@@ -289,10 +316,26 @@ const ProductDetailClient = () => {
               priority
             />
             <div className="absolute top-4 right-4 flex flex-col gap-2">
-              <button className="p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm hover:bg-[#111111] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100">
-                <Heart size={18} />
+              <button
+                type="button"
+                onClick={handleToggleWishlist}
+                aria-label={isSaved ? 'Remove from Favorites' : 'Save to Favorites'}
+                title={isSaved ? 'Remove from Favorites' : 'Save to Favorites'}
+                className={`p-2.5 backdrop-blur-md rounded-xl shadow-sm transition-all cursor-pointer border ${
+                  isSaved
+                    ? 'bg-red-50 border-red-200 text-red-500 hover:bg-red-100'
+                    : 'bg-white/90 border-gray-100 text-[#111111] hover:bg-[#111111] hover:text-[#f6c947]'
+                }`}
+              >
+                <Heart size={18} className={isSaved ? 'fill-red-500' : ''} />
               </button>
-              <button className="p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm hover:bg-[#111111] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100">
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Share product"
+                title="Share product"
+                className="p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm hover:bg-[#111111] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100"
+              >
                 <Share2 size={18} />
               </button>
             </div>

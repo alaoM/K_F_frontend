@@ -20,11 +20,17 @@ import {
   Flame,
   ShieldCheck,
   FolderTree,
+  Headphones,
+  Heart,
+  MessageSquare,
+  Mail,
 } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
+import { useWishlistStore } from '@/store/useWishlistStore';
 import { useAuth } from '@/context/AuthContext';
 import NotificationBell from './AdminComponents/NotificationBell';
 import CartDrawer from './marketplace/CartDrawer';
+import WishlistDrawer from './marketplace/WishlistDrawer';
 import { useCategories } from '@/hooks/useCategories';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useQuery } from '@tanstack/react-query';
@@ -203,7 +209,9 @@ export default function Navbar({
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
+  const [isWishlistDrawerOpen, setIsWishlistDrawerOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isSupportMenuOpen, setIsSupportMenuOpen] = useState(false);
 
   const [announcementIndex, setAnnouncementIndex] = useState(0);
   const announcements = useMemo(
@@ -226,9 +234,12 @@ export default function Navbar({
   const catMenuRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const supportMenuRef = useRef<HTMLDivElement>(null);
 
   const cartItems = useCartStore((state) => state.items);
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const wishlistItems = useWishlistStore((state) => state.items);
+  const wishlistCount = wishlistItems.length;
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -274,6 +285,9 @@ export default function Navbar({
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setIsUserMenuOpen(false);
       }
+      if (supportMenuRef.current && !supportMenuRef.current.contains(event.target as Node)) {
+        setIsSupportMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -285,7 +299,9 @@ export default function Navbar({
     setIsCatMenuOpen(false);
     setIsSearchFocused(false);
     setIsCartDrawerOpen(false);
+    setIsWishlistDrawerOpen(false);
     setIsUserMenuOpen(false);
+    setIsSupportMenuOpen(false);
   }, [pathname]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -546,8 +562,8 @@ export default function Navbar({
               )}
             </div>
 
-            {/* Header Action Icons (Clean Icon-Only Account & Cart, No Writeups) */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+            {/* Header Action Icons (Clean Icon-Only Support, Favorites, Account & Cart) */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {/* Mobile Search Trigger (Yellow Icon) */}
               <button
                 onClick={() => {
@@ -567,11 +583,92 @@ export default function Navbar({
                 </div>
               )}
 
+              {/* Customer Support Icon Button (Dropdown) */}
+              <div className="relative hidden sm:block" ref={supportMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSupportMenuOpen(!isSupportMenuOpen);
+                    setIsUserMenuOpen(false);
+                  }}
+                  aria-label="Customer Support"
+                  title="Customer Support & Help"
+                  className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all cursor-pointer"
+                >
+                  <Headphones size={18} />
+                </button>
+
+                {isSupportMenuOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-gray-200 shadow-2xl z-[120] rounded-xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="p-4 bg-[#111111] text-white">
+                      <div className="flex items-center gap-2 text-[#f6c947]">
+                        <Headphones size={15} />
+                        <h4 className="text-xs font-black uppercase tracking-wider">FaanKs Support</h4>
+                      </div>
+                      <p className="text-[11px] text-gray-300 mt-1">Need help with an order, delivery, or store?</p>
+                    </div>
+
+                    <div className="p-2 space-y-1 text-xs font-bold text-gray-700">
+                      <Link
+                        href="/contact"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                        onClick={() => setIsSupportMenuOpen(false)}
+                      >
+                        <MessageSquare size={14} />
+                        <span>Contact Us &amp; Help Center</span>
+                      </Link>
+                      <Link
+                        href="/disputes"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                        onClick={() => setIsSupportMenuOpen(false)}
+                      >
+                        <ShieldCheck size={14} />
+                        <span>Buyer Protection &amp; Disputes</span>
+                      </Link>
+                      <Link
+                        href="/orders"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[#111111] hover:text-[#f6c947] transition-colors"
+                        onClick={() => setIsSupportMenuOpen(false)}
+                      >
+                        <Package size={14} />
+                        <span>Track My Orders</span>
+                      </Link>
+                    </div>
+
+                    <div className="px-4 py-2.5 border-t border-gray-100 bg-gray-50 flex items-center gap-2 text-[11px] text-gray-500">
+                      <Mail size={13} className="text-[#f6c947] shrink-0" />
+                      <a href="mailto:support@faanks.com" className="font-semibold hover:text-[#111111] truncate">
+                        support@faanks.com
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Favorites / Wishlist Icon Button */}
+              <button
+                type="button"
+                onClick={() => setIsWishlistDrawerOpen(true)}
+                aria-label="Open Favorites"
+                title="Saved Favorites"
+                className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all relative cursor-pointer"
+              >
+                <Heart size={18} className={mounted && wishlistCount > 0 ? 'fill-[#f6c947] text-[#111111]' : ''} />
+                {mounted && wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-[#f6c947] text-[#111111] text-[10px] font-black min-w-[20px] h-5 px-1 flex items-center justify-center rounded-full shadow-xs border border-[#111111]">
+                    {wishlistCount}
+                  </span>
+                )}
+              </button>
+
               {/* Account Icon Button (No text beside icon) */}
               <div className="relative" ref={userMenuRef}>
                 <button
                   type="button"
-                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  onClick={() => {
+                    setIsUserMenuOpen(!isUserMenuOpen);
+                    setIsSupportMenuOpen(false);
+                  }}
                   aria-label="Account menu"
                   title={mounted && user ? user.fullName || 'Account' : 'Account'}
                   className="w-10 h-10 rounded-full bg-[#f6f6f6] border border-gray-200 flex items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-[#f6c947] hover:border-[#111111] transition-all cursor-pointer"
@@ -1062,6 +1159,17 @@ export default function Navbar({
               </Link>
 
               <Link
+                href="/contact"
+                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 flex items-center gap-2 ${
+                  pathname === '/contact' ? 'text-[#f6c947]' : 'text-[#111111]'
+                }`}
+                onClick={() => setIsMobileDrawerOpen(false)}
+              >
+                <Headphones size={14} className="text-[#f6c947]" />
+                <span>Customer Support</span>
+              </Link>
+
+              <Link
                 href="/onboarding/become-a-seller"
                 className="p-2.5 rounded-lg text-xs font-black uppercase tracking-wider text-[#f6c947] bg-[#111111] my-2 text-center block"
                 onClick={() => setIsMobileDrawerOpen(false)}
@@ -1114,8 +1222,13 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* 5. SLIDE-IN RIGHT CART DRAWER */}
+      {/* 5. SLIDE-IN RIGHT CART & FAVORITES DRAWERS */}
       <CartDrawer open={isCartDrawerOpen} onClose={() => setIsCartDrawerOpen(false)} />
+      <WishlistDrawer
+        open={isWishlistDrawerOpen}
+        onClose={() => setIsWishlistDrawerOpen(false)}
+        onOpenCart={() => setIsCartDrawerOpen(true)}
+      />
     </header>
   );
 }

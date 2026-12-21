@@ -1,7 +1,8 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { LayoutGrid, LayoutList, Truck, RefreshCw, Headphones, ShieldCheck } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Truck, RefreshCw, Headphones, ShieldCheck } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import QuickViewModal from '@/app/components/marketplace/QuickViewModal'
 import CartDrawer from '@/app/components/marketplace/CartDrawer'
@@ -87,14 +88,13 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
 
     return (
         <div className="bg-white min-h-screen">
-            <OfferMarquee />
-            {/* 1. HERO SLIDER (Half VH = 50vh, Sharp Edges) */}
+            {/* 1. HERO SLIDER (Full-Width 16:9 Editorial Showcase) */}
             <HeroSection />
 
             {/* 2. OFFER MARQUEE */}
+            <OfferMarquee />
 
-
-            {/* 3. CATEGORY BANNERS (Reduced & Compact Height) */}
+            {/* 3. CATEGORY BANNERS */}
             <CategoryBanners categories={categories} />
 
             {/* 4. PRODUCT TAB AREA */}
@@ -134,16 +134,27 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
                             <p className="text-gray-400 text-xs font-medium">No products found in this category.</p>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                            {products.map((p) => (
-                                <ProductCard
-                                    key={p.id}
-                                    product={p}
-                                    view="grid"
-                                    onQuickView={setQuickView}
-                                    onCartOpen={() => setCartOpen(true)}
-                                />
-                            ))}
+                        <div className="space-y-8">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                {products.map((p) => (
+                                    <ProductCard
+                                        key={p.id}
+                                        product={p}
+                                        view="grid"
+                                        onQuickView={setQuickView}
+                                        onCartOpen={() => setCartOpen(true)}
+                                    />
+                                ))}
+                            </div>
+                            <div className="text-center">
+                                <Link
+                                    href={activeTab !== 'All' ? `/collections?category=${encodeURIComponent(activeTab)}` : '/collections'}
+                                    className="inline-flex items-center gap-2 bg-[#111111] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-7 py-3 rounded-full text-xs font-black uppercase tracking-widest transition-all shadow-sm"
+                                >
+                                    <span>View All {activeTab !== 'All' ? activeTab : 'Collections'}</span>
+                                    <ArrowRight size={14} />
+                                </Link>
+                            </div>
                         </div>
                     )}
                 </div>
