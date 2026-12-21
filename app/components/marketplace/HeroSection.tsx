@@ -67,7 +67,7 @@ const HeroSection = () => {
             />
 
             {/* Soft mobile contrast scrim; keeps the warm amber/orange gradient vibrant on desktop */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#1E3A6D]/80 via-[#1E3A6D]/35 to-transparent sm:from-black/15 sm:via-transparent sm:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#043AA6]/80 via-[#043AA6]/35 to-transparent sm:from-black/15 sm:via-transparent sm:to-transparent" />
 
             {/* Copy cleanly placed in the open orange/gold safe zone (clears left watermark & right model) */}
             <div className="absolute inset-0 flex items-center pl-6 pr-12 sm:pl-[14%] sm:pr-[46%] md:pl-[15%] md:pr-[47%]">
@@ -76,7 +76,7 @@ const HeroSection = () => {
                   isActive ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
                 }`}
               >
-                <span className="inline-block bg-[#1E3A6D]/95 text-[#f6c947] font-black text-[10px] sm:text-xs tracking-[0.22em] uppercase px-3.5 py-1.5 rounded-full shadow-xs">
+                <span className="inline-block bg-[#043AA6]/95 text-[#f6c947] font-black text-[10px] sm:text-xs tracking-[0.22em] uppercase px-3.5 py-1.5 rounded-full shadow-xs">
                   {slide.badge}
                 </span>
 
@@ -91,7 +91,7 @@ const HeroSection = () => {
                 <div className="pt-1 sm:pt-2">
                   <Link
                     href={slide.href}
-                    className="inline-flex items-center gap-2 bg-[#1E3A6D] text-[#f6c947] hover:bg-white hover:text-[#1E3A6D] font-black text-xs uppercase tracking-widest px-6 sm:px-8 py-3 sm:py-3.5 rounded-full shadow-lg transition-all"
+                    className="inline-flex items-center gap-2 bg-[#043AA6] text-[#f6c947] hover:bg-white hover:text-[#043AA6] font-black text-xs uppercase tracking-widest px-6 sm:px-8 py-3 sm:py-3.5 rounded-full shadow-lg transition-all"
                   >
                     <span>{slide.cta}</span>
                     <ArrowRight size={15} />
@@ -108,7 +108,7 @@ const HeroSection = () => {
         type="button"
         onClick={prevSlide}
         aria-label="Previous slide"
-        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#1E3A6D]/60 hover:bg-[#1E3A6D] text-white hover:text-[#f6c947] backdrop-blur-xs flex items-center justify-center transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#043AA6]/60 hover:bg-[#043AA6] text-white hover:text-[#f6c947] backdrop-blur-xs flex items-center justify-center transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
       >
         <ChevronLeft size={20} />
       </button>
@@ -116,7 +116,7 @@ const HeroSection = () => {
         type="button"
         onClick={nextSlide}
         aria-label="Next slide"
-        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#1E3A6D]/60 hover:bg-[#1E3A6D] text-white hover:text-[#f6c947] backdrop-blur-xs flex items-center justify-center transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#043AA6]/60 hover:bg-[#043AA6] text-white hover:text-[#f6c947] backdrop-blur-xs flex items-center justify-center transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
       >
         <ChevronRight size={20} />
       </button>
@@ -129,7 +129,7 @@ const HeroSection = () => {
             type="button"
             onClick={() => setCurrent(i)}
             className={`h-2 rounded-full transition-all cursor-pointer ${
-              i === current ? 'w-8 bg-[#1E3A6D]' : 'w-2.5 bg-[#1E3A6D]/35 hover:bg-[#1E3A6D]/70'
+              i === current ? 'w-8 bg-[#043AA6]' : 'w-2.5 bg-[#043AA6]/35 hover:bg-[#043AA6]/70'
             }`}
             aria-label={`Go to slide ${i + 1}`}
           />
