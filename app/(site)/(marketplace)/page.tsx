@@ -6,12 +6,14 @@ export const dynamic = "force-dynamic";
 import { API_URL, SITE_URL } from "@/lib/env";
 
 export const metadata: Metadata = {
-  title: "Shop Fashion Online — Clothing, Fabrics & Accessories",
+  title: {
+    absolute: "Shop fashion online | latest clothing,Shoes,Bags,Fabrics & more | Faanks",
+  },
   description:
     "Shop curated fashion on FaanKs. Browse verified African and global brands offering clothing, shoes, bags, and accessories with escrow-protected checkout and fast delivery.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "FaanKs — Fashion & Lifestyle Marketplace",
+    title: "Shop fashion online | latest clothing,Shoes,Bags,Fabrics & more | Faanks",
     description:
       "Shop verified fashion brands on FaanKs with escrow-protected checkout and free nationwide delivery on orders over ₦50,000.",
     url: SITE_URL,
