@@ -44,7 +44,7 @@ const HeroSection = () => {
 
   return (
     <section
-      className="relative w-full h-[360px] sm:h-[460px] md:h-[540px] lg:h-[620px] xl:h-[680px] overflow-hidden bg-[#df740c] group"
+      className="relative w-full h-[300px] sm:h-[360px] md:h-[420px] lg:h-[460px] xl:h-[500px] 2xl:h-[540px] overflow-hidden bg-[#df740c] group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -62,7 +62,7 @@ const HeroSection = () => {
               alt={slide.title}
               fill
               sizes="100vw"
-              className="object-cover object-[76%_14%] sm:object-[center_14%]"
+              className="object-cover object-[76%_18%] sm:object-[center_18%]"
               priority={index === 0}
             />
 
@@ -72,26 +72,26 @@ const HeroSection = () => {
             {/* Copy cleanly placed in the open orange/gold safe zone (clears left watermark & right model) */}
             <div className="absolute inset-0 flex items-center pl-6 pr-12 sm:pl-[14%] sm:pr-[46%] md:pl-[15%] md:pr-[47%]">
               <div
-                className={`max-w-lg space-y-3 sm:space-y-4 transform transition-all duration-700 ${
+                className={`max-w-lg space-y-2.5 sm:space-y-3.5 transform transition-all duration-700 ${
                   isActive ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
                 }`}
               >
-                <span className="inline-block bg-[#042972] text-[#f6c947] font-black text-[10px] sm:text-xs tracking-[0.22em] uppercase px-3.5 py-1.5 rounded-full shadow-xs">
+                <span className="inline-block bg-[#042972] text-[#f6c947] font-black text-[9px] sm:text-[11px] tracking-[0.22em] uppercase px-3.5 py-1 rounded-full shadow-xs">
                   {slide.badge}
                 </span>
 
-                <h1 className="text-2xl sm:text-4xl md:text-5xl xl:text-6xl font-black text-white leading-[1.05] tracking-tight uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)]">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl xl:text-5xl font-black text-white leading-[1.06] tracking-tight uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)]">
                   {slide.title}
                 </h1>
 
-                <p className="text-white/95 text-xs sm:text-sm md:text-base font-medium leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.25)] max-w-sm md:max-w-md">
+                <p className="text-white/95 text-xs sm:text-sm md:text-[15px] font-medium leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.25)] max-w-sm md:max-w-md">
                   {slide.desc}
                 </p>
 
-                <div className="pt-1 sm:pt-2">
+                <div className="pt-1">
                   <Link
                     href={slide.href}
-                    className="inline-flex items-center gap-2 bg-[#042972] text-[#f6c947] hover:bg-white hover:text-[#042972] font-black text-xs uppercase tracking-widest px-6 sm:px-8 py-3 sm:py-3.5 rounded-full shadow-lg transition-all"
+                    className="inline-flex items-center gap-2 bg-[#042972] text-[#f6c947] hover:bg-white hover:text-[#042972] font-black text-[11px] sm:text-xs uppercase tracking-widest px-5 sm:px-7 py-2.5 sm:py-3 rounded-full shadow-lg transition-all"
                   >
                     <span>{slide.cta}</span>
                     <ArrowRight size={15} />
@@ -122,7 +122,7 @@ const HeroSection = () => {
       </button>
 
       {/* SLIDE INDICATORS */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-white/85 backdrop-blur-xs px-3.5 py-1.5 rounded-full shadow-sm">
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-white/85 backdrop-blur-xs px-3.5 py-1.5 rounded-full shadow-sm">
         {SLIDES.map((_, i) => (
           <button
             key={i}

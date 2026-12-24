@@ -15,7 +15,6 @@ import {
   LogOut,
   Package,
   Sparkles,
-  Store,
   ArrowRight,
   Flame,
   ShieldCheck,
@@ -971,7 +970,7 @@ export default function Navbar({
               )}
             </div>
 
-            {/* Right: Product-Focused Horizontal Menu (Dynamic Categories + Collections + Stores) */}
+            {/* Right: Product-Focused Horizontal Menu (Dynamic Categories + Collections) */}
             <nav className="flex items-center gap-1 flex-1 pl-4 overflow-visible min-w-0">
               <Link
                 href="/collections"
@@ -1025,15 +1024,6 @@ export default function Navbar({
                   </div>
                 );
               })}
-
-              <Link
-                href="/shops"
-                className={`ml-auto px-3 py-3.5 text-xs font-black uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-colors ${pathname === '/shops' ? 'text-[#f6c947]' : 'text-[#f6c947] hover:text-white'
-                  }`}
-              >
-                <Store size={14} />
-                <span>Verified Stores</span>
-              </Link>
             </nav>
           </div>
         </div>
@@ -1138,15 +1128,6 @@ export default function Navbar({
                 onClick={() => setIsMobileDrawerOpen(false)}
               >
                 All Collections
-              </Link>
-
-              <Link
-                href="/shops"
-                className={`p-2.5 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-gray-50 hover:text-[#f6c947] border-b border-gray-100 ${pathname === '/shops' ? 'text-[#f6c947]' : 'text-[#111111]'
-                  }`}
-                onClick={() => setIsMobileDrawerOpen(false)}
-              >
-                Verified Stores
               </Link>
 
               <Link
