@@ -27,6 +27,7 @@ export interface User {
   phoneNumber: number;
   location: string;
   address: string;
+  shippingCountry?: string | null;
   shippingState?: string | null;
   shippingLga?: string | null;
   shippingZipCode?: string | null;

@@ -53,6 +53,7 @@ const Settings: React.FC = () => {
 
   const [shippingConfig, setShippingConfig] = useState({
     DELIVERY_FEE: '0',
+    INTERNATIONAL_DELIVERY_FEE: '0',
     FREE_DELIVERY_ENABLED: false,
     FREE_DELIVERY_THRESHOLD: '0',
     DELIVERY_ESTIMATE_TEXT: '',
@@ -78,6 +79,7 @@ const Settings: React.FC = () => {
     });
     setShippingConfig({
       DELIVERY_FEE: String(systemSettings.DELIVERY_FEE ?? '0'),
+      INTERNATIONAL_DELIVERY_FEE: String(systemSettings.INTERNATIONAL_DELIVERY_FEE ?? '0'),
       FREE_DELIVERY_ENABLED: String(systemSettings.FREE_DELIVERY_ENABLED ?? 'false').toLowerCase() === 'true',
       FREE_DELIVERY_THRESHOLD: String(systemSettings.FREE_DELIVERY_THRESHOLD ?? '0'),
       DELIVERY_ESTIMATE_TEXT: String(systemSettings.DELIVERY_ESTIMATE_TEXT ?? ''),
@@ -91,6 +93,9 @@ const Settings: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           DELIVERY_FEE: String(Math.max(0, Number(shippingConfig.DELIVERY_FEE) || 0)),
+          INTERNATIONAL_DELIVERY_FEE: String(
+            Math.max(0, Number(shippingConfig.INTERNATIONAL_DELIVERY_FEE) || 0)
+          ),
           FREE_DELIVERY_ENABLED: String(Boolean(shippingConfig.FREE_DELIVERY_ENABLED)),
           FREE_DELIVERY_THRESHOLD: String(Math.max(0, Number(shippingConfig.FREE_DELIVERY_THRESHOLD) || 0)),
           DELIVERY_ESTIMATE_TEXT: shippingConfig.DELIVERY_ESTIMATE_TEXT.trim(),
@@ -428,7 +433,7 @@ const Settings: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1.5">
             <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700">
-              Standard Delivery Fee (₦)
+              Standard Delivery Fee — Nigeria (₦)
             </label>
             <input
               type="number"
@@ -440,11 +445,31 @@ const Settings: React.FC = () => {
               className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm font-bold text-[#111111] outline-none focus:border-[#042972]"
             />
             <p className="text-[11px] text-gray-500">
-              Applied to every order subtotal at checkout (unless a free delivery threshold below is enabled and met).
+              Applied to domestic Nigeria orders at checkout (unless a free delivery threshold below is enabled and met).
             </p>
           </div>
 
           <div className="space-y-1.5">
+            <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700">
+              International Delivery Fee (₦) (Optional)
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="500"
+              value={shippingConfig.INTERNATIONAL_DELIVERY_FEE}
+              onChange={(e) =>
+                setShippingConfig((s) => ({ ...s, INTERNATIONAL_DELIVERY_FEE: e.target.value }))
+              }
+              placeholder="e.g. 25000"
+              className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm font-bold text-[#111111] outline-none focus:border-[#042972]"
+            />
+            <p className="text-[11px] text-gray-500">
+              Applied to orders shipped outside Nigeria. Leave as 0 to use the Standard Delivery Fee.
+            </p>
+          </div>
+
+          <div className="space-y-1.5 md:col-span-2">
             <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700">
               Delivery Estimate Label (Optional)
             </label>
@@ -452,7 +477,7 @@ const Settings: React.FC = () => {
               type="text"
               value={shippingConfig.DELIVERY_ESTIMATE_TEXT}
               onChange={(e) => setShippingConfig((s) => ({ ...s, DELIVERY_ESTIMATE_TEXT: e.target.value }))}
-              placeholder="e.g. 2–5 business days nationwide"
+              placeholder="e.g. 2–5 business days (Nigeria) · 7–14 days (International)"
               className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm font-medium text-[#111111] outline-none focus:border-[#042972]"
             />
             <p className="text-[11px] text-gray-500">
@@ -466,10 +491,10 @@ const Settings: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <p className="text-sm font-black uppercase tracking-tight text-[#111111]">
-                Free Delivery Threshold Promotion
+                Free Delivery Threshold Promotion (Nigeria)
               </p>
               <p className="text-xs text-gray-500 font-medium mt-0.5">
-                Off by default. Only turn on if FaanKs wishes to waive delivery fees above a set order subtotal.
+                Off by default. Only turn on if FaanKs wishes to waive domestic Nigeria delivery fees above a set order subtotal.
               </p>
             </div>
             <button

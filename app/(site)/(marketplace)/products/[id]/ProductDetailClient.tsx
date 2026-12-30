@@ -579,6 +579,7 @@ const ProductDetailClient = () => {
 
             {/* ADMIN-CONFIGURED DELIVERY FEE SUMMARY */}
             {(shippingConfig.deliveryFee > 0 ||
+              shippingConfig.internationalDeliveryFee > 0 ||
               shippingConfig.freeDeliveryEnabled ||
               shippingConfig.deliveryEstimateText) && (
               <div className="flex items-start gap-3 p-3.5 bg-gray-50 border border-gray-200 rounded-xl text-xs">
@@ -590,16 +591,21 @@ const ProductDetailClient = () => {
                     {computeDeliveryFee(displayPrice * qty, shippingConfig) === 0 &&
                     shippingConfig.freeDeliveryEnabled &&
                     shippingConfig.freeDeliveryThreshold > 0
-                      ? 'Free Delivery Applied'
+                      ? 'Free Delivery Applied (Nigeria)'
                       : shippingConfig.deliveryFee > 0
-                        ? `Delivery Fee: ${formatCurrency(shippingConfig.deliveryFee)}`
+                        ? `Delivery Fee (Nigeria): ${formatCurrency(shippingConfig.deliveryFee)}`
                         : 'Delivery Information'}
                   </p>
+                  {shippingConfig.internationalDeliveryFee > 0 && (
+                    <p className="text-[11px] text-[#042972] font-semibold">
+                      International delivery: {formatCurrency(shippingConfig.internationalDeliveryFee)}
+                    </p>
+                  )}
                   {shippingConfig.freeDeliveryEnabled &&
                     shippingConfig.freeDeliveryThreshold > 0 &&
                     displayPrice * qty < shippingConfig.freeDeliveryThreshold && (
                       <p className="text-[11px] text-emerald-700 font-semibold">
-                        Free delivery on orders from {formatCurrency(shippingConfig.freeDeliveryThreshold)}
+                        Free delivery in Nigeria on orders from {formatCurrency(shippingConfig.freeDeliveryThreshold)}
                       </p>
                     )}
                   {shippingConfig.deliveryEstimateText && (
@@ -655,7 +661,7 @@ const ProductDetailClient = () => {
                   {shippingConfig.deliveryFee > 0 ? formatCurrency(shippingConfig.deliveryFee) : 'DELIVERY'}
                 </p>
                 <p className="text-[10px] text-gray-500 font-bold">
-                  {shippingConfig.deliveryEstimateText || 'Nationwide shipping'}
+                  {shippingConfig.deliveryEstimateText || 'Local & global shipping'}
                 </p>
               </div>
             </div>

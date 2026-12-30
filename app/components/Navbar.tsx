@@ -220,8 +220,8 @@ export default function Navbar({
       shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0
         ? `FREE DELIVERY ON ORDERS OVER ${formatCurrency(shippingConfig.freeDeliveryThreshold)}`
         : shippingConfig.deliveryFee > 0
-          ? `STANDARD DELIVERY AT ${formatCurrency(shippingConfig.deliveryFee)} ACROSS NIGERIA`
-          : 'NATIONWIDE DELIVERY ACROSS NIGERIA';
+          ? `STANDARD DELIVERY FROM ${formatCurrency(shippingConfig.deliveryFee)}`
+          : 'LOCAL & INTERNATIONAL DELIVERY AVAILABLE';
     return [
       { text: shippingPromo, icon: <Sparkles size={14} className="text-[#111111]" /> },
       { text: 'SHOP VERIFIED AFRICAN & GLOBAL FASHION BRANDS', icon: <Flame size={14} className="text-red-700" /> },

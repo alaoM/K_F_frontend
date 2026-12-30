@@ -3,7 +3,9 @@
 import React from 'react';
 import { formatCurrency } from '@/helpers/functions';
 import { useCartStore } from '@/store/useCartStore';
+import { useAuth } from '@/context/AuthContext';
 import { useShippingConfig, computeDeliveryFee } from '@/hooks/useShippingConfig';
+import { isNigeria } from '@/lib/nigeriaLocations';
 import { X, Plus, Minus, Trash2, ShoppingCart, ArrowRight, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -16,14 +18,17 @@ interface CartDrawerProps {
 export default function CartDrawer({ open, onClose }: CartDrawerProps) {
   const router = useRouter();
   const { items, updateQuantity, removeItem, getTotalPrice } = useCartStore();
+  const { user } = useAuth();
   const { config: shippingConfig } = useShippingConfig();
 
+  const isNigeriaBuyer = isNigeria(user?.shippingCountry);
   const totalItemCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = getTotalPrice();
-  const deliveryFee = items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig) : 0;
+  const deliveryFee =
+    items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig, user?.shippingCountry) : 0;
   const estimatedTotal = subtotal + deliveryFee;
   const showFreeShippingProgress =
-    shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0;
+    isNigeriaBuyer && shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0;
   const freeShippingProgress = showFreeShippingProgress
     ? Math.min(100, Math.round((subtotal / shippingConfig.freeDeliveryThreshold) * 100))
     : 0;
@@ -208,7 +213,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
               </div>
               {(deliveryFee > 0 || showFreeShippingProgress) && (
                 <div className="flex justify-between items-center font-bold uppercase tracking-wider text-gray-600">
-                  <span>Delivery Fee</span>
+                  <span>{isNigeriaBuyer ? 'Delivery Fee' : 'Delivery Fee (International)'}</span>
                   <span className={deliveryFee === 0 ? 'text-emerald-700 font-black' : 'text-[#111111]'}>
                     {deliveryFee === 0 ? 'Free' : formatCurrency(deliveryFee)}
                   </span>

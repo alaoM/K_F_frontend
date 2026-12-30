@@ -17,6 +17,7 @@ export async function GET() {
     return NextResponse.json(
       {
         deliveryFee: 0,
+        internationalDeliveryFee: 0,
         freeDeliveryEnabled: false,
         freeDeliveryThreshold: 0,
         deliveryEstimateText: '',

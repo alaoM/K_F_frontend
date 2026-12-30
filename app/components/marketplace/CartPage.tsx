@@ -5,20 +5,25 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, ShieldCheck, Truck } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
+import { useAuth } from '@/context/AuthContext'
 import { useShippingConfig, computeDeliveryFee } from '@/hooks/useShippingConfig'
+import { isNigeria } from '@/lib/nigeriaLocations'
 import { useRouter } from 'next/navigation'
 import { formatCurrency } from '@/helpers/functions'
 
 export default function CartPage() {
     const router = useRouter()
     const { items, orderNote, setOrderNote, updateQuantity, removeItem, getTotalPrice, clearCart } = useCartStore()
+    const { user } = useAuth()
     const { config: shippingConfig } = useShippingConfig()
 
+    const isNigeriaBuyer = isNigeria(user?.shippingCountry)
     const subtotal = getTotalPrice()
-    const deliveryFee = items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig) : 0
+    const deliveryFee =
+        items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig, user?.shippingCountry) : 0
     const grandTotal = subtotal + deliveryFee
     const showFreeShippingProgress =
-        shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0
+        isNigeriaBuyer && shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0
     const progressToFreeShipping = showFreeShippingProgress
         ? Math.min(100, (subtotal / shippingConfig.freeDeliveryThreshold) * 100)
         : 0
@@ -239,7 +244,7 @@ export default function CartPage() {
                                     </div>
 
                                     <div className="flex justify-between text-gray-600">
-                                        <span>Delivery Fee</span>
+                                        <span>{isNigeriaBuyer ? 'Delivery Fee' : 'Delivery Fee (International)'}</span>
                                         <span className="font-bold text-[#222222]">
                                             {showFreeShippingProgress && deliveryFee === 0
                                                 ? 'FREE'

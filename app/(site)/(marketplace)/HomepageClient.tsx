@@ -172,7 +172,7 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
                             title={
                                 shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0
                                     ? 'Free Delivery Available'
-                                    : 'Nationwide Delivery'
+                                    : 'Local & Global Delivery'
                             }
                             desc={
                                 shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0

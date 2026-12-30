@@ -7,11 +7,18 @@ import Image from 'next/image'
 import { formatCurrency } from '@/helpers/functions'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'react-toastify'
-import { Loader2, Truck } from 'lucide-react'
+import { Globe, Loader2, Truck } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryKeys'
 import PaymentVerificationModal from './PaymentVerification'
-import { NIGERIA_STATES, getLgasForState, formatShippingAddress } from '@/lib/nigeriaLocations'
+import {
+  COUNTRIES,
+  DEFAULT_COUNTRY,
+  NIGERIA_STATES,
+  getLgasForState,
+  formatShippingAddress,
+  isNigeria,
+} from '@/lib/nigeriaLocations'
 import { useShippingConfig, computeDeliveryFee } from '@/hooks/useShippingConfig'
 
 export type PaymentMethod = 'paystack' | 'flutterwave'
@@ -53,10 +60,12 @@ export default function CheckoutPage() {
 
   const queryClient = useQueryClient()
   const [note, setNote] = useState(orderNote || '')
+  const [shippingCountry, setShippingCountry] = useState(DEFAULT_COUNTRY)
   const [shippingState, setShippingState] = useState('')
   const [shippingLga, setShippingLga] = useState('')
   const [shippingZipCode, setShippingZipCode] = useState('')
   const [streetAddress, setStreetAddress] = useState('')
+  const [prefilledFromUser, setPrefilledFromUser] = useState(false)
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('paystack')
 
@@ -66,10 +75,11 @@ export default function CheckoutPage() {
     }
   }, [orderNote, note])
 
+  const isNigeriaSelected = isNigeria(shippingCountry)
   const subtotal = getTotalPrice()
-  const deliveryFee = items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig) : 0
+  const deliveryFee = items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig, shippingCountry) : 0
   const grandTotal = subtotal + deliveryFee
-  const availableLgas = getLgasForState(shippingState)
+  const availableLgas = isNigeriaSelected ? getLgasForState(shippingState) : []
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
@@ -79,12 +89,14 @@ export default function CheckoutPage() {
   }, [user, isAuthLoading, router])
 
   useEffect(() => {
-    if (!user) return
-    if (user.shippingState && !shippingState) setShippingState(user.shippingState)
-    if (user.shippingLga && !shippingLga) setShippingLga(user.shippingLga)
-    if (user.shippingZipCode && !shippingZipCode) setShippingZipCode(user.shippingZipCode)
-    if (user.address && !streetAddress) setStreetAddress(user.address)
-  }, [user])
+    if (!user || prefilledFromUser) return
+    setShippingCountry(user.shippingCountry || DEFAULT_COUNTRY)
+    if (user.shippingState) setShippingState(user.shippingState)
+    if (user.shippingLga) setShippingLga(user.shippingLga)
+    if (user.shippingZipCode) setShippingZipCode(user.shippingZipCode)
+    if (user.address) setStreetAddress(user.address)
+    setPrefilledFromUser(true)
+  }, [user, prefilledFromUser])
 
   const placeOrderMutation = useMutation({
     mutationFn: async () => {
@@ -93,6 +105,7 @@ export default function CheckoutPage() {
         lga: shippingLga,
         state: shippingState,
         zipCode: shippingZipCode,
+        country: shippingCountry,
       })
 
       const payload = {
@@ -104,6 +117,7 @@ export default function CheckoutPage() {
           quantity: item.quantity,
         })),
         shippingAddress: fullShippingAddress,
+        shippingCountry: shippingCountry.trim() || DEFAULT_COUNTRY,
         shippingState: shippingState.trim(),
         shippingLga: shippingLga.trim(),
         ...(shippingZipCode.trim() ? { shippingZipCode: shippingZipCode.trim() } : {}),
@@ -152,12 +166,24 @@ export default function CheckoutPage() {
   }
 
   const handlePlaceOrder = () => {
-    if (!shippingState) {
-      toast.error('Please select your delivery state')
+    if (!shippingCountry.trim()) {
+      toast.error('Please select your delivery country')
       return
     }
-    if (!shippingLga) {
-      toast.error('Please select your Local Government Area (LGA)')
+    if (!shippingState.trim()) {
+      toast.error(
+        isNigeriaSelected
+          ? 'Please select your delivery state'
+          : 'Please enter your state, province, or region'
+      )
+      return
+    }
+    if (!shippingLga.trim()) {
+      toast.error(
+        isNigeriaSelected
+          ? 'Please select your Local Government Area (LGA)'
+          : 'Please enter your city or district'
+      )
       return
     }
     if (!streetAddress.trim()) {
@@ -173,6 +199,7 @@ export default function CheckoutPage() {
   }
 
   const qualifiedForFreeDelivery =
+    isNigeriaSelected &&
     shippingConfig.freeDeliveryEnabled &&
     shippingConfig.freeDeliveryThreshold > 0 &&
     subtotal >= shippingConfig.freeDeliveryThreshold
@@ -185,62 +212,135 @@ export default function CheckoutPage() {
           <h2 className="text-xl font-black uppercase text-[#111111]">Order details</h2>
 
           <div className="space-y-4">
-            {/* State, LGA & Zip Code */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                  State <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={shippingState}
-                  onChange={(e) => {
-                    const nextState = e.target.value
-                    setShippingState(nextState)
-                    if (!getLgasForState(nextState).includes(shippingLga)) {
-                      setShippingLga('')
-                    }
-                  }}
-                  className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white focus:border-[#042972] outline-none"
-                >
-                  <option value="">Select State</option>
-                  {NIGERIA_STATES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                  LGA <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={shippingLga}
-                  onChange={(e) => setShippingLga(e.target.value)}
-                  disabled={!shippingState}
-                  className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white focus:border-[#042972] outline-none disabled:bg-gray-100 disabled:text-gray-400"
-                >
-                  <option value="">
-                    {shippingState ? 'Select LGA' : 'Select State first'}
+            {/* Country Selector */}
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                Country / Region <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={shippingCountry}
+                onChange={(e) => {
+                  const nextCountry = e.target.value
+                  const prevIsNg = isNigeria(shippingCountry)
+                  const nextIsNg = isNigeria(nextCountry)
+                  setShippingCountry(nextCountry)
+                  if (prevIsNg !== nextIsNg) {
+                    setShippingState('')
+                    setShippingLga('')
+                  } else if (nextIsNg && !NIGERIA_STATES.includes(shippingState)) {
+                    setShippingState('')
+                    setShippingLga('')
+                  }
+                }}
+                className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white focus:border-[#042972] outline-none"
+              >
+                {COUNTRIES.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
                   </option>
-                  {availableLgas.map((lga) => (
-                    <option key={lga} value={lga}>
-                      {lga}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                ))}
+              </select>
+              {!isNigeriaSelected && (
+                <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#042972] font-semibold">
+                  <Globe size={13} className="shrink-0" />
+                  <span>
+                    International delivery to <strong>{shippingCountry}</strong>
+                    {shippingConfig.internationalDeliveryFee > 0
+                      ? ` — Flat international fee: ${formatCurrency(shippingConfig.internationalDeliveryFee)}`
+                      : ''}
+                  </span>
+                </p>
+              )}
+            </div>
+
+            {/* State/Province, LGA/City & Zip/Postal Code */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {isNigeriaSelected ? (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                      State <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={shippingState}
+                      onChange={(e) => {
+                        const nextState = e.target.value
+                        setShippingState(nextState)
+                        if (!getLgasForState(nextState).includes(shippingLga)) {
+                          setShippingLga('')
+                        }
+                      }}
+                      className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white focus:border-[#042972] outline-none"
+                    >
+                      <option value="">Select State</option>
+                      {NIGERIA_STATES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                      LGA <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={shippingLga}
+                      onChange={(e) => setShippingLga(e.target.value)}
+                      disabled={!shippingState}
+                      className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white focus:border-[#042972] outline-none disabled:bg-gray-100 disabled:text-gray-400"
+                    >
+                      <option value="">
+                        {shippingState ? 'Select LGA' : 'Select State first'}
+                      </option>
+                      {availableLgas.map((lga) => (
+                        <option key={lga} value={lga}>
+                          {lga}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                      State / Province <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={shippingState}
+                      onChange={(e) => setShippingState(e.target.value)}
+                      placeholder="e.g. England, Texas, Ontario"
+                      className="w-full p-2.5 border border-gray-300 rounded-lg text-xs focus:border-[#042972] outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                      City / District <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={shippingLga}
+                      onChange={(e) => setShippingLga(e.target.value)}
+                      placeholder="e.g. London, Houston, Toronto"
+                      className="w-full p-2.5 border border-gray-300 rounded-lg text-xs focus:border-[#042972] outline-none"
+                    />
+                  </div>
+                </>
+              )}
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                  Zip / Postal Code
+                  {isNigeriaSelected ? 'Zip / Postal Code' : 'Postal / Zip Code'}
                 </label>
                 <input
                   type="text"
                   value={shippingZipCode}
                   onChange={(e) => setShippingZipCode(e.target.value)}
-                  placeholder="e.g. 100001"
+                  placeholder={isNigeriaSelected ? 'e.g. 100001' : 'e.g. SW1A 1AA or 10001'}
                   className="w-full p-2.5 border border-gray-300 rounded-lg text-xs focus:border-[#042972] outline-none"
                 />
               </div>
@@ -388,6 +488,9 @@ export default function CheckoutPage() {
               <span className="text-gray-600 font-medium flex items-center gap-1.5">
                 <Truck size={13} className="text-[#042972]" />
                 Delivery Fee
+                {!isNigeriaSelected && (
+                  <span className="text-[10px] font-bold text-[#042972] uppercase">(International)</span>
+                )}
               </span>
               {qualifiedForFreeDelivery ? (
                 <span className="text-emerald-700 font-black uppercase">Free</span>

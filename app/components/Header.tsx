@@ -13,7 +13,7 @@ import { useCategories } from '@/hooks/useCategories';
 const TopNotificationBar = ({ user }: { user: any }) => (
   <div className="bg-[#f6c947] py-2 text-white text-[11px] font-bold uppercase tracking-widest text-center">
     <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-2">
-      <div className="hidden md:block">NATIONWIDE DELIVERY ACROSS NIGERIA</div>
+      <div className="hidden md:block">LOCAL &amp; INTERNATIONAL DELIVERY AVAILABLE</div>
       <div className="flex-1 text-center">Select sale styles up to 50% off</div>
       <div className="flex gap-4">
         {!user ? (

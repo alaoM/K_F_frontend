@@ -8,7 +8,13 @@ import { useApi } from '@/hooks/useApi'
 import { toast } from 'react-toastify'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryKeys'
-import { NIGERIA_STATES, getLgasForState } from '@/lib/nigeriaLocations'
+import {
+    COUNTRIES,
+    DEFAULT_COUNTRY,
+    NIGERIA_STATES,
+    getLgasForState,
+    isNigeria,
+} from '@/lib/nigeriaLocations'
 import Image from 'next/image'
 
 type ProfileForm = {
@@ -16,6 +22,7 @@ type ProfileForm = {
     email: string
     phoneNumber: string
     address: string
+    shippingCountry: string
     shippingState: string
     shippingLga: string
     shippingZipCode: string
@@ -107,6 +114,7 @@ const GeneralSettings = () => {
             email: user.email ?? '',
             phoneNumber: user.phoneNumber ? String(user.phoneNumber) : '',
             address: user.address ?? '',
+            shippingCountry: user.shippingCountry || DEFAULT_COUNTRY,
             shippingState: user.shippingState ?? '',
             shippingLga: user.shippingLga ?? '',
             shippingZipCode: user.shippingZipCode ?? '',
@@ -133,12 +141,14 @@ const GeneralSettings = () => {
     // ✅ PROFILE UPDATE MUTATION
     const profileMutation = useMutation({
         mutationFn: async (data: ProfileForm) => {
-            const locationSummary = [data.shippingLga, data.shippingState].filter(Boolean).join(', ');
+            const country = data.shippingCountry?.trim() || DEFAULT_COUNTRY;
+            const locationSummary = [data.shippingLga, data.shippingState, country].filter(Boolean).join(', ');
             const payload = {
                 fullName: data.fullName,
                 email: data.email,
                 phoneNumber: data.phoneNumber ? String(data.phoneNumber) : undefined,
                 address: data.address,
+                shippingCountry: country,
                 shippingState: data.shippingState,
                 shippingLga: data.shippingLga,
                 shippingZipCode: data.shippingZipCode,
@@ -355,41 +365,94 @@ const GeneralSettings = () => {
                     <Input label="Full Name" register={profileForm.register("fullName")} />
                     <Input label="Email" register={profileForm.register("email")} />
                     <Input label="Phone" register={profileForm.register("phoneNumber")} />
-                    <Input label="Zip / Postal Code" register={profileForm.register("shippingZipCode")} />
                     <div className="space-y-1.5">
-                        <label className="text-xs font-black uppercase tracking-wider text-gray-700">State</label>
+                        <label className="text-xs font-black uppercase tracking-wider text-gray-700">Country</label>
                         <select
-                            value={profileForm.watch("shippingState") || ""}
+                            value={profileForm.watch("shippingCountry") || DEFAULT_COUNTRY}
                             onChange={(e) => {
-                                const nextState = e.target.value;
-                                profileForm.setValue("shippingState", nextState);
-                                if (!getLgasForState(nextState).includes(profileForm.getValues("shippingLga"))) {
+                                const prevCountry = profileForm.getValues("shippingCountry") || DEFAULT_COUNTRY;
+                                const nextCountry = e.target.value;
+                                profileForm.setValue("shippingCountry", nextCountry);
+                                const prevIsNg = isNigeria(prevCountry);
+                                const nextIsNg = isNigeria(nextCountry);
+                                if (prevIsNg !== nextIsNg) {
+                                    profileForm.setValue("shippingState", "");
+                                    profileForm.setValue("shippingLga", "");
+                                } else if (nextIsNg && !NIGERIA_STATES.includes(profileForm.getValues("shippingState"))) {
+                                    profileForm.setValue("shippingState", "");
                                     profileForm.setValue("shippingLga", "");
                                 }
                             }}
                             className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm font-medium text-[#111111] bg-white focus:border-[#042972] outline-none"
                         >
-                            <option value="">Select State</option>
-                            {NIGERIA_STATES.map((st) => (
-                                <option key={st} value={st}>{st}</option>
+                            {COUNTRIES.map((country) => (
+                                <option key={country} value={country}>{country}</option>
                             ))}
                         </select>
                     </div>
-                    <div className="space-y-1.5">
-                        <label className="text-xs font-black uppercase tracking-wider text-gray-700">Local Government Area (LGA)</label>
-                        <select
-                            {...profileForm.register("shippingLga")}
-                            disabled={!profileForm.watch("shippingState")}
-                            className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm font-medium text-[#111111] bg-white focus:border-[#042972] outline-none disabled:bg-gray-100 disabled:text-gray-400"
-                        >
-                            <option value="">
-                                {profileForm.watch("shippingState") ? "Select LGA" : "Choose State first"}
-                            </option>
-                            {getLgasForState(profileForm.watch("shippingState")).map((lga) => (
-                                <option key={lga} value={lga}>{lga}</option>
-                            ))}
-                        </select>
-                    </div>
+                    {isNigeria(profileForm.watch("shippingCountry") || DEFAULT_COUNTRY) ? (
+                        <>
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-black uppercase tracking-wider text-gray-700">State</label>
+                                <select
+                                    value={profileForm.watch("shippingState") || ""}
+                                    onChange={(e) => {
+                                        const nextState = e.target.value;
+                                        profileForm.setValue("shippingState", nextState);
+                                        if (!getLgasForState(nextState).includes(profileForm.getValues("shippingLga"))) {
+                                            profileForm.setValue("shippingLga", "");
+                                        }
+                                    }}
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm font-medium text-[#111111] bg-white focus:border-[#042972] outline-none"
+                                >
+                                    <option value="">Select State</option>
+                                    {NIGERIA_STATES.map((st) => (
+                                        <option key={st} value={st}>{st}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-black uppercase tracking-wider text-gray-700">Local Government Area (LGA)</label>
+                                <select
+                                    value={profileForm.watch("shippingLga") || ""}
+                                    onChange={(e) => profileForm.setValue("shippingLga", e.target.value)}
+                                    disabled={!profileForm.watch("shippingState")}
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm font-medium text-[#111111] bg-white focus:border-[#042972] outline-none disabled:bg-gray-100 disabled:text-gray-400"
+                                >
+                                    <option value="">
+                                        {profileForm.watch("shippingState") ? "Select LGA" : "Choose State first"}
+                                    </option>
+                                    {getLgasForState(profileForm.watch("shippingState")).map((lga) => (
+                                        <option key={lga} value={lga}>{lga}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-black uppercase tracking-wider text-gray-700">State / Province / Region</label>
+                                <input
+                                    type="text"
+                                    value={profileForm.watch("shippingState") || ""}
+                                    onChange={(e) => profileForm.setValue("shippingState", e.target.value)}
+                                    placeholder="e.g. England, Texas, Ontario"
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-xs font-semibold bg-white focus:border-[#042972] outline-none"
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-black uppercase tracking-wider text-gray-700">City / Town / District</label>
+                                <input
+                                    type="text"
+                                    value={profileForm.watch("shippingLga") || ""}
+                                    onChange={(e) => profileForm.setValue("shippingLga", e.target.value)}
+                                    placeholder="e.g. London, Houston, Toronto"
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-xs font-semibold bg-white focus:border-[#042972] outline-none"
+                                />
+                            </div>
+                        </>
+                    )}
+                    <Input label="Zip / Postal Code" register={profileForm.register("shippingZipCode")} />
                     <div className="md:col-span-2">
                         <Input label="Street Address & Landmark" register={profileForm.register("address")} />
                     </div>
