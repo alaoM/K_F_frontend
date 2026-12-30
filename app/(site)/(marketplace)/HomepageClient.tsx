@@ -16,6 +16,8 @@ import FollowUs from '@/app/components/marketplace/FollowUs'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryKeys'
 import { useCategories } from '@/hooks/useCategories'
+import { useShippingConfig } from '@/hooks/useShippingConfig'
+import { formatCurrency } from '@/helpers/functions'
 
 interface ApiProduct {
     id: string
@@ -58,6 +60,7 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
     const [cartOpen, setCartOpen] = useState(false)
     const [quickView, setQuickView] = useState<any>(null)
     const [activeTab, setActiveTab] = useState('All')
+    const { config: shippingConfig } = useShippingConfig()
 
     // Categories query
     const { data: categoryData } = useCategories(initialCategories as any)
@@ -164,7 +167,21 @@ export default function HomepageClient({ initialCategories = [] }: { initialCate
             <section className="py-12 border-t border-gray-200 bg-white">
                 <div className="container mx-auto px-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        <ServiceBlock icon={<Truck className="text-[#f6c947]" />} title="Free Shipping" desc="On all orders over ₦50,000" />
+                        <ServiceBlock
+                            icon={<Truck className="text-[#f6c947]" />}
+                            title={
+                                shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0
+                                    ? 'Free Delivery Available'
+                                    : 'Nationwide Delivery'
+                            }
+                            desc={
+                                shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0
+                                    ? `Free over ${formatCurrency(shippingConfig.freeDeliveryThreshold)}`
+                                    : shippingConfig.deliveryFee > 0
+                                      ? `Standard fee: ${formatCurrency(shippingConfig.deliveryFee)}`
+                                      : shippingConfig.deliveryEstimateText || 'Delivered to your doorstep'
+                            }
+                        />
                         <ServiceBlock icon={<RefreshCw className="text-[#f6c947]" />} title="30 Days Return" desc="Money back guarantee" />
                         <ServiceBlock icon={<Headphones className="text-[#f6c947]" />} title="Online Support" desc="24/7 dedicated support" />
                         <ServiceBlock icon={<ShieldCheck className="text-[#f6c947]" />} title="Secure Payment" desc="100% secure payment" />

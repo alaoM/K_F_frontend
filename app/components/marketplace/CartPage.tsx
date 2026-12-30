@@ -5,16 +5,23 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft, ShieldCheck, Truck } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
+import { useShippingConfig, computeDeliveryFee } from '@/hooks/useShippingConfig'
 import { useRouter } from 'next/navigation'
 import { formatCurrency } from '@/helpers/functions'
 
 export default function CartPage() {
     const router = useRouter()
     const { items, orderNote, setOrderNote, updateQuantity, removeItem, getTotalPrice, clearCart } = useCartStore()
+    const { config: shippingConfig } = useShippingConfig()
 
     const subtotal = getTotalPrice()
-    const freeShippingThreshold = 50000
-    const progressToFreeShipping = Math.min(100, (subtotal / freeShippingThreshold) * 100)
+    const deliveryFee = items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig) : 0
+    const grandTotal = subtotal + deliveryFee
+    const showFreeShippingProgress =
+        shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0
+    const progressToFreeShipping = showFreeShippingProgress
+        ? Math.min(100, (subtotal / shippingConfig.freeDeliveryThreshold) * 100)
+        : 0
 
     return (
         <div className="min-h-screen bg-gray-50 py-8 font-sans">
@@ -40,26 +47,28 @@ export default function CartPage() {
                     </Link>
                 </div>
 
-                {/* FREE SHIPPING PROGRESS */}
-                <div className="bg-white p-4 border border-gray-200 rounded-lg mb-6">
-                    <div className="flex justify-between items-center mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#222222] flex items-center gap-2">
-                            <Truck size={16} className="text-[#f6c947]" />
-                            {subtotal >= freeShippingThreshold ? (
-                                <span className="text-green-600 font-bold">You qualify for FREE SHIPPING!</span>
-                            ) : (
-                                <span>Add {formatCurrency(freeShippingThreshold - subtotal)} more for FREE SHIPPING</span>
-                            )}
-                        </span>
-                        <span className="text-xs font-bold text-gray-400">{Math.round(progressToFreeShipping)}%</span>
+                {/* FREE SHIPPING PROGRESS (only shown if admin enabled it) */}
+                {showFreeShippingProgress && (
+                    <div className="bg-white p-4 border border-gray-200 rounded-lg mb-6">
+                        <div className="flex justify-between items-center mb-2">
+                            <span className="text-xs font-bold uppercase tracking-wider text-[#222222] flex items-center gap-2">
+                                <Truck size={16} className="text-[#f6c947]" />
+                                {subtotal >= shippingConfig.freeDeliveryThreshold ? (
+                                    <span className="text-green-600 font-bold">You qualify for Free Delivery!</span>
+                                ) : (
+                                    <span>Add {formatCurrency(shippingConfig.freeDeliveryThreshold - subtotal)} more for Free Delivery</span>
+                                )}
+                            </span>
+                            <span className="text-xs font-bold text-gray-400">{Math.round(progressToFreeShipping)}%</span>
+                        </div>
+                        <div className="w-full bg-gray-100 h-2 rounded-xl overflow-hidden">
+                            <div
+                                className="bg-[#f6c947] h-full transition-all duration-500 rounded-lg"
+                                style={{ width: `${progressToFreeShipping}%` }}
+                            />
+                        </div>
                     </div>
-                    <div className="w-full bg-gray-100 h-2 rounded-xl overflow-hidden">
-                        <div
-                            className="bg-[#f6c947] h-full transition-all duration-500 rounded-lg"
-                            style={{ width: `${progressToFreeShipping}%` }}
-                        />
-                    </div>
-                </div>
+                )}
 
                 {items.length === 0 ? (
                     /* EMPTY CART STATE */
@@ -230,21 +239,27 @@ export default function CartPage() {
                                     </div>
 
                                     <div className="flex justify-between text-gray-600">
-                                        <span>Estimated Shipping</span>
+                                        <span>Delivery Fee</span>
                                         <span className="font-bold text-[#222222]">
-                                            {subtotal >= freeShippingThreshold ? 'FREE' : 'Calculated at checkout'}
+                                            {showFreeShippingProgress && deliveryFee === 0
+                                                ? 'FREE'
+                                                : formatCurrency(deliveryFee)}
                                         </span>
                                     </div>
 
-                                    <div className="flex justify-between text-gray-600">
-                                        <span>Taxes</span>
-                                        <span className="font-bold text-gray-400">Included</span>
-                                    </div>
+                                    {shippingConfig.deliveryEstimateText && (
+                                        <div className="flex justify-between text-gray-500">
+                                            <span>Estimated Delivery</span>
+                                            <span className="font-semibold text-[#222222]">
+                                                {shippingConfig.deliveryEstimateText}
+                                            </span>
+                                        </div>
+                                    )}
 
                                     <div className="border-t border-gray-200 pt-3 flex justify-between text-sm font-black text-[#222222] uppercase tracking-wider">
                                         <span>Total Amount</span>
-                                        <span className="text-[#f6c947] bg-[#042972] px-2 py-0.5">
-                                            {formatCurrency(subtotal)}
+                                        <span className="text-[#f6c947] bg-[#042972] px-2 py-0.5 rounded">
+                                            {formatCurrency(grandTotal)}
                                         </span>
                                     </div>
                                 </div>

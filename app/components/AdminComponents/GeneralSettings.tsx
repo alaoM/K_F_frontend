@@ -8,13 +8,17 @@ import { useApi } from '@/hooks/useApi'
 import { toast } from 'react-toastify'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryKeys'
+import { NIGERIA_STATES, getLgasForState } from '@/lib/nigeriaLocations'
 import Image from 'next/image'
 
 type ProfileForm = {
     fullName: string
     email: string
-    phoneNumber: number
+    phoneNumber: string
     address: string
+    shippingState: string
+    shippingLga: string
+    shippingZipCode: string
     userAvatar: string
 }
 
@@ -101,8 +105,11 @@ const GeneralSettings = () => {
         profileForm.reset({
             fullName: user.fullName ?? '',
             email: user.email ?? '',
-            phoneNumber: user.phoneNumber ?? '',
+            phoneNumber: user.phoneNumber ? String(user.phoneNumber) : '',
             address: user.address ?? '',
+            shippingState: user.shippingState ?? '',
+            shippingLga: user.shippingLga ?? '',
+            shippingZipCode: user.shippingZipCode ?? '',
             userAvatar: user.userAvatar ?? '',
         });
 
@@ -126,16 +133,22 @@ const GeneralSettings = () => {
     // ✅ PROFILE UPDATE MUTATION
     const profileMutation = useMutation({
         mutationFn: async (data: ProfileForm) => {
+            const locationSummary = [data.shippingLga, data.shippingState].filter(Boolean).join(', ');
             const payload = {
                 fullName: data.fullName,
                 email: data.email,
-                phoneNumber: data.phoneNumber,
+                phoneNumber: data.phoneNumber ? String(data.phoneNumber) : undefined,
                 address: data.address,
+                shippingState: data.shippingState,
+                shippingLga: data.shippingLga,
+                shippingZipCode: data.shippingZipCode,
+                ...(locationSummary ? { location: locationSummary } : {}),
                 userAvatar: data.userAvatar,
             };
 
             return await fetcher('/api/users/profile', {
                 method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
         },
@@ -342,7 +355,44 @@ const GeneralSettings = () => {
                     <Input label="Full Name" register={profileForm.register("fullName")} />
                     <Input label="Email" register={profileForm.register("email")} />
                     <Input label="Phone" register={profileForm.register("phoneNumber")} />
-                    <Input label="Address" register={profileForm.register("address")} />
+                    <Input label="Zip / Postal Code" register={profileForm.register("shippingZipCode")} />
+                    <div className="space-y-1.5">
+                        <label className="text-xs font-black uppercase tracking-wider text-gray-700">State</label>
+                        <select
+                            value={profileForm.watch("shippingState") || ""}
+                            onChange={(e) => {
+                                const nextState = e.target.value;
+                                profileForm.setValue("shippingState", nextState);
+                                if (!getLgasForState(nextState).includes(profileForm.getValues("shippingLga"))) {
+                                    profileForm.setValue("shippingLga", "");
+                                }
+                            }}
+                            className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm font-medium text-[#111111] bg-white focus:border-[#042972] outline-none"
+                        >
+                            <option value="">Select State</option>
+                            {NIGERIA_STATES.map((st) => (
+                                <option key={st} value={st}>{st}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="text-xs font-black uppercase tracking-wider text-gray-700">Local Government Area (LGA)</label>
+                        <select
+                            {...profileForm.register("shippingLga")}
+                            disabled={!profileForm.watch("shippingState")}
+                            className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm font-medium text-[#111111] bg-white focus:border-[#042972] outline-none disabled:bg-gray-100 disabled:text-gray-400"
+                        >
+                            <option value="">
+                                {profileForm.watch("shippingState") ? "Select LGA" : "Choose State first"}
+                            </option>
+                            {getLgasForState(profileForm.watch("shippingState")).map((lga) => (
+                                <option key={lga} value={lga}>{lga}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="md:col-span-2">
+                        <Input label="Street Address & Landmark" register={profileForm.register("address")} />
+                    </div>
                 </div>
 
             </form>

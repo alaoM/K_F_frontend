@@ -32,6 +32,8 @@ import CartDrawer from './marketplace/CartDrawer';
 import WishlistDrawer from './marketplace/WishlistDrawer';
 import { useCategories } from '@/hooks/useCategories';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useShippingConfig } from '@/hooks/useShippingConfig';
+import { formatCurrency } from '@/helpers/functions';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryKeys';
 
@@ -211,15 +213,21 @@ export default function Navbar({
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSupportMenuOpen, setIsSupportMenuOpen] = useState(false);
 
+  const { config: shippingConfig } = useShippingConfig();
   const [announcementIndex, setAnnouncementIndex] = useState(0);
-  const announcements = useMemo(
-    () => [
-      { text: 'FREE NATIONWIDE DELIVERY ON ORDERS OVER ₦50,000', icon: <Sparkles size={14} className="text-[#111111]" /> },
-      { text: 'SEASONAL STYLE DEALS: UP TO 50% OFF VERIFIED BRANDS', icon: <Flame size={14} className="text-red-700" /> },
+  const announcements = useMemo(() => {
+    const shippingPromo =
+      shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0
+        ? `FREE DELIVERY ON ORDERS OVER ${formatCurrency(shippingConfig.freeDeliveryThreshold)}`
+        : shippingConfig.deliveryFee > 0
+          ? `STANDARD DELIVERY AT ${formatCurrency(shippingConfig.deliveryFee)} ACROSS NIGERIA`
+          : 'NATIONWIDE DELIVERY ACROSS NIGERIA';
+    return [
+      { text: shippingPromo, icon: <Sparkles size={14} className="text-[#111111]" /> },
+      { text: 'SHOP VERIFIED AFRICAN & GLOBAL FASHION BRANDS', icon: <Flame size={14} className="text-red-700" /> },
       { text: 'VERIFIED ESCROW PROTECTION FOR EVERY ORDER ON FAANKS', icon: <ShieldCheck size={14} className="text-emerald-800" /> },
-    ],
-    []
-  );
+    ];
+  }, [shippingConfig.deliveryFee, shippingConfig.freeDeliveryEnabled, shippingConfig.freeDeliveryThreshold]);
 
   const { data: categoryData } = useCategories(initialCategories as any);
   const categories: CategoryItem[] = useMemo(() => {

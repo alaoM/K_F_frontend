@@ -1,16 +1,18 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useCartStore } from '@/store/useCartStore'
 import Image from 'next/image'
 import { formatCurrency } from '@/helpers/functions'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'react-toastify'
-import { Loader2 } from 'lucide-react' 
+import { Loader2, Truck } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/queryKeys'
 import PaymentVerificationModal from './PaymentVerification'
+import { NIGERIA_STATES, getLgasForState, formatShippingAddress } from '@/lib/nigeriaLocations'
+import { useShippingConfig, computeDeliveryFee } from '@/hooks/useShippingConfig'
 
 export type PaymentMethod = 'paystack' | 'flutterwave'
 
@@ -35,11 +37,12 @@ const GATEWAY_OPTIONS: {
 
 export default function CheckoutPage() {
   const router = useRouter()
- 
   const searchParams = useSearchParams()
- 
+
   const { items, orderNote, setOrderNote, getTotalPrice, removeItem, clearCart } = useCartStore()
   const { user, isLoading: isAuthLoading } = useAuth()
+  const { config: shippingConfig } = useShippingConfig()
+
   const reference =
     searchParams.get('reference') ||
     searchParams.get('tx_ref') ||
@@ -50,19 +53,23 @@ export default function CheckoutPage() {
 
   const queryClient = useQueryClient()
   const [note, setNote] = useState(orderNote || '')
-  const [shippingAddress, setShippingAddress] = useState('')
+  const [shippingState, setShippingState] = useState('')
+  const [shippingLga, setShippingLga] = useState('')
+  const [shippingZipCode, setShippingZipCode] = useState('')
+  const [streetAddress, setStreetAddress] = useState('')
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null)
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('paystack')
 
   useEffect(() => {
     if (orderNote && !note) {
       setNote(orderNote)
     }
-  }, [orderNote])
-
-  // Gateway selection state
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('paystack')
+  }, [orderNote, note])
 
   const subtotal = getTotalPrice()
+  const deliveryFee = items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig) : 0
+  const grandTotal = subtotal + deliveryFee
+  const availableLgas = getLgasForState(shippingState)
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
@@ -72,13 +79,22 @@ export default function CheckoutPage() {
   }, [user, isAuthLoading, router])
 
   useEffect(() => {
-    if (user?.address && !shippingAddress) {
-      setShippingAddress(user.address)
-    }
+    if (!user) return
+    if (user.shippingState && !shippingState) setShippingState(user.shippingState)
+    if (user.shippingLga && !shippingLga) setShippingLga(user.shippingLga)
+    if (user.shippingZipCode && !shippingZipCode) setShippingZipCode(user.shippingZipCode)
+    if (user.address && !streetAddress) setStreetAddress(user.address)
   }, [user])
 
   const placeOrderMutation = useMutation({
     mutationFn: async () => {
+      const fullShippingAddress = formatShippingAddress({
+        address: streetAddress,
+        lga: shippingLga,
+        state: shippingState,
+        zipCode: shippingZipCode,
+      })
+
       const payload = {
         items: items.map((item) => ({
           productId: item.productId || item.id,
@@ -87,7 +103,10 @@ export default function CheckoutPage() {
           ...(item.size ? { selectedSize: item.size } : {}),
           quantity: item.quantity,
         })),
-        shippingAddress,
+        shippingAddress: fullShippingAddress,
+        shippingState: shippingState.trim(),
+        shippingLga: shippingLga.trim(),
+        ...(shippingZipCode.trim() ? { shippingZipCode: shippingZipCode.trim() } : {}),
         ...(note.trim() ? { noteToSeller: note.trim() } : {}),
         paymentMethod,
       }
@@ -133,8 +152,16 @@ export default function CheckoutPage() {
   }
 
   const handlePlaceOrder = () => {
-    if (!shippingAddress.trim()) {
-      toast.error('Shipping address is required')
+    if (!shippingState) {
+      toast.error('Please select your delivery state')
+      return
+    }
+    if (!shippingLga) {
+      toast.error('Please select your Local Government Area (LGA)')
+      return
+    }
+    if (!streetAddress.trim()) {
+      toast.error('Street address is required')
       return
     }
     if (items.length === 0) {
@@ -145,24 +172,89 @@ export default function CheckoutPage() {
     placeOrderMutation.mutate()
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+  const qualifiedForFreeDelivery =
+    shippingConfig.freeDeliveryEnabled &&
+    shippingConfig.freeDeliveryThreshold > 0 &&
+    subtotal >= shippingConfig.freeDeliveryThreshold
 
+  return (
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* LEFT: Checkout Form */}
         <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
           <h2 className="text-xl font-black uppercase text-[#111111]">Order details</h2>
 
           <div className="space-y-4">
+            {/* State, LGA & Zip Code */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                  State <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={shippingState}
+                  onChange={(e) => {
+                    const nextState = e.target.value
+                    setShippingState(nextState)
+                    if (!getLgasForState(nextState).includes(shippingLga)) {
+                      setShippingLga('')
+                    }
+                  }}
+                  className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white focus:border-[#042972] outline-none"
+                >
+                  <option value="">Select State</option>
+                  {NIGERIA_STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                  LGA <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={shippingLga}
+                  onChange={(e) => setShippingLga(e.target.value)}
+                  disabled={!shippingState}
+                  className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white focus:border-[#042972] outline-none disabled:bg-gray-100 disabled:text-gray-400"
+                >
+                  <option value="">
+                    {shippingState ? 'Select LGA' : 'Select State first'}
+                  </option>
+                  {availableLgas.map((lga) => (
+                    <option key={lga} value={lga}>
+                      {lga}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                  Zip / Postal Code
+                </label>
+                <input
+                  type="text"
+                  value={shippingZipCode}
+                  onChange={(e) => setShippingZipCode(e.target.value)}
+                  placeholder="e.g. 100001"
+                  className="w-full p-2.5 border border-gray-300 rounded-lg text-xs focus:border-[#042972] outline-none"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                Shipping Address <span className="text-red-500">*</span>
+                Street Address &amp; Landmark <span className="text-red-500">*</span>
               </label>
               <textarea
-                value={shippingAddress}
-                onChange={(e) => setShippingAddress(e.target.value)}
-                placeholder="Enter your full delivery address"
-                className="w-full h-24 p-3 border border-gray-300 rounded-lg text-xs focus:border-[#111111] outline-none resize-none transition-all"
+                value={streetAddress}
+                onChange={(e) => setStreetAddress(e.target.value)}
+                placeholder="House number, street name, estate, or nearest landmark"
+                className="w-full h-24 p-3 border border-gray-300 rounded-lg text-xs focus:border-[#042972] outline-none resize-none transition-all"
               />
             </div>
 
@@ -177,7 +269,7 @@ export default function CheckoutPage() {
                   setOrderNote(e.target.value)
                 }}
                 placeholder="Any special instructions for delivery?"
-                className="w-full h-24 p-3 border border-gray-300 rounded-lg text-xs focus:border-[#111111] outline-none resize-none transition-all"
+                className="w-full h-24 p-3 border border-gray-300 rounded-lg text-xs focus:border-[#042972] outline-none resize-none transition-all"
               />
             </div>
 
@@ -192,22 +284,21 @@ export default function CheckoutPage() {
                     key={gw.value}
                     type="button"
                     onClick={() => setPaymentMethod(gw.value)}
-                    className={`flex items-center gap-3 p-4 rounded-lg border transition-all text-left ${
+                    className={`flex items-center gap-3 p-4 rounded-lg border transition-all text-left cursor-pointer ${
                       paymentMethod === gw.value
-                        ? 'border-[#111111] bg-gray-50'
+                        ? 'border-[#042972] bg-gray-50'
                         : 'border-gray-200 hover:border-gray-300 bg-white'
                     }`}
                   >
-                    {/* Radio indicator */}
                     <div
-                      className={`w-4 h-4 rounded-lg border-2 flex items-center justify-center shrink-0 ${
+                      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
                         paymentMethod === gw.value
-                          ? 'border-[#111111] bg-[#042972]'
+                          ? 'border-[#042972] bg-[#042972]'
                           : 'border-gray-300'
                       }`}
                     >
                       {paymentMethod === gw.value && (
-                        <div className="w-1.5 h-1.5 bg-[#f6c947]" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#f6c947]" />
                       )}
                     </div>
 
@@ -253,7 +344,7 @@ export default function CheckoutPage() {
                       {(item.color || item.size) && (
                         <div className="flex items-center gap-1.5 flex-wrap mt-1">
                           {item.color && (
-                            <span className="inline-flex items-center gap-1 bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold text-gray-700 border border-gray-200">
+                            <span className="inline-flex items-center gap-1 bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold text-gray-700 border border-gray-200 rounded">
                               {item.colorHex && (
                                 <span
                                   className="w-2 h-2 rounded-full border border-gray-400 shrink-0"
@@ -264,7 +355,7 @@ export default function CheckoutPage() {
                             </span>
                           )}
                           {item.size && (
-                            <span className="bg-gray-100 px-1.5 py-0.5 text-[9px] font-mono font-bold text-gray-700 border border-gray-200">
+                            <span className="bg-gray-100 px-1.5 py-0.5 text-[9px] font-mono font-bold text-gray-700 border border-gray-200 rounded">
                               Size: {item.size}
                             </span>
                           )}
@@ -277,7 +368,7 @@ export default function CheckoutPage() {
                       </p>
                       <button
                         onClick={() => removeItem(item.id)}
-                        className="text-red-500 hover:text-red-700 text-xs font-bold uppercase"
+                        className="text-red-500 hover:text-red-700 text-xs font-bold uppercase cursor-pointer"
                       >
                         Remove
                       </button>
@@ -291,15 +382,29 @@ export default function CheckoutPage() {
           <div className="space-y-3 text-xs bg-gray-50 p-4 rounded-lg border border-gray-100">
             <div className="flex justify-between">
               <span className="text-gray-600 font-medium">Subtotal</span>
-              <span className="font-bold">{formatCurrency(subtotal)}</span>
+              <span className="font-bold text-[#111111]">{formatCurrency(subtotal)}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600 font-medium">Shipping</span>
-              <span className="text-emerald-700 font-bold">Calculated at payment</span>
+            <div className="flex justify-between items-center">
+              <span className="text-gray-600 font-medium flex items-center gap-1.5">
+                <Truck size={13} className="text-[#042972]" />
+                Delivery Fee
+              </span>
+              {qualifiedForFreeDelivery ? (
+                <span className="text-emerald-700 font-black uppercase">Free</span>
+              ) : deliveryFee > 0 ? (
+                <span className="font-bold text-[#111111]">{formatCurrency(deliveryFee)}</span>
+              ) : (
+                <span className="text-gray-500 font-bold">{formatCurrency(0)}</span>
+              )}
             </div>
+            {shippingConfig.deliveryEstimateText && (
+              <p className="text-[11px] text-gray-500">
+                Estimated delivery: <strong className="text-[#111111]">{shippingConfig.deliveryEstimateText}</strong>
+              </p>
+            )}
             <div className="flex justify-between font-black text-sm border-t border-gray-200 pt-3 mt-3">
-              <span className="uppercase">Total</span>
-              <span className="text-[#111111]">{formatCurrency(subtotal)}</span>
+              <span className="uppercase text-[#111111]">Total</span>
+              <span className="text-[#111111]">{formatCurrency(grandTotal)}</span>
             </div>
           </div>
 
@@ -314,18 +419,13 @@ export default function CheckoutPage() {
                 PROCESSING...
               </>
             ) : (
-              `PAY WITH ${paymentMethod.toUpperCase()}`
+              `PAY ${formatCurrency(grandTotal)} WITH ${paymentMethod.toUpperCase()}`
             )}
           </button>
         </div>
       </div>
 
-      {reference && (
-        <PaymentVerificationModal
-            gateway={gatewayParam}
-        />
-      )}
-
+      {reference && <PaymentVerificationModal gateway={gatewayParam} />}
     </div>
   )
 }

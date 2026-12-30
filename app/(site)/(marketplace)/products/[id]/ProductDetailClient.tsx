@@ -20,6 +20,7 @@ import {
 import { toast } from 'react-toastify';
 import { Product, useCartStore } from '@/store/useCartStore';
 import { useWishlistStore } from '@/store/useWishlistStore';
+import { useShippingConfig, computeDeliveryFee } from '@/hooks/useShippingConfig';
 import { formatCurrency } from '@/helpers/functions';
 import { useApi } from '@/hooks/useApi';
 import { useQuery } from '@tanstack/react-query';
@@ -32,6 +33,7 @@ const ProductDetailClient = () => {
   const router = useRouter();
   const fetcher = useApi();
   const { items, addItem } = useCartStore();
+  const { config: shippingConfig } = useShippingConfig();
   const toggleWishlist = useWishlistStore((s) => s.toggleItem);
   const isSaved = useWishlistStore((s) =>
     Boolean(params.id && s.items.some((i) => i.id === String(params.id)))
@@ -315,16 +317,16 @@ const ProductDetailClient = () => {
               className="object-cover transition-transform duration-700 group-hover:scale-105"
               priority
             />
-            <div className="absolute top-4 right-4 flex flex-col gap-2">
+            <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={handleToggleWishlist}
                 aria-label={isSaved ? 'Remove from Favorites' : 'Save to Favorites'}
                 title={isSaved ? 'Remove from Favorites' : 'Save to Favorites'}
-                className={`p-2.5 backdrop-blur-md rounded-xl shadow-sm transition-all cursor-pointer border ${
+                className={`p-2.5 rounded-full shadow-md transition-all cursor-pointer border ${
                   isSaved
                     ? 'bg-red-50 border-red-200 text-red-500 hover:bg-red-100'
-                    : 'bg-white/90 border-gray-100 text-[#111111] hover:bg-[#042972] hover:text-[#f6c947]'
+                    : 'bg-white border-gray-200 text-[#111111] hover:bg-[#042972] hover:border-[#042972] hover:text-[#f6c947]'
                 }`}
               >
                 <Heart size={18} className={isSaved ? 'fill-red-500' : ''} />
@@ -334,7 +336,7 @@ const ProductDetailClient = () => {
                 onClick={handleShare}
                 aria-label="Share product"
                 title="Share product"
-                className="p-2.5 bg-white/90 backdrop-blur-md rounded-xl shadow-sm hover:bg-[#042972] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-100"
+                className="p-2.5 bg-white rounded-full shadow-md hover:bg-[#042972] hover:border-[#042972] hover:text-[#f6c947] transition-all cursor-pointer border border-gray-200 text-[#111111]"
               >
                 <Share2 size={18} />
               </button>
@@ -575,50 +577,104 @@ const ProductDetailClient = () => {
               </div>
             </div>
 
-            <button
-              onClick={handleAddToCart}
-              disabled={isSoldOut}
-              className={`w-full h-14 rounded-lg flex items-center justify-center gap-3 font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-98 cursor-pointer ${isSoldOut
-                ? 'bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed'
-                : 'bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white'
+            {/* ADMIN-CONFIGURED DELIVERY FEE SUMMARY */}
+            {(shippingConfig.deliveryFee > 0 ||
+              shippingConfig.freeDeliveryEnabled ||
+              shippingConfig.deliveryEstimateText) && (
+              <div className="flex items-start gap-3 p-3.5 bg-gray-50 border border-gray-200 rounded-xl text-xs">
+                <div className="p-2 bg-white border border-gray-200 rounded-lg text-[#042972] shrink-0">
+                  <Truck size={16} />
+                </div>
+                <div className="space-y-0.5">
+                  <p className="font-black text-[#111111] uppercase tracking-wider text-[11px]">
+                    {computeDeliveryFee(displayPrice * qty, shippingConfig) === 0 &&
+                    shippingConfig.freeDeliveryEnabled &&
+                    shippingConfig.freeDeliveryThreshold > 0
+                      ? 'Free Delivery Applied'
+                      : shippingConfig.deliveryFee > 0
+                        ? `Delivery Fee: ${formatCurrency(shippingConfig.deliveryFee)}`
+                        : 'Delivery Information'}
+                  </p>
+                  {shippingConfig.freeDeliveryEnabled &&
+                    shippingConfig.freeDeliveryThreshold > 0 &&
+                    displayPrice * qty < shippingConfig.freeDeliveryThreshold && (
+                      <p className="text-[11px] text-emerald-700 font-semibold">
+                        Free delivery on orders from {formatCurrency(shippingConfig.freeDeliveryThreshold)}
+                      </p>
+                    )}
+                  {shippingConfig.deliveryEstimateText && (
+                    <p className="text-[11px] text-gray-500 font-medium">
+                      Estimated delivery: {shippingConfig.deliveryEstimateText}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleAddToCart}
+                disabled={isSoldOut}
+                className={`flex-1 h-14 rounded-lg flex items-center justify-center gap-3 font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-98 cursor-pointer ${isSoldOut
+                  ? 'bg-gray-200 text-gray-400 border border-gray-300 cursor-not-allowed'
+                  : 'bg-[#042972] hover:bg-[#f6c947] hover:text-[#111111] text-white'
+                  }`}
+              >
+                <ShoppingCart size={18} />
+                {isSoldOut
+                  ? (!isCombinationProduced ? 'UNAVAILABLE COMBINATION' : 'SOLD OUT')
+                  : cartItem
+                    ? 'UPDATE CART'
+                    : 'ADD TO CART'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleWishlist}
+                aria-label={isSaved ? 'Remove from Favorites' : 'Save to Favorites'}
+                className={`h-14 px-5 rounded-lg border-2 flex items-center justify-center gap-2 font-black text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
+                  isSaved
+                    ? 'bg-red-50 border-red-300 text-red-600 hover:bg-red-100'
+                    : 'bg-white border-[#042972] text-[#042972] hover:bg-[#042972] hover:text-[#f6c947]'
                 }`}
-            >
-              <ShoppingCart size={18} />
-              {isSoldOut
-                ? (!isCombinationProduced ? 'UNAVAILABLE COMBINATION' : 'SOLD OUT')
-                : cartItem
-                  ? 'UPDATE CART'
-                  : 'ADD TO CART'}
-            </button>
+              >
+                <Heart size={18} className={isSaved ? 'fill-red-500' : ''} />
+                <span className="hidden sm:inline">{isSaved ? 'Saved' : 'Favorite'}</span>
+              </button>
+            </div>
           </div>
 
           {/* TRUST BADGES */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-gray-100">
             <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-lg">
-              <div className="p-2.5 bg-white text-[#111111] rounded-lg border border-gray-200">
+              <div className="p-2.5 bg-white text-[#042972] rounded-lg border border-gray-200">
                 <Truck size={20} />
               </div>
               <div>
-                <p className="text-xs font-black text-[#111111]">FREE SHIPPING</p>
-                <p className="text-[10px] text-gray-400 font-bold">On orders &gt; ₦50k</p>
+                <p className="text-xs font-black text-[#111111]">
+                  {shippingConfig.deliveryFee > 0 ? formatCurrency(shippingConfig.deliveryFee) : 'DELIVERY'}
+                </p>
+                <p className="text-[10px] text-gray-500 font-bold">
+                  {shippingConfig.deliveryEstimateText || 'Nationwide shipping'}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-lg">
-              <div className="p-2.5 bg-white text-[#111111] rounded-lg border border-gray-200">
+              <div className="p-2.5 bg-white text-[#042972] rounded-lg border border-gray-200">
                 <ShieldCheck size={20} />
               </div>
               <div>
                 <p className="text-xs font-black text-[#111111]">SECURE ESCROW</p>
-                <p className="text-[10px] text-gray-400 font-bold">100% money back</p>
+                <p className="text-[10px] text-gray-500 font-bold">Protected checkout</p>
               </div>
             </div>
             <div className="flex items-center gap-3 group p-3 bg-gray-50 border border-gray-100 rounded-lg">
-              <div className="p-2.5 bg-white text-[#111111] rounded-lg border border-gray-200">
+              <div className="p-2.5 bg-white text-[#042972] rounded-lg border border-gray-200">
                 <ArrowLeftRight size={20} />
               </div>
               <div>
-                <p className="text-xs font-black text-[#111111]">EASY RETURNS</p>
-                <p className="text-[10px] text-gray-400 font-bold">30-day exchange</p>
+                <p className="text-xs font-black text-[#111111]">DISPUTE SUPPORT</p>
+                <p className="text-[10px] text-gray-500 font-bold">Verified resolution</p>
               </div>
             </div>
           </div>

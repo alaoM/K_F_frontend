@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 import React, { useState, useEffect } from 'react';
 import {
-  Shield, Bell, CreditCard, Store, Mail, ChevronRight, Zap, ArrowUpRight, Save, Loader2
+  Shield, Bell, CreditCard, Store, Mail, ChevronRight, Zap, ArrowUpRight, Save, Loader2, Truck
 } from 'lucide-react';
 import Security from '@/app/components/AdminComponents/Security';
 import GeneralSettings from '@/app/components/AdminComponents/GeneralSettings';
@@ -51,6 +51,13 @@ const Settings: React.FC = () => {
     GATEWAY_FLUTTERWAVE_MIN_FOR_FLAT: '0',
   });
 
+  const [shippingConfig, setShippingConfig] = useState({
+    DELIVERY_FEE: '0',
+    FREE_DELIVERY_ENABLED: false,
+    FREE_DELIVERY_THRESHOLD: '0',
+    DELIVERY_ESTIMATE_TEXT: '',
+  });
+
   useEffect(() => {
     if (!systemSettings) return;
     const toPct = (v: any, fallback: string) => {
@@ -69,7 +76,36 @@ const Settings: React.FC = () => {
       GATEWAY_FLUTTERWAVE_CAP: String(systemSettings.GATEWAY_FLUTTERWAVE_CAP ?? '2000'),
       GATEWAY_FLUTTERWAVE_MIN_FOR_FLAT: String(systemSettings.GATEWAY_FLUTTERWAVE_MIN_FOR_FLAT ?? '0'),
     });
+    setShippingConfig({
+      DELIVERY_FEE: String(systemSettings.DELIVERY_FEE ?? '0'),
+      FREE_DELIVERY_ENABLED: String(systemSettings.FREE_DELIVERY_ENABLED ?? 'false').toLowerCase() === 'true',
+      FREE_DELIVERY_THRESHOLD: String(systemSettings.FREE_DELIVERY_THRESHOLD ?? '0'),
+      DELIVERY_ESTIMATE_TEXT: String(systemSettings.DELIVERY_ESTIMATE_TEXT ?? ''),
+    });
   }, [systemSettings]);
+
+  const saveShippingMutation = useMutation({
+    mutationFn: async () => {
+      return fetcher('/api/system-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          DELIVERY_FEE: String(Math.max(0, Number(shippingConfig.DELIVERY_FEE) || 0)),
+          FREE_DELIVERY_ENABLED: String(Boolean(shippingConfig.FREE_DELIVERY_ENABLED)),
+          FREE_DELIVERY_THRESHOLD: String(Math.max(0, Number(shippingConfig.FREE_DELIVERY_THRESHOLD) || 0)),
+          DELIVERY_ESTIMATE_TEXT: shippingConfig.DELIVERY_ESTIMATE_TEXT.trim(),
+        }),
+      });
+    },
+    onSuccess: () => {
+      toast.success('Delivery & shipping settings saved');
+      queryClient.invalidateQueries({ queryKey: queryKeys.settings.general() });
+      queryClient.invalidateQueries({ queryKey: ['system-settings', 'shipping'] });
+    },
+    onError: () => {
+      toast.error('Failed to update delivery settings');
+    },
+  });
 
   const saveGatewayMutation = useMutation({
     mutationFn: async () => {
@@ -364,8 +400,127 @@ const Settings: React.FC = () => {
     </div>
   );
 
+  const renderShipping = () => (
+    <div className="space-y-6">
+      <div className="bg-white p-6 sm:p-8 rounded-lg border-2 border-gray-200 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-gray-200 pb-5">
+          <div>
+            <div className="flex items-center gap-2 text-[#111111] mb-1">
+              <Truck size={20} className="text-[#f6c947]" />
+              <h3 className="text-xl font-black uppercase tracking-tight">Delivery &amp; Shipping Fees</h3>
+            </div>
+            <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">
+              Control the exact delivery fee shown on product pages, cart, and charged at checkout.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => saveShippingMutation.mutate()}
+            disabled={saveShippingMutation.isPending}
+            className="inline-flex items-center gap-2 bg-[#042972] text-[#f6c947] hover:bg-[#f6c947] hover:text-[#111111] px-5 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50"
+          >
+            {saveShippingMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+            <span>{saveShippingMutation.isPending ? 'Saving...' : 'Save Delivery Config'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700">
+              Standard Delivery Fee (₦)
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="100"
+              value={shippingConfig.DELIVERY_FEE}
+              onChange={(e) => setShippingConfig((s) => ({ ...s, DELIVERY_FEE: e.target.value }))}
+              placeholder="e.g. 3500"
+              className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm font-bold text-[#111111] outline-none focus:border-[#042972]"
+            />
+            <p className="text-[11px] text-gray-500">
+              Applied to every order subtotal at checkout (unless a free delivery threshold below is enabled and met).
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700">
+              Delivery Estimate Label (Optional)
+            </label>
+            <input
+              type="text"
+              value={shippingConfig.DELIVERY_ESTIMATE_TEXT}
+              onChange={(e) => setShippingConfig((s) => ({ ...s, DELIVERY_ESTIMATE_TEXT: e.target.value }))}
+              placeholder="e.g. 2–5 business days nationwide"
+              className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm font-medium text-[#111111] outline-none focus:border-[#042972]"
+            />
+            <p className="text-[11px] text-gray-500">
+              Leave empty to avoid displaying an estimated timeframe on product pages and checkout.
+            </p>
+          </div>
+        </div>
+
+        {/* Optional Free Delivery Toggle */}
+        <div className="p-5 border-2 border-gray-200 rounded-lg bg-gray-50/70 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-black uppercase tracking-tight text-[#111111]">
+                Free Delivery Threshold Promotion
+              </p>
+              <p className="text-xs text-gray-500 font-medium mt-0.5">
+                Off by default. Only turn on if FaanKs wishes to waive delivery fees above a set order subtotal.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setShippingConfig((s) => ({ ...s, FREE_DELIVERY_ENABLED: !s.FREE_DELIVERY_ENABLED }))
+              }
+              className={`w-16 h-8 rounded-lg relative transition-all duration-200 border-2 cursor-pointer shrink-0 ${
+                shippingConfig.FREE_DELIVERY_ENABLED
+                  ? 'bg-[#042972] border-[#042972]'
+                  : 'bg-gray-200 border-gray-300'
+              }`}
+            >
+              <div
+                className={`absolute top-0.5 w-6 h-6 rounded-md transition-all duration-200 flex items-center justify-center font-black text-[9px] ${
+                  shippingConfig.FREE_DELIVERY_ENABLED
+                    ? 'right-0.5 bg-[#f6c947] text-[#111111]'
+                    : 'left-0.5 bg-white text-gray-500'
+                }`}
+              >
+                {shippingConfig.FREE_DELIVERY_ENABLED ? 'ON' : 'OFF'}
+              </div>
+            </button>
+          </div>
+
+          {shippingConfig.FREE_DELIVERY_ENABLED && (
+            <div className="pt-3 border-t border-gray-200 max-w-sm space-y-1.5">
+              <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700">
+                Minimum Subtotal for Free Delivery (₦)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="500"
+                value={shippingConfig.FREE_DELIVERY_THRESHOLD}
+                onChange={(e) =>
+                  setShippingConfig((s) => ({ ...s, FREE_DELIVERY_THRESHOLD: e.target.value }))
+                }
+                placeholder="e.g. 50000"
+                className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm font-bold text-[#111111] bg-white outline-none focus:border-[#042972]"
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   const subTabs = [
     { id: 'general', label: 'General & Commission', icon: <Store size={17} /> },
+    { id: 'shipping', label: 'Delivery & Shipping', icon: <Truck size={17} /> },
     { id: 'payment', label: 'Payment Architecture', icon: <CreditCard size={17} /> },
     { id: 'notifications', label: 'Alerts & Channels', icon: <Bell size={17} /> },
     { id: 'security', label: 'Account & Security', icon: <Shield size={17} /> },
@@ -423,6 +578,7 @@ const Settings: React.FC = () => {
         <div className="lg:col-span-3">
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-200">
             {activeSubTab === 'general' && <GeneralSettings />}
+            {activeSubTab === 'shipping' && renderShipping()}
             {activeSubTab === 'payment' && renderPayments()}
             {activeSubTab === 'security' && <Security />}
             {activeSubTab === 'notifications' && renderNotifications()}

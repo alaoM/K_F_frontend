@@ -448,9 +448,16 @@ const ProductList: React.FC<{
       <ConfirmModal
         isOpen={Boolean(archiveConfirmId)}
         onClose={() => setArchiveConfirmId(null)}
-        onConfirm={() => {
-          if (archiveConfirmId) deleteMutation.mutate(archiveConfirmId);
+        onConfirm={async () => {
+          if (archiveConfirmId) {
+            try {
+              await deleteMutation.mutateAsync(archiveConfirmId);
+            } catch {
+              // Error toast handled by deleteMutation.onError
+            }
+          }
         }}
+        isLoading={deleteMutation.isPending}
         title="Archive Product"
         message="Are you sure you want to archive this product? Archived products will no longer be visible on the public marketplace."
         confirmText="Archive Product"

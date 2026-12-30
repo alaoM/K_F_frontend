@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Shop fashion online | latest clothing,Shoes,Bags,Fabrics & more | Faanks",
     description:
-      "Shop verified fashion brands on FaanKs with escrow-protected checkout and free nationwide delivery on orders over ₦50,000.",
+      "Shop verified fashion brands on FaanKs with escrow-protected checkout and reliable nationwide delivery.",
     url: SITE_URL,
     images: [
       {

@@ -27,6 +27,9 @@ export interface User {
   phoneNumber: number;
   location: string;
   address: string;
+  shippingState?: string | null;
+  shippingLga?: string | null;
+  shippingZipCode?: string | null;
   hasSellerProfile: boolean;
   sellerProfile?: {
     businessName: string;

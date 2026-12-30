@@ -3,6 +3,7 @@
 import React from 'react';
 import { formatCurrency } from '@/helpers/functions';
 import { useCartStore } from '@/store/useCartStore';
+import { useShippingConfig, computeDeliveryFee } from '@/hooks/useShippingConfig';
 import { X, Plus, Minus, Trash2, ShoppingCart, ArrowRight, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -15,11 +16,17 @@ interface CartDrawerProps {
 export default function CartDrawer({ open, onClose }: CartDrawerProps) {
   const router = useRouter();
   const { items, updateQuantity, removeItem, getTotalPrice } = useCartStore();
+  const { config: shippingConfig } = useShippingConfig();
 
   const totalItemCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = getTotalPrice();
-  const freeShippingThreshold = 50000;
-  const freeShippingProgress = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
+  const deliveryFee = items.length > 0 ? computeDeliveryFee(subtotal, shippingConfig) : 0;
+  const estimatedTotal = subtotal + deliveryFee;
+  const showFreeShippingProgress =
+    shippingConfig.freeDeliveryEnabled && shippingConfig.freeDeliveryThreshold > 0;
+  const freeShippingProgress = showFreeShippingProgress
+    ? Math.min(100, Math.round((subtotal / shippingConfig.freeDeliveryThreshold) * 100))
+    : 0;
 
   return (
     <>
@@ -54,15 +61,17 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
           </button>
         </div>
 
-        {/* Free Shipping Progress Indicator */}
-        {items.length > 0 && (
+        {/* Free Shipping Progress Indicator (only when admin enables threshold) */}
+        {items.length > 0 && showFreeShippingProgress && (
           <div className="p-3.5 bg-gray-50 border-b border-gray-200">
             <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider mb-1.5 text-[#111111]">
               <span>
-                {subtotal >= freeShippingThreshold ? (
-                  <span className="text-emerald-700 font-bold">🎉 You qualify for Free Delivery!</span>
+                {subtotal >= shippingConfig.freeDeliveryThreshold ? (
+                  <span className="text-emerald-700 font-bold">You qualify for Free Delivery!</span>
                 ) : (
-                  <span>Add <strong>{formatCurrency(freeShippingThreshold - subtotal)}</strong> for Free Delivery</span>
+                  <span>
+                    Add <strong>{formatCurrency(shippingConfig.freeDeliveryThreshold - subtotal)}</strong> for Free Delivery
+                  </span>
                 )}
               </span>
               <span>{freeShippingProgress}%</span>
@@ -192,14 +201,28 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
         {/* Drawer Footer / Checkout CTA */}
         {items.length > 0 && (
           <div className="p-4 sm:p-5 space-y-3.5 shrink-0 bg-white border-t-2 border-gray-200 shadow-lg">
-            <div className="flex justify-between items-center text-xs font-black uppercase tracking-wider text-[#111111]">
-              <span>Cart Subtotal</span>
-              <span className="text-base font-black text-[#111111]">{formatCurrency(subtotal)}</span>
+            <div className="space-y-1.5 text-xs">
+              <div className="flex justify-between items-center font-bold uppercase tracking-wider text-gray-600">
+                <span>Cart Subtotal</span>
+                <span className="text-[#111111]">{formatCurrency(subtotal)}</span>
+              </div>
+              {(deliveryFee > 0 || showFreeShippingProgress) && (
+                <div className="flex justify-between items-center font-bold uppercase tracking-wider text-gray-600">
+                  <span>Delivery Fee</span>
+                  <span className={deliveryFee === 0 ? 'text-emerald-700 font-black' : 'text-[#111111]'}>
+                    {deliveryFee === 0 ? 'Free' : formatCurrency(deliveryFee)}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between items-center font-black uppercase tracking-wider text-[#111111] pt-1.5 border-t border-gray-200">
+                <span>Total</span>
+                <span className="text-base font-black text-[#111111]">{formatCurrency(estimatedTotal)}</span>
+              </div>
             </div>
 
             <div className="flex items-center gap-1.5 text-[10px] text-gray-400 font-bold uppercase tracking-wider">
               <ShieldCheck size={13} className="text-emerald-600" />
-              <span>Escrow protected checkout • Instant delivery</span>
+              <span>Escrow protected checkout</span>
             </div>
 
             <div className="space-y-2 pt-1">
